@@ -1,0 +1,676 @@
+<!doctype html><html lang="ko"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>WIN SAFE 시연판</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: phone-first; metal header/tabs; hazard-stripe only on stop; .safe=확인 .pri=시작 .stop=위험 */
+:root{
+  --bg:#F5F6F7;--surface:#FFFFFF;--fg:#1E2226;--muted:#6E7781;--line:#A9B0B7;
+  --accent:#FF5A00;--accent-hi:#FF7A33;--accent-deep:#D94800;--accent-text:#C24100;--accent-fg:#ffffff;
+  --graphite:#1E2226;--gunmetal:#3A4047;--steel:#6E7781;--silver:#A9B0B7;--platinum:#E6E9EC;
+  --metal-dark:linear-gradient(135deg,#1E2226 0%,#3A4047 38%,#6E7781 50%,#3A4047 62%,#1E2226 100%);
+  --metal-light:linear-gradient(180deg,#FFFFFF 0%,#E6E9EC 55%,#F5F6F7 100%);
+  --accent-grad:linear-gradient(135deg,#FF7A33 0%,#FF5A00 45%,#D94800 100%);
+  --stop:#C8102E;--stop-fg:#ffffff;--warn:#FFC83D;--ok:#0E8A43;
+  --safe:#0E8A43;--safe-hi:#22B35E;--safe-grad:linear-gradient(135deg,#22B35E 0%,#0E8A43 100%);
+  --soft:#E6E9EC;--stripe:#FFC83D;
+  --font:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1E2226;--surface:#2A3036;--fg:#E6E9EC;--muted:#A9B0B7;--line:#3A4047;--soft:#3A4047;
+  --accent:#FF5A00;--accent-hi:#FF7A33;--accent-deep:#D94800;--accent-text:#FF7A33;--accent-fg:#ffffff;
+  --stop:#C8102E;--warn:#FFC83D;--ok:#0E8A43;--safe:#0E8A43;--safe-hi:#22B35E;--stripe:#FFC83D;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.5}
+a{color:var(--accent-text)}
+[hidden]{display:none!important}
+.wrap{max-width:560px;margin:0 auto;padding:12px 16px 96px;display:flex;flex-direction:column;gap:14px}
+header{position:sticky;top:0;z-index:5;background:var(--metal-dark);color:#fff}
+header::after{content:"";display:block;height:3px;background:var(--accent-grad)}
+header .in{max-width:560px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px}
+header b{font-size:18px;font-weight:700;letter-spacing:.02em;color:#fff}
+header .who{margin-left:auto;font-size:13px;color:var(--platinum);text-align:right}
+header .mode{background:rgba(255,255,255,.12);color:#fff;border:1px solid var(--silver)}
+header .iconbtn{border:0;background:transparent;color:#fff;font-size:22px;line-height:1;padding:6px 8px;border-radius:8px;flex:0 0 auto}
+header .iconbtn:focus-visible{outline:2px solid var(--accent-hi);outline-offset:2px}
+h1,h2,h3{margin:0}h2{font-size:18px}h3{font-size:15px}
+.card{background:var(--metal-light);border:1px solid var(--silver);box-shadow:inset 0 1px 0 #fff;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card.tbm-done{border-color:var(--safe);box-shadow:inset 0 1px 0 #fff,0 0 0 1px var(--safe)}
+.muted{color:var(--muted);font-size:15px}.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{margin-left:auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button{font:inherit;border:1px solid var(--silver);background:var(--surface);color:var(--fg);border-radius:10px;padding:12px 16px;min-height:44px;cursor:pointer;font-weight:500;font-size:16px}
+button.pri{background:var(--accent-grad);color:#fff;border-color:var(--accent-deep);font-weight:700;font-size:18px}
+button.safe{background:var(--safe-grad);color:#fff;border-color:var(--safe);font-weight:700;font-size:18px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button.safe .safe-ico{flex:0 0 auto}
+button.danger{background:var(--stop);color:var(--stop-fg);border-color:var(--stop)}
+button.wide{width:100%}button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--silver);border-radius:8px;padding:12px 12px;width:100%;min-height:44px}
+textarea{min-height:88px}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:15px;color:var(--muted)}
+.pill{display:inline-block;font-size:13px;font-weight:500;border-radius:999px;padding:4px 10px;background:var(--soft);color:var(--fg);white-space:nowrap}
+.pill.red{background:var(--stop);color:var(--stop-fg)}.pill.warn{background:var(--warn);color:#1E2226}.pill.ok{background:var(--safe);color:#fff}.pill.blue{background:var(--accent);color:#fff}
+.stars{letter-spacing:1px;font-size:15px;white-space:nowrap}.stars.g3{color:var(--accent)}.stars.g2{color:var(--steel)}.stars.g1{color:var(--silver)}
+.tile{background:var(--metal-light);border:1px solid var(--silver);box-shadow:inset 0 1px 0 #fff;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:4px;color:var(--fg);min-height:72px;font-size:16px}
+.tile .v{font-family:var(--mono);font-size:24px}.tile.alert{border-color:var(--stop)}.tile.alert .v{color:var(--stop)}
+.list{display:flex;flex-direction:column}.li{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--platinum);min-width:0}.li:first-child{border-top:0}
+.li .t{flex:1;min-width:0}.li .t div{overflow-wrap:anywhere}.li.click{cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border-radius:999px;padding:10px 14px;font-size:15px;min-height:44px}.chip.on{background:var(--accent-grad);color:#fff;border-color:var(--accent-deep)}.chip.on.safe{background:var(--safe-grad);border-color:var(--safe)}.chip.on.bad{background:var(--stop);border-color:var(--stop)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--metal-dark);border-top:1px solid var(--gunmetal)}
+nav.tabs .in{max-width:560px;margin:0 auto;display:flex;padding:0 8px}
+nav.tabs button{flex:1;border:0;border-radius:0;background:none;padding:14px 4px;font-size:15px;color:var(--silver);position:relative;min-height:52px}
+nav.tabs button.on{color:#fff;font-weight:700;box-shadow:inset 0 3px 0 var(--accent)}
+nav.tabs .dot{position:absolute;top:6px;right:calc(50% - 26px);background:var(--stop);color:#fff;border-radius:999px;font-size:11px;padding:0 6px}
+.stopbox{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0}
+.stopbtn{position:relative;width:200px;height:200px;max-width:100%;border-radius:50%;border:10px solid transparent;background:linear-gradient(var(--stop),var(--stop)) padding-box,repeating-linear-gradient(45deg,var(--stripe) 0 12px,#1b2125 12px 24px) border-box;color:var(--stop-fg);font-size:26px;font-weight:700;line-height:1.25;user-select:none;-webkit-user-select:none;touch-action:none}
+.stopbtn small{display:block;font-size:13px;font-weight:500;opacity:.9}
+.stopbtn .ring{position:absolute;inset:-10px;border-radius:50%;background:conic-gradient(rgba(255,255,255,.55) var(--p,0%),transparent 0);pointer-events:none;mask:radial-gradient(circle,transparent 62%,#000 63%);-webkit-mask:radial-gradient(circle,transparent 62%,#000 63%)}
+.banner{border-radius:12px;padding:12px 14px;background:var(--stop);color:var(--stop-fg);display:flex;flex-direction:column;gap:6px}
+.banner button{background:#fff;color:#1E2226;border-color:#fff}
+.note{background:var(--soft);border-radius:10px;padding:12px 14px;font-size:15px}
+.demo-steps{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.45}
+.tbl{overflow-x:auto}.tbl table{border-collapse:collapse;width:100%;font-size:13px;min-width:520px}
+.tbl th,.tbl td{border-bottom:1px solid var(--platinum);padding:7px 6px;text-align:left;vertical-align:top}.tbl th{color:var(--muted);font-weight:500}
+.tbl.ra table{min-width:980px;font-size:12px}.tbl.ra select,.tbl.ra input{padding:4px 6px;font-size:12px;min-width:0}
+.tbl.ra tr.crit{outline:2px solid var(--stop);outline-offset:-2px;background:rgba(200,16,46,.06)}
+.tbl.ra .crit-tag,.crit-tag{color:var(--stop);font-weight:700;font-size:13px}
+[data-tab]{cursor:pointer}
+.li.crit{box-shadow:inset 3px 0 0 var(--stop)}
+.score-hi{color:var(--safe);font-weight:700}.score-mid{color:#B86E00;font-weight:700}.score-lo{color:var(--stop);font-weight:700}
+.due-ok{border-left:4px solid var(--safe)}.due-miss{border-left:4px solid var(--stop)}.due-soon{border-left:4px solid var(--warn)}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet .pane{background:var(--bg);width:100%;max-width:560px;max-height:92%;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px 20px;display:flex;flex-direction:column;gap:12px}
+.log{font-size:14px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
+.photo{max-width:100%;border-radius:8px;max-height:220px;object-fit:cover}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:80px;z-index:30;background:var(--graphite);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;max-width:90%}
+.role{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px}.role.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.mode{font-size:12px}
+.login-sub{color:var(--accent-text);font-size:14px;font-weight:500}
+.safe-pop{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:40;width:72px;height:72px;border-radius:50%;background:var(--safe-grad);color:#fff;display:flex;align-items:center;justify-content:center;pointer-events:none;box-shadow:0 8px 24px rgba(14,138,67,.35);animation:safePop .6s ease forwards}
+.safe-pop svg{width:36px;height:36px}
+@keyframes safePop{0%{transform:translate(-50%,-50%) scale(.45);opacity:0}35%{transform:translate(-50%,-50%) scale(1.08);opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+@keyframes pulse{50%{opacity:.75}}.banner.live{animation:pulse 1.2s infinite}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.safe-pop{animation:none;opacity:1}}
+</style>
+<script src="data/risk-library.js"></script>
+<script src="data/forms-data.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+<header><div class="in"><b>WIN SAFE</b><span class="pill mode" id="mode">시연 모드</span><div class="who" id="who"></div><button type="button" class="iconbtn" id="menuBtn" hidden data-act="openMenu" aria-label="메뉴">☰</button></div></header>
+<main class="wrap" id="app"></main>
+<nav class="tabs" id="tabs" hidden><div class="in" id="tabsIn"></div></nav>
+<div id="sheet"></div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+/* ===== 기준 데이터 (양식이 바뀌면 이 블록만 교체) ===== */
+// h: [유해·위험요인, 등급(3상·2중·1하), 대책, 잔여등급]
+const LIB=window.WIN_LIB||{
+ ramp:{n:'가설경사로',g:'공통',rev:'내장 예시',h:[['가설 통로가 아닌 곳으로 이동 중 전도·추락',3,'안전한 가설 통로만 이용하도록 교육, 위험예지훈련',1],['경사로 각도가 너무 높아 승강 중 전도',2,'경사로 경사 30° 이내로 설치',1]]},
+ open:{n:'개구부 작업',g:'공통',rev:'내장 예시',h:[['개구부 덮개 임의 해체 후 추락',3,'덮개 임의 해체 금지 교육, 해체 시 승인',1],['개구부 덮개 미설치 작업 중 추락',3,'견고한 덮개 설치, 탈락 방지 고정',1]]},
+ mscaf:{n:'이동식비계',g:'공통',rev:'내장 예시',h:[['근로자가 탄 채로 이동 중 비계 전도',3,'근로자 탑승 상태 이동 금지',1],['전도방지 조치 미설치로 작업 중 전도',3,'아웃트리거 등 전도방지 조치',1]]}
+};
+const FORMS=window.WIN_FORMS||{grade:{severity:{3:'상',2:'중',1:'하'},frequency:{3:'상',2:'중',1:'하'}},types:['최초','정기','수시'],approvalLines:{initial:['공사PM','검토','대표이사'],adhoc:['근로자대표','현장소장','현장PM']},participants:['현장PM','현장소장','안전관리자','작업반장','근로자대표'],siteOpinion:'현장관계자(현장소장/작업반장) 의견',photos:['위험성평가 실시 사진','TBM 전파 사진'],tbmRule:'TBM 때 위험성평가 상등급(★★★) 내용을 먼저 전파'};
+// 경영진/임원 안전점검표 항목
+const CHECK=[['일반사항',['개인보호구 착용 (안전모, 안전화, 안전벨트, 보안경 등)','자재 정리정돈 및 통로 확보']],['추락',['데크 판개 부위 안전망·안전난간대 설치','기타 추락 위험요인 관리']],['낙하',['개구부 및 단부 정리정돈','기타 낙하 위험요인 관리']],['전도·붕괴',['데크 판개 부위 과적에 의한 변형','데크 판개 부위 정리정돈','기타 전도·붕괴 위험요인 관리']],['충돌·협착',['양중장비 작업 시 신호수 배치·주변 통제','양중장비 안전장치 (훅 해지장치, 권과방지장치 등)','양중줄 (슬링벨트, 와이어로프) 관리']],['조도',['작업장 채광 및 조도']],['감전',['가설 전선 정리 등 보호 조치','충전부 방호 (용접기, 전선 피복, 접지 등)','기타 감전 위험요인 관리']],['소음',['작업장 소음']],['질식',['질식 위험요인 관리']]];
+const SITES={A:{n:'송도 물류센터 신축 (예시)',crew:14},B:{n:'평택 공장 증축 (예시)',crew:9}}; // 초기값만. 런타임은 S.sites
+const siteOf=id=>S.sites[id]||{id,n:'(없는 현장)',crew:0,trades:[],status:'ended'};
+const siteActive=s=>s&&s.status!=='ended';
+const siteEntries=()=>Object.values(S.sites||{}).filter(siteActive).sort((a,b)=>(a.n||'').localeCompare(b.n||'','ko')).map(s=>[s.id,s]);
+const siteIds=()=>siteEntries().map(([k])=>k);
+const workersOf=site=>Object.values(S.workers||{}).filter(w=>!site||w.site===site).sort((a,b)=>(a.name||'').localeCompare(b.name||'','ko'));
+const ESC1=1,ESC2=2; // 시연용: 미확인 1분 재알림, 2분 최고관리자 상향 (실제 운영 예: 5분/10분)
+const DUTIES=['안전보건 목표와 경영방침','안전보건 전담조직','유해·위험요인 확인·개선 (반기 점검)','안전보건 예산 편성·집행','관리책임자 권한·예산 부여와 평가','안전관리자 등 전문인력 배치','종사자 의견 청취 (반기 점검)','중대재해 대비 매뉴얼 (반기 점검)','도급·용역 수급인 평가'];
+const OLD_TABS=[['게시판','공지사항'],['TBM','작성 / 진행중 / 종료'],['안전보건교육일지','점검일지 / 정기 안전보건교육 / 종료된 교육일지'],['근로계약서','계약서관리 / 일괄등록 / 노임신고기준 비교'],['작업관리','팀관리 / 현장관리'],['회원','근로자 / 현장별 근로자'],['알림관리','기기관리 / 앱 푸시 목록 / 알림톡 내역']];
+const trades=()=>{const g=[...new Set(Object.values(LIB).map(v=>v.g).filter(Boolean))];return g.length?g:['공통']};
+const stepsOf=g=>Object.entries(LIB).filter(([,v])=>(v.g||'공통')===g);
+const libN=w=>LIB[w]?LIB[w].n:w;
+const raLine=type=>type==='수시'?(FORMS.approvalLines.adhoc||['근로자대표','현장소장','현장PM']):(FORMS.approvalLines.initial||['공사PM','검토','대표이사']);
+const raStepName=(r)=>{const L=raLine(r.type||'최초');return r.step>=3?'승인 완료':r.step===0?'작성 중':(L[r.step-1]||'결재')+' 대기'};
+const fsFromGrade=g=>g>=3?{f:3,s:3}:g===2?{f:2,s:2}:{f:1,s:1};
+const buildChecks=works=>{const ck={};(works||[]).forEach(w=>{(LIB[w]?.h||[]).forEach((h,hi)=>{const a=fsFromGrade(h[1]),b=fsFromGrade(h[3]!=null?h[3]:1);ck[w+'_'+hi]={f:a.f,s:a.s,rf:b.f,rs:b.s,a:false,b:false,actor:'',confirmer:'',checkDate:'',opinion:''}})});return ck};
+const defaultPeriod=type=>{const t=new Date(),e=new Date(t.getTime()+14*864e5),p=d=>(d.getMonth()+1)+'.'+String(d.getDate()).padStart(2,'0');return type==='수시'?p(t)+'~'+p(e)+' (2주)':t.getFullYear()+'.'+p(t)};
+const seedWorks=()=>{const deck=Object.keys(LIB).filter(k=>(LIB[k].g||'')==='데크플레이트 공사');return (deck.length?deck:Object.keys(LIB)).slice(0,3)};
+const FS_OPTS=(kind)=>{const src=(FORMS.grade&&FORMS.grade[kind])||{3:'상',2:'중',1:'하'};return [3,2,1].map(n=>[n,src[n]||LV[n-1]])};
+const neededHoldKeys=works=>{const s=new Set();(works||[]).forEach(w=>{const n=libN(w)||'';if(/하역|지게차/.test(n))s.add('forklift');if(/양중/.test(n))s.add('crane')});return[...s]};
+const holdItems=works=>neededHoldKeys(works).map(k=>{const hp=(FORMS.holdPoints||{})[k]||{n:k,checks:[]};return{key:k,n:hp.n,checks:hp.checks||[]}});
+const preChecksOk=pre=>{const list=FORMS.preWorkChecks||[];return!!list.length&&list.every((_,i)=>pre&&pre[i])};
+const holdOk=(works,hold)=>{const items=holdItems(works);return!items.length||items.every(it=>(it.checks||[]).every((_,i)=>hold&&hold[it.key]&&hold[it.key][i]))};
+const raCritRows=r=>(r.works||[]).flatMap(w=>(LIB[w]?LIB[w].h:[]).map((h,hi)=>{const c=(r.checks||{})[w+'_'+hi]||{},f=c.f??fsFromGrade(h[1]).f,s=c.s??fsFromGrade(h[1]).s,g=gradeOf(s,f);return g>=3?{work:libN(w),hazard:h[0],measure:h[2],f,s,g,key:w+'_'+hi}:null})).filter(Boolean);
+const buildFeedbackFrom=prev=>(prev?raCritRows(prev):[]).map(x=>({work:x.work,hazard:x.hazard,measure:x.measure,status:'',note:'',actDate:'',result:''}));
+const DUE=[
+ {id:'tbm',n:'일일 TBM',cycle:'daily',tab:'tbm'},
+ {id:'week',n:'주간 안전점검',cycle:'weekly',tab:'check'},
+ {id:'adhoc',n:'수시 위험성평가',cycle:'biweekly',tab:'ra',raType:'수시'},
+ {id:'period',n:'정기 위험성평가',cycle:'monthly',tab:'ra',raType:'정기'},
+ {id:'edu',n:'정기 안전보건교육',cycle:'quarter',example:true,ex:{A:'done',B:'soon'}},
+ {id:'mid',n:'중처법 반기 점검',cycle:'half',example:true,ex:{A:'soon',B:'miss'}}
+];
+function periodWindow(cycle){const n=new Date(),y=n.getFullYear(),m=n.getMonth(),d=n.getDate(),dow=n.getDay()||7;
+ if(cycle==='daily'){const s=new Date(y,m,d);return{start:+s,end:+s+864e5,soon:n.getHours()>=16,label:'오늘'}}
+ if(cycle==='weekly'){const s=new Date(y,m,d-dow+1);return{start:+s,end:+s+7*864e5,soon:dow>=5,label:'이번 주'}}
+ if(cycle==='biweekly'){const s=new Date(n.getTime()-14*864e5);return{start:+s,end:+n+864e5,soon:true,label:'최근 2주'}}
+ if(cycle==='monthly'){const s=new Date(y,m,1);return{start:+s,end:+new Date(y,m+1,1),soon:d>=25,label:'이번 달'}}
+ if(cycle==='quarter'){const q=Math.floor(m/3)*3,s=new Date(y,q,1);return{start:+s,end:+new Date(y,q+3,1),soon:m%3===2&&d>=20,label:'이번 분기'}}
+ const h=m<6?0:6,s=new Date(y,h,1);return{start:+s,end:+new Date(y,h+6,1),soon:(m===5||m===11)&&d>=15,label:'이번 반기'}}
+function dueDone(site,due){const w=periodWindow(due.cycle);
+ if(due.id==='tbm')return Object.values(S.tbm).some(t=>t.site===site&&t.date===today());
+ if(due.id==='week')return Object.values(S.checks).some(c=>c.site===site&&c.ts>=w.start&&c.ts<w.end);
+ if(due.id==='adhoc')return Object.values(S.ra).some(r=>r.site===site&&r.type==='수시'&&r.ts>=w.start);
+ if(due.id==='period')return Object.values(S.ra).some(r=>r.site===site&&r.type==='정기'&&r.ts>=w.start);
+ return false}
+function dueStatus(site,due){if(due.example)return due.ex[site]||'miss';return dueDone(site,due)?'done':(periodWindow(due.cycle).soon?'soon':'miss')}
+function dueList(site){return DUE.map(d=>{const st=dueStatus(site,d),w=periodWindow(d.cycle);return{...d,st,label:w.label}})}
+function siteScore(site){const t=tbmOf(site),crew=siteOf(site).crew||1,tbmR=t?Math.min(100,Math.round(confOf(t.id).length/crew*100)):0;
+ const hz=items(site).filter(i=>i.kind==='hazard'),actR=hz.length?Math.round(hz.filter(i=>i.status==='done').length/hz.length*100):100;
+ const docs=dueList(site),docR=Math.round(docs.filter(d=>d.st==='done').length/docs.length*100);
+ const score=Math.round(tbmR*.4+actR*.3+docR*.3);return{score,tbmR,actR,docR,docs}}
+function holdGaps(site){const t=tbmOf(site);if(!t)return[];const hold=t.holdChecks||{};return holdItems(t.works||[]).flatMap(h=>(h.checks||[]).map((c,i)=>({n:h.n,c,ok:!!(hold[h.key]&&hold[h.key][i])})).filter(x=>!x.ok))}
+function printMinutes(r){const crit=raCritRows(r),fb=r.feedback||[],reps=items(r.site).filter(i=>i.kind==='hazard'&&i.src!=='check').sort((a,b)=>b.ts-a.ts).slice(0,8);
+ const t0=tbmOf(r.site),confs=t0?confOf(t0.id):[];
+ const people=[];(r.participants||[]).forEach(p=>people.push({role:p,name:r.by||''}));confs.forEach(c=>{if(!people.some(p=>p.name===c.name))people.push({role:'TBM 확인',name:c.name})});
+ while(people.length<Math.min(10,people.length||1))people.push({role:'',name:''});
+ const fbHtml=fb.length?fb.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.work)}</td><td>${esc(x.hazard)}</td><td>${esc(x.measure)}</td><td>${esc(x.status||'')}</td><td>${esc(x.note||'')}</td><td>${esc(x.actDate||'')}</td><td>${esc(x.result||'')}</td></tr>`).join(''):'<tr><td colspan="8">전회차 ★★★ 항목 없음</td></tr>';
+ const critHtml=crit.length?crit.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.work)}</td><td>${esc(x.hazard)}</td><td>${stars(x.g)}</td><td>${esc(x.measure)}</td></tr>`).join(''):'<tr><td colspan="5">금회차 ★★★ 없음</td></tr>';
+ const repHtml=reps.length?reps.map((i,n)=>`<li>${esc(i.text)} (${esc(i.by)} · ${dstr(i.ts)})</li>`).join(''):'<li>최근 신고 없음</li>';
+ const attHtml=people.slice(0,10).map((p,i)=>`<tr><td>${i+1}</td><td>${esc(p.role)}</td><td>${esc(p.name)}</td><td style="height:28px"></td></tr>`).join('');
+ const html=`<!doctype html><html lang="ko"><head><meta charset=utf8><title>위험성평가 회의록</title>
+ <style>body{font-family:sans-serif;padding:24px;color:#111;font-size:13px}h1{font-size:18px;margin:0 0 8px}h2{font-size:14px;margin:18px 0 6px;border-bottom:1px solid #333;padding-bottom:4px}
+ table{width:100%;border-collapse:collapse;margin:6px 0 12px}th,td{border:1px solid #444;padding:5px 6px;text-align:left;vertical-align:top}th{background:#eee}.muted{color:#555;font-size:12px}
+ @media print{button{display:none}}</style></head><body>
+ <h1>위험성평가 의사소통 회의록</h1>
+ <div class="muted">${esc(siteOf(r.site).n)} · ${esc(r.type)} · ${esc(r.trade||'')} · ${dstr(r.ts)}</div>
+ <h2>${esc((FORMS.minutes&&FORMS.minutes.sections[0])||'회의 일시')}</h2><p>${dstr(r.ts)} ${hm(r.ts)} · 작성 ${esc(r.by)}</p>
+ <h2>${esc((FORMS.minutes&&FORMS.minutes.sections[1])||'전회차 Feed-Back')}</h2>
+ <table><thead><tr><th>#</th><th>관리대상 작업</th><th>위험요인</th><th>안전대책</th><th>이행 상태</th><th>추가 보완</th><th>조치 일자</th><th>이행 결과</th></tr></thead><tbody>${fbHtml}</tbody></table>
+ <h2>${esc((FORMS.minutes&&FORMS.minutes.sections[2])||'금회차 회의 내용')}</h2>
+ <p><b>1) 금회차 위험성평가 결정 (★★★ · 등급 조정)</b></p>
+ <table><thead><tr><th>#</th><th>작업</th><th>위험요인</th><th>등급</th><th>대책</th></tr></thead><tbody>${critHtml}</tbody></table>
+ <p><b>2) 건의사항 (최근 근로자 위험 신고)</b></p><ul>${repHtml}</ul>
+ <h2>${esc((FORMS.minutes&&FORMS.minutes.sections[3])||'참석자 명단')}</h2>
+ <table><thead><tr><th>번호</th><th>직책</th><th>성명</th><th>서명</th></tr></thead><tbody>${attHtml}</tbody></table>
+ <p class="muted">서명란은 출력 후 수기 서명하세요.</p>
+ <script>onload=function(){print()}<\/script></body></html>`;
+ const w=window.open('','_blank');if(!w){toast('팝업이 차단되었습니다');return}w.document.write(html);w.document.close()}
+const DOC_CATS=['공지사항','안전보건지침','교육자료','법규'];
+const DOCS=[
+ {id:'doc_n1',cat:'공지사항',title:'동절기 안전수칙 안내 (예시)',body:'기온 급락 시 고소·양중 작업을 자제하고, 미끄럼 방지 조치와 방한 보호구를 확인하세요. 이상 징후가 있으면 작업중지권을 행사해 주세요.',must:true,ts:Date.UTC(2026,10,28)},
+ {id:'doc_n2',cat:'공지사항',title:'TBM 참여 독려 (예시)',body:'매일 작업 전 TBM에서 위험요인과 대책을 확인하고 서명해 주세요. 미확인 시 작업 투입이 제한될 수 있습니다.',must:false,ts:Date.UTC(2026,10,20)},
+ {id:'doc_g1',cat:'안전보건지침',title:'개구부 덮개 설치 지침 (예시)',body:'개구부에는 견고한 덮개와 탈락 방지 고정, 표지를 설치합니다. 덮개 해체 시 현장소장 승인 후 대체 방호를 먼저 설치하세요.',must:true,ts:Date.UTC(2026,9,15)},
+ {id:'doc_g2',cat:'안전보건지침',title:'개인보호구 착용 기준 (예시)',body:'안전모·안전화는 상시 착용, 고소 작업 시 안전대, 용접·절단 시 보안경과 불티 방호를 준수합니다.',must:false,ts:Date.UTC(2026,8,1)},
+ {id:'doc_e1',cat:'교육자료',title:'신규 근로자 안전교육 요약 (예시)',body:'작업 전 위험성평가 결과 공유, TBM 확인, 작업중지권, 위험 신고 방법을 익힙니다. 교육 후 필독 공지를 확인해 주세요.',must:true,ts:Date.UTC(2026,10,1)},
+ {id:'doc_e2',cat:'교육자료',title:'양중작업 신호수 교육 요점 (예시)',body:'신호수는 상·하 신호체계를 통일하고, 신호 외 임의 작업을 금지합니다. 작업반경 내 출입 통제를 함께 확인하세요.',must:false,ts:Date.UTC(2026,7,12)},
+ {id:'doc_l1',cat:'법규',title:'사업장 위험성평가에 관한 지침 전부개정 (2026.11.4)',body:'사내 요약: 신규·작업 변경 근로자에게 작업 전 평가 결과를 공유하고 확인 기록을 남겨야 합니다. 상등급(★★★) 위험은 TBM에서 우선 전파합니다. 과태료 적용은 규모에 따라 2027~2028년부터입니다.',must:false,link:'https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20194',ts:Date.UTC(2026,10,4)},
+ {id:'doc_l2',cat:'법규',title:'산업안전보건법',body:'사내 요약: 사업주의 안전·보건조치, 근로자 참여, 작업중지, 위험성평가·교육 의무의 근거 법령입니다. 세부 조문은 원문에서 확인하세요.',must:false,link:'https://www.law.go.kr/법령/산업안전보건법',ts:Date.UTC(2026,0,1)}
+];
+
+/* ===== 공통 ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cl=o=>JSON.parse(JSON.stringify(o));
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const hash=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return (h>>>0).toString(36)};
+const now=()=>Date.now();
+const dstr=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const today=()=>dstr(now());
+const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const ago=t=>{const m=Math.floor((now()-t)/60000);return m<1?'방금':m<60?m+'분 전':m<1440?Math.floor(m/60)+'시간 전':Math.floor(m/1440)+'일 전'};
+const stars=g=>`<span class="stars g${g}">${'★'.repeat(g)}</span><span class="muted">${'☆'.repeat(3-g)}</span>`;
+const gradeOf=(s,f)=>{const p=(+s||0)*(+f||0);return p>=6?3:p>=3?2:1}; // 강도×빈도 (WIN_FORMS)
+const LV=['하','중','상'];
+const SAFE_ICO='<svg class="safe-ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M9.2 17.2 4.7 12.7l1.4-1.4 3.1 3.1 8.7-8.7 1.4 1.4z"/></svg>';
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)}
+function safeThanks(){toast('확인 고마워요');if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const d=document.createElement('div');d.className='safe-pop';d.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.2 17.2 4.7 12.7l1.4-1.4 3.1 3.1 8.7-8.7 1.4 1.4z"/></svg>';document.body.appendChild(d);setTimeout(()=>d.remove(),650)}
+
+/* ===== 저장소: 이 브라우저(localStorage)에 저장. 같은 브라우저의 다른 탭과 자동 동기화 ===== */
+const COLS=['items','tbm','conf','ra','checks','docs','acks','sites','workers'];
+const S={items:{},tbm:{},conf:{},ra:{},checks:{},docs:{},acks:{},sites:{},workers:{}};
+const LKEY='tbmx_data';
+function seedSites(){Object.keys(SITES).forEach(k=>{const v=SITES[k];S.sites[k]={id:k,n:v.n,crew:v.crew,trades:trades().slice(0,1),status:'active',ts:now()}})}
+function ensureSites(){if(!Object.keys(S.sites||{}).length){seedSites();ls.set(LKEY,S)}}
+function seedLocal(){const t=now(),D=86400000;const it=(o)=>Object.assign({id:uid('i'),log:[]},o);seedSites();
+ [['w1','박근로 (예시)','A','한빛건설 (예시)','형틀공'],['w2','이근로 (예시)','A','한빛건설 (예시)','철근공'],['w3','김소장 (예시)','A','원청 (예시)','현장소장'],['w4','정근로 (예시)','B','동양설비 (예시)','전기공']].forEach(([id,name,site,company,title])=>{S.workers[id]={id,name,site,company,title,ts:t}});
+ const a=it({kind:'hazard',site:'A',by:'박근로 (예시)',cat:'추락',loc:'3층 동측 개구부',text:'개구부 덮개가 고정되지 않고 들려 있음',ts:t-D-3600e3,status:'done',sev:3,freq:2,grade:3,assignee:'작업반장',due:t-D,act:'덮개 재설치 후 스토퍼 고정',doneTs:t-D+5400e3});
+ a.log=[{ts:a.ts,m:'신고 접수'},{ts:a.ts+600e3,m:'현장소장 조치 지시 (등급 상)'},{ts:a.doneTs,m:'조치 완료'}];
+ const b=it({kind:'hazard',site:'A',by:'이근로 (예시)',cat:'전도',loc:'B동 가설통로',text:'통로 바닥에 자재가 쌓여 있어 걸려 넘어질 위험',ts:t-5400e3,status:'new',log:[{ts:t-5400e3,m:'신고 접수'}]});
+ const c=it({kind:'hazard',site:'B',by:'정근로 (예시)',cat:'감전',loc:'1층 분전반',text:'분전반 문이 열려 있고 피복 손상 전선 있음',ts:t-2*D,status:'assigned',sev:3,freq:1,grade:2,assignee:'전기 작업반장',due:t-3600e3,log:[{ts:t-2*D,m:'신고 접수'}]});
+ [a,b,c].forEach(x=>S.items[x.id]=x);
+ const sw=seedWorks();const y=dstr(t-D);S.tbm['A_'+y]={id:'A_'+y,site:'A',date:y,works:sw.slice(0,2),trade:(LIB[sw[0]]||{}).g||'',shared:[],by:'김소장 (예시)',ts:t-D-7200e3,status:'종료'};
+ ['박근로','이근로','최근로','한근로','윤근로'].forEach((n,i)=>{const id='A_'+y+'_'+hash(n);S.conf[id]={id,tbm:'A_'+y,site:'A',date:y,name:n+' (예시)',ts:t-D-7000e3+i*60e3}});
+ const r={id:uid('r'),site:'A',type:'최초',works:sw,trade:(LIB[sw[0]]||{}).g||'',area:'3층 데크 (예시)',period:defaultPeriod('최초'),participants:['현장소장','안전관리자','작업반장'],checks:buildChecks(sw),by:'김소장 (예시)',ts:t-10*D,step:3,log:[{ts:t-10*D,m:'작성 완료'},{ts:t-9*D,m:'공사PM 검토 완료'},{ts:t-8*D,m:'대표이사 승인'}],opinion:'',photos:{}};S.ra[r.id]=r;
+}
+function loadLocal(){const d=ls.get(LKEY);if(d){COLS.forEach(c=>S[c]=d[c]||{})}else{seedLocal();ls.set(LKEY,S)}ensureSites()}
+function initStore(){loadLocal();watchStops(true);
+ window.addEventListener('storage',e=>{if(e.key===LKEY){loadLocal();watchStops();render(true)}});render()}
+function save(c,obj){obj=cl(obj);S[c][obj.id]=obj;ls.set(LKEY,S);watchStops();render()}
+
+/* ===== 작업중지 알림 감시 (소장·최고관리자) ===== */
+let seenStops=null;
+function watchStops(first){const ids=Object.values(S.items).filter(i=>i.kind==='stop').map(i=>i.id);
+ if(seenStops===null||first){seenStops=new Set(ids);return}
+ ids.forEach(id=>{if(!seenStops.has(id)){seenStops.add(id);const it=S.items[id];if(sess&&sess.role!=='worker'&&(sess.role==='exec'||it.site===sess.site)&&it.by!==sess.name)beep()}})}
+let actx=null;function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();[0,0.35,0.7].forEach(d=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);g.gain.value=0.15;o.start(actx.currentTime+d);o.stop(actx.currentTime+d+0.22)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
+
+/* ===== 세션 / 화면 상태 ===== */
+let sess=ls.get('tbmx_sess');let tab=null;let sheet=null;let pick={};
+const joinUrl=site=>{const base=location.href.split('#')[0];return base+'#join='+encodeURIComponent(site)};
+const parseJoin=()=>{const m=(location.hash||'').match(/^#join=([A-Za-z0-9_-]+)/);return m&&siteActive(S.sites[m[1]])?m[1]:null};
+let joinSite=parseJoin();
+window.addEventListener('hashchange',()=>{joinSite=parseJoin();if(!sess)render()});
+function paintQr(){const el=$('#qrBox');if(!el)return;el.innerHTML='';const url=joinUrl(sess.site);
+ if(!window.QRCode){el.innerHTML='<div class="muted" style="word-break:break-all">'+esc(url)+'</div>';return}
+ try{new QRCode(el,{text:url,width:240,height:240,correctLevel:QRCode.CorrectLevel.M})}catch(e){el.textContent=url}}
+const ROLES={worker:{n:'현장실무자',d:'근로자 · 작업반장',tabs:[['home','홈'],['tbm','안전조회'],['report','위험 신고'],['docs','안전보건'],['me','내 활동']]},
+ mgr:{n:'중간관리자',d:'현장소장 · 공사PM',tabs:[['home','홈'],['tbm','TBM'],['ra','위험성평가'],['act','조치'],['docs','안전보건']]},
+ exec:{n:'최고관리자',d:'대표이사 · CSO · 안전보건팀',tabs:[['dash','대시보드'],['appr','결재'],['check','현장 점검'],['docs','안전보건'],['menu','메뉴']]}};
+const allDocs=()=>[...DOCS,...Object.values(S.docs)].sort((a,b)=>(b.ts||0)-(a.ts||0));
+const findDoc=id=>allDocs().find(d=>d.id===id);
+const acked=(docId,name)=>Object.values(S.acks).some(a=>a.doc===docId&&a.name===name);
+const ackOf=docId=>Object.values(S.acks).filter(a=>a.doc===docId);
+const unreadMust=name=>allDocs().filter(d=>d.must&&!acked(d.id,name));
+
+/* ===== 계산 ===== */
+const items=(site)=>Object.values(S.items).filter(i=>!site||i.site===site).sort((a,b)=>b.ts-a.ts);
+const stopLevel=it=>{if(it.kind!=='stop'||it.status!=='requested')return 0;const m=(now()-it.ts)/60000;return m>=ESC2?2:m>=ESC1?1:0};
+const overdue=it=>it.kind==='hazard'&&it.status==='assigned'&&it.due&&it.due<now();
+const tbmOf=(site,date)=>S.tbm[site+'_'+(date||today())];
+const confOf=(tid)=>Object.values(S.conf).filter(c=>c.tbm===tid);
+function pts(name){let p=0;Object.values(S.conf).forEach(c=>{if(c.name===name)p+=10});Object.values(S.items).forEach(i=>{if(i.by===name){p+=i.kind==='stop'?30:20;if(i.status==='done')p+=10}});return p}
+const level=p=>p>=200?['안전 리더',4]:p>=100?['안전 지킴이',3]:p>=40?['참여 근로자',2]:['새내기',1];
+function statusPill(it){if(it.kind==='stop'){return it.status==='requested'?'<span class="pill red">확인 대기</span>':it.status==='confirmed'?'<span class="pill warn">조치 중</span>':'<span class="pill ok">다시 작업 가능</span>'}
+ return it.status==='new'?'<span class="pill red">접수됨</span>':it.status==='assigned'?(overdue(it)?'<span class="pill red">기한 지남</span>':'<span class="pill warn">고치는 중</span>'):'<span class="pill ok">완료</span>'}
+
+/* ===== 렌더 ===== */
+function render(bg){
+ const app=$('#app');const keep={};if(bg)document.querySelectorAll('#app input[id],#app textarea[id],#app select[id],#sheet input[id],#sheet textarea[id],#sheet select[id]').forEach(e=>{if(e.type!=='file')keep[e.id]=e.value});
+ if(!sess){$('#tabs').hidden=true;$('#who').textContent='';$('#menuBtn').hidden=true;app.innerHTML=joinSite?vJoin():vLogin();return}
+ const R=ROLES[sess.role];if(!tab||!(R.tabs.some(t=>t[0]===tab)||(sess.role==='mgr'&&tab==='menu')||(sess.role==='exec'&&(tab==='sites'||tab==='workers'))))tab=R.tabs[0][0];
+ $('#who').innerHTML=esc(sess.name)+' · '+R.n+'<br>'+(sess.role==='exec'?'전체 현장':esc(siteOf(sess.site).n));
+ $('#menuBtn').hidden=sess.role!=='mgr';
+ $('#tabs').hidden=false;
+ const unread=unreadMust(sess.name).length;
+ const badge={act:items(sess.site).filter(i=>i.status==='new'||i.status==='requested'||overdue(i)).length,appr:Object.values(S.ra).filter(r=>r.step===1||r.step===2).length,docs:sess.role==='worker'?unread:0};
+ $('#tabsIn').innerHTML=R.tabs.map(([k,n])=>`<button data-tab="${k}" class="${k===tab?'on':''}">${n}${badge[k]?`<span class="dot">${badge[k]}</span>`:''}</button>`).join('');
+ const V={worker:{home:wHome,tbm:wTbm,report:wReport,docs:vDocs,me:wMe},mgr:{home:mHome,act:mAct,tbm:mTbm,ra:mRa,docs:vDocs,menu:vMenu},exec:{dash:eDash,appr:eAppr,check:eCheck,docs:vDocs,menu:vMenu,sites:eSites,workers:eWorkers}}[sess.role][tab];
+ app.innerHTML=alertBanner()+V();
+ $('#sheet').innerHTML=sheet?`<div class="sheet" data-act="closeSheet"><div class="pane">${vSheet()}</div></div>`:'';
+ Object.entries(keep).forEach(([k,v])=>{const e=document.getElementById(k);if(e&&e.type!=='file')e.value=v});
+ if(sheet&&sheet.type==='qr')paintQr();
+}
+function alertBanner(){if(sess.role==='worker')return'';
+ const act=items(sess.role==='exec'?null:sess.site).filter(i=>i.kind==='stop'&&i.status==='requested'&&(sess.role==='mgr'||stopLevel(i)>=2));
+ return act.map(i=>`<div class="banner live"><b>작업중지 요청 · ${esc(siteOf(i.site).n)}</b><div>${esc(i.by)} · ${esc(i.loc||'위치 미입력')} · ${ago(i.ts)}${stopLevel(i)>=2?' · <b>현장 미확인으로 상향됨</b>':stopLevel(i)===1?' · 재알림':''}</div>${i.text?`<div>${esc(i.text)}</div>`:''}<button data-act="open" data-id="${i.id}">${sess.role==='mgr'?'확인하고 처리하기':'내용 보기'}</button></div>`).join('')}
+
+function vLogin(){const r=pick.role||'worker';return `<div class="card"><h2>시연 로그인</h2><div class="login-sub">안전보건관리 통합앱</div><div class="muted">역할을 고르고 들어가 주세요. 이름·현장은 모두 예시입니다.</div>
+ <div class="list">${Object.entries(ROLES).map(([k,v])=>`<button class="role ${k===r?'on':''}" data-act="pickRole" data-r="${k}"><b>${v.n}</b><span class="muted">${v.d}</span></button>`).join('<div style="height:8px"></div>')}</div>
+ <label class="f">이름<input id="lgName" value="${esc(pick.name||({worker:'박근로',mgr:'김소장',exec:'이대표'}[r]))}"></label>
+ ${r!=='exec'?`<label class="f">현장<select id="lgSite">${siteEntries().map(([k,s])=>`<option value="${k}">${esc(s.n)}</option>`).join('')}</select></label>`:''}
+ <button class="pri wide" data-act="login">들어가기</button></div>
+ <div class="card"><h3>시연 순서</h3><ol class="demo-steps">
+ <li>소장: 작업 전 확인·Hold Point 체크 후 TBM 시작</li>
+ <li>근로자: ★★★ 확인 후 서명</li>
+ <li>근로자: 작업중지 길게 누르기</li>
+ <li>소장: 처리·재개</li>
+ <li>소장: 수시 평가 → 회의록 자동 생성</li>
+ <li>대표: 대시보드·안전 점수</li>
+ </ol><div class="muted" style="margin-top:8px">창을 두 개 열어 소장과 근로자로 같이 보면 편합니다.</div></div>`}
+function vJoin(){const site=joinSite;return `<div class="card"><h2>현장 참여</h2><div class="login-sub">${esc(siteOf(site).n)}</div>
+ <div class="muted">이름만 적고 확인하면 오늘 안전조회(TBM)로 바로 갑니다.</div>
+ <label class="f">이름<input id="joinName" placeholder="예: 박근로" autofocus></label>
+ <button class="pri wide" data-act="doJoin">확인</button>
+ <button class="wide" data-act="cancelJoin">다른 방법으로 들어가기</button></div>`}
+function qrSheet(){return `<div class="row"><h2>현장 참여 QR</h2><button class="sp" data-act="closeSheet">닫기</button></div>
+ <div class="muted">${esc(siteOf(sess.site).n)} · 근로자가 스캔하면 이름 입력 후 TBM으로 들어갑니다</div>
+ <div id="qrBox" style="display:flex;justify-content:center;align-items:center;min-height:260px;padding:16px;background:#fff;border-radius:12px;border:1px solid var(--silver)"></div>
+ <div class="note" style="word-break:break-all">${esc(joinUrl(sess.site))}</div>`}
+
+/* ----- 근로자 ----- */
+function wHome(){const my=items(sess.site).filter(i=>i.by===sess.name);const open=my.find(i=>i.kind==='stop'&&i.status!=='resumed');
+ const t=tbmOf(sess.site);const done=t&&confOf(t.id).some(c=>c.name===sess.name);const p=pts(sess.name),L=level(p);
+ const um=unreadMust(sess.name).length;
+ return `${um?`<div class="card" style="border-color:var(--accent)" data-tab="docs"><div class="row"><h3>꼭 읽을 글 ${um}건</h3><span class="pill red">필독</span></div><div class="muted">눌러서 읽고 확인해 주세요.</div></div>`:''}
+ ${open?`<div class="card"><h3>내 작업중지</h3><div class="row">${statusPill(open)}<span class="muted">${hm(open.ts)}</span></div><div class="muted">${open.status==='requested'?'소장에게 알림을 보냈어요. 안전한 곳에서 기다려 주세요.':'소장이 확인했어요. 조치가 끝나면 다시 알려 드립니다.'}</div><button class="wide" data-act="open" data-id="${open.id}">내용·사진 더하기</button></div>`:''}
+ <div class="card stopbox"><button class="stopbtn" id="stopBtn" aria-label="작업중지. 1.5초 길게 누르세요"><span class="ring"></span>작업중지<small>1.5초 길게 누르기</small></button>
+ <div class="muted" style="text-align:center">정말 위험하면 길게 누르세요. 소장에게 바로 알림이 갑니다.<br>이 버튼으로 불이익을 주는 것은 법으로 금지되어 있습니다.</div></div>
+ <div class="grid2"><button class="tile" data-tab="tbm" style="text-align:left"><span class="muted">오늘 안전조회</span><b>${!t?'아직 전':done?'확인 끝':'확인하기'}</b></button>
+ <button class="tile" data-tab="report" style="text-align:left"><span class="muted">위험 발견</span><b>신고하기</b></button></div>
+ <div class="card"><div class="row"><h3>내 안전 점수</h3><span class="sp pill blue">Lv.${L[1]} ${L[0]}</span></div><div class="row"><span class="num" style="font-size:22px">${p}</span><span class="muted">점 · 확인·신고·조치하면 올라갑니다</span></div></div>`}
+function wTbm(){const t=tbmOf(sess.site);if(!t)return `<div class="card"><h3>오늘 안전조회 (TBM)</h3><div class="muted">소장이 오늘 조회를 시작하면 여기에서 위험을 보고 확인하면 됩니다.</div></div>`;
+ const cs=confOf(t.id),done=cs.some(c=>c.name===sess.name);
+ return `<div class="card"><div class="row"><h3>오늘 안전조회 · ${esc(t.date)}</h3><span class="sp pill ${t.status==='종료'?'':'blue'}">${t.status==='종료'?'끝':'진행 중'}</span></div><div class="muted">${t.trade?esc(t.trade)+' · ':''}${(t.works||[]).map(w=>esc(libN(w))).join(', ')}</div></div>
+ ${tbmHazards(t)}
+ <div class="card ${done?'tbm-done':''}">${done?'<b>오늘 확인 끝</b><div class="muted">확인이 저장됐어요. 고맙습니다!</div>':`<button class="safe wide" data-act="confirmTbm" data-id="${t.id}">${SAFE_ICO}확인했습니다</button>`}<div class="muted">확인 ${cs.length}명 / 오늘 투입 ${siteOf(t.site).crew}명</div></div>`}
+function tbmHazards(t){const sh=(t.shared||[]).map(id=>S.items[id]).filter(Boolean);const wkr=sess.role==='worker';
+ const rows=(t.works||[]).flatMap(w=>(LIB[w]?LIB[w].h:[]).map(h=>({w,h})));
+ const top=rows.filter(x=>x.h[1]>=3),rest=rows.filter(x=>x.h[1]<3);
+ const tip=wkr?'별 3개(★★★)는 특히 위험합니다':'상등급(★★★)을 먼저 전하세요';
+ const how=wkr?'이렇게 하세요':'대책';
+ const rowHtml=list=>list.map(({h})=>`<div class="li crit"><span class="stars">${stars(h[1])}</span><div class="t"><div>${esc(h[0])} <span class="crit-tag">${wkr?'아주 위험':'허용불가'}</span></div><div class="muted">${how}: ${esc(h[2])}</div></div></div>`).join('');
+ const restHtml=list=>list.map(({h})=>`<div class="li"><span class="stars">${stars(h[1])}</span><div class="t"><div>${esc(h[0])}</div><div class="muted">${how}: ${esc(h[2])}</div></div></div>`).join('');
+ return `${top.length?`<div class="card" style="border-color:var(--accent)"><h3>오늘 꼭 알아야 할 위험</h3><div class="muted">${esc(tip)}</div><div class="list">${rowHtml(top)}</div></div>`:''}
+ ${(!wkr||rest.length)?`<div class="card"><h3>${wkr?'그 밖의 위험':'오늘 작업의 위험요인'}</h3><div class="list">${restHtml(rest)||(top.length?'<div class="muted">위에 적은 위험 외에는 없습니다.</div>':'<div class="muted">항목이 없습니다.</div>')}</div></div>`:''}
+ ${sh.length?`<div class="card"><h3>동료가 신고한 위험</h3><div class="list">${sh.map(i=>`<div class="li click" data-act="open" data-id="${i.id}"><div class="t"><div>${esc(i.text)}</div><div class="muted">${esc(i.loc||'')} · ${esc(i.by)}</div></div>${statusPill(i)}</div>`).join('')}</div></div>`:''}`}
+function wReport(){const c=pick.cat||'기타';return `<div class="card"><h2>위험 신고</h2><div class="muted">종류를 고르고 보내 주세요. 사진만 있어도 됩니다.</div>
+ <div class="chips">${['추락','낙하','전도','감전','협착','화재','기타'].map(x=>`<button class="chip ${x===c?'on':''}" data-act="cat" data-c="${x}">${x}</button>`).join('')}</div>
+ <label class="f">어디인가요?<input id="rpLoc" placeholder="예: 3층 동측" value="${esc(pick.loc||'')}"></label>
+ <label class="f">뭐가 위험한가요?<textarea id="rpText" placeholder="짧게 적어도 됩니다">${esc(pick.text||'')}</textarea></label>
+ <label class="f">사진 (선택)<input type="file" accept="image/*" capture="environment" id="rpPhoto"></label>${pick.photo?`<img class="photo" src="${pick.photo}" alt="첨부 사진">`:''}
+ <button class="pri wide" data-act="sendReport">보내기</button></div>`}
+function wMe(){const my=items(sess.site).filter(i=>i.by===sess.name);const p=pts(sess.name),L=level(p);
+ return `<div class="card"><div class="row"><h3>내 활동</h3><span class="sp pill blue">Lv.${L[1]} ${L[0]} · ${p}점</span></div><div class="muted">${p>=200?'최고 등급입니다':`다음 등급까지 ${([40,100,200].find(x=>x>p)-p)}점`}</div></div>
+ <div class="card"><h3>내 신고 결과</h3>${my.length?`<div class="list">${my.map(i=>`<div class="li click" data-act="open" data-id="${i.id}"><div class="t"><div>${i.kind==='stop'?'작업중지':esc(i.text)}</div><div class="muted">${ago(i.ts)}</div></div>${statusPill(i)}</div>`).join('')}</div>`:'<div class="muted">아직 신고한 내용이 없습니다.</div>'}</div>`}
+
+/* ----- 안전보건 (공통) ----- */
+function vDocs(){const unread=unreadMust(sess.name);const cat=pick.docCat||(sess.role==='worker'&&unread[0]?unread[0].cat:'공지사항');
+ let list=allDocs().filter(d=>d.cat===cat);const mgr=sess.role!=='worker';
+ if(sess.role==='worker')list=[...list].sort((a,b)=>((a.must&&!acked(a.id,sess.name)?0:1)-(b.must&&!acked(b.id,sess.name)?0:1))||(b.ts||0)-(a.ts||0));
+ return `<div class="card"><h2>안전보건</h2><div class="muted">${sess.role==='worker'?'필독은 읽고 아래 확인을 눌러 주세요.':'공지·지침·교육·법규입니다.'}</div>
+ <div class="chips">${DOC_CATS.map(c=>`<button class="chip ${c===cat?'on':''}" data-act="docCat" data-c="${esc(c)}">${c}</button>`).join('')}</div>
+ ${mgr&&cat==='공지사항'?`<button class="pri wide" data-act="newNotice">공지 작성</button>`:''}</div>
+ <div class="card"><h3>${esc(cat)}</h3><div class="list">${list.map(d=>{const done=acked(d.id,sess.name);return `<div class="li click" data-act="openDoc" data-id="${esc(d.id)}"><div class="t"><div>${esc(d.title)}</div><div class="muted">${dstr(d.ts)}${d.link?' · 자세히':''}</div></div><div class="row">${d.must?`<span class="pill red">필독</span>`:''}${done?'<span class="pill ok">확인</span>':d.must?'<span class="pill warn">미확인</span>':''}</div></div>`}).join('')||'<div class="muted">자료가 없습니다.</div>'}</div></div>`}
+function docSheet(){const d=findDoc(sheet.id);if(!d)return '<div>없는 글입니다.</div>';
+ const mgr=sess.role!=='worker',done=acked(d.id,sess.name),n=ackOf(d.id).length;
+ return `<div class="row"><h2>${esc(d.cat)}</h2><button class="sp" data-act="closeSheet">닫기</button></div>
+ <div class="row"><h3 style="flex:1">${esc(d.title)}</h3>${d.must?'<span class="pill red">필독</span>':''}</div>
+ <div class="muted">${dstr(d.ts)}${d.by?' · '+esc(d.by):''}</div>
+ <div class="card"><div style="white-space:pre-wrap;font-size:16px">${esc(d.body)}</div>
+ ${d.link?`<a class="pri wide" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;margin-top:8px" href="${esc(d.link)}" target="_blank" rel="noopener">자세히 보기</a>`:''}</div>
+ ${mgr?`<div class="muted">확인 ${n}명${n?': '+ackOf(d.id).map(a=>esc(a.name)).join(', '):''}</div>`:''}
+ ${d.must?(done?'<div class="card tbm-done"><b>확인 완료</b><div class="muted">저장됐어요. 고맙습니다!</div></div>':`<button class="safe wide" data-act="ackDoc" data-id="${esc(d.id)}">${SAFE_ICO}읽고 확인했습니다</button>`):''}`}
+function noticeSheet(){return `<div class="row"><h2>공지 작성</h2><button class="sp" data-act="closeSheet">닫기</button></div>
+ <label class="f">제목<input id="ntTitle" placeholder="예: 우천 시 작업 주의"></label>
+ <label class="f">본문<textarea id="ntBody" placeholder="공지 내용을 적어 주세요"></textarea></label>
+ <label class="row" style="color:var(--fg);font-size:14px"><input type="checkbox" id="ntMust" style="width:auto"> 필독으로 지정</label>
+ <button class="pri wide" data-act="saveNotice">공지 등록</button>`}
+
+/* ----- 중간관리자 ----- */
+function mHome(){const s=sess.site,it=items(s),t=tbmOf(s);const cs=t?confOf(t.id).length:0;const dues=dueList(s);
+ const todo=[];if(!t)todo.push(['오늘 TBM 시작하기','tbm']);
+ it.filter(i=>i.status==='new').forEach(i=>todo.push(['신고 평가·조치 지시: '+i.text,'open',i.id]));
+ it.filter(overdue).forEach(i=>todo.push(['기한 초과 조치: '+i.text,'open',i.id]));
+ const ras=Object.values(S.ra).filter(r=>r.site===s);if(!ras.some(r=>r.type==='정기'&&now()-r.ts<30*864e5))todo.push(['정기 위험성평가 실시 (월 1회, 예시 주기)','ra']);
+ ras.filter(r=>r.step===0).forEach(r=>todo.push([r.type+' 위험성평가 조치·확인 후 결재 상신','ra']));
+ const duePill=st=>st==='done'?'<span class="pill ok">작성 완료</span>':st==='soon'?'<span class="pill warn">곧 마감</span>':'<span class="pill red">미작성</span>';
+ return `<div class="grid3"><div class="tile ${it.some(i=>i.status==='new'||i.status==='requested')?'alert':''}"><span class="muted">미처리</span><span class="v">${it.filter(i=>i.status==='new'||i.status==='requested').length}</span></div><div class="tile ${it.some(overdue)?'alert':''}"><span class="muted">기한 초과</span><span class="v">${it.filter(overdue).length}</span></div><div class="tile"><span class="muted">TBM 확인</span><span class="v">${cs}<small class="muted">/${siteOf(s).crew}</small></span></div></div>
+ <div class="card"><h3>문서 현황</h3><div class="muted">이번 주기 법정 문서 · 누르면 작성 화면으로 이동합니다</div>
+ <div class="list">${dues.map(d=>`<div class="li click due-${d.st==='done'?'ok':d.st==='soon'?'soon':'miss'}" data-act="gotoDue" data-due="${d.id}"><div class="t"><div>${esc(d.n)}</div><div class="muted">${esc(d.label)}${d.example?' · 예시':''}</div></div>${duePill(d.st)}</div>`).join('')}</div></div>
+ <div class="card"><h3>오늘 할 일</h3>${todo.length?`<div class="list">${todo.map(x=>`<div class="li click" ${x[1]==='open'?`data-act="open" data-id="${x[2]}"`:`data-tab="${x[1]}"`}><div class="t">${esc(x[0])}</div><span class="muted">›</span></div>`).join('')}</div>`:'<div class="muted">처리할 일이 없습니다.</div>'}</div>`}
+function mAct(){const it=items(sess.site);return `<div class="card"><h3>조치 추적</h3><div class="muted">작업중지 요청, 근로자 위험 신고, 경영진 점검 지적이 모두 여기로 모입니다.</div><div class="list">${it.map(i=>`<div class="li click" data-act="open" data-id="${i.id}"><div class="t"><div>${i.kind==='stop'?'<b>작업중지</b> ':''}${esc(i.text||'(사유 미입력)')}</div><div class="muted">${esc(i.loc||'')} · ${esc(i.by)} · ${ago(i.ts)}${i.grade?' · '+stars(i.grade):''}</div></div>${statusPill(i)}</div>`).join('')||'<div class="muted">기록이 없습니다.</div>'}</div></div>`}
+function tradeWorkPicker(prefix){const g=pick.trade||'',w=pick.works||[];
+ return `<div class="muted">1) 공종 선택</div><div class="chips">${trades().map(t=>`<button class="chip ${t===g?'on':''}" data-act="pickTrade" data-g="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+ ${g?`<div class="muted">2) 작업단계 선택 (여러 개)</div><div class="chips">${stepsOf(g).map(([k,v])=>`<button class="chip ${w.includes(k)?'on':''}" data-act="work" data-w="${k}">${esc(v.n)}</button>`).join('')}</div>`:'<div class="muted">공종을 먼저 골라 주세요.</div>'}`}
+function mTbm(){const s=sess.site,t=tbmOf(s);
+ if(!t){const w=pick.works||[],pre=pick.pre||{},hold=pick.hold||{},holds=holdItems(w),preOk=preChecksOk(pre),hOk=holdOk(w,hold);
+  return `<div class="card"><h2>오늘 TBM 시작</h2><div class="muted">공종·작업단계를 고르면 회사 위험성평가표의 위험요인과 대책을 자동으로 불러옵니다.</div>
+ ${tradeWorkPicker('tbm')}
+ <div class="card" style="padding:10px"><h3>작업 전 확인사항</h3><div class="list">${(FORMS.preWorkChecks||[]).map((c,i)=>`<label class="li" style="cursor:pointer;align-items:center"><input type="checkbox" data-act="tbmPre" data-i="${i}" ${pre[i]?'checked':''} style="width:auto"><div class="t"><div>${esc(c.item)}</div><div class="muted">${esc(c.kind)}</div></div></label>`).join('')}</div></div>
+ ${holds.length?`${!hOk?'<div class="banner"><b>Hold Point 미확인 — 작업 시작 불가</b><div>아래 항목을 모두 확인한 뒤 시작하세요. 미확인 상태로 시작하면 작업중지 요청 여부를 묻습니다.</div></div>':''}
+ ${holds.map(h=>`<div class="card" style="padding:10px"><h3>${esc(h.n)}</h3><div class="list">${h.checks.map((c,i)=>`<label class="li" style="cursor:pointer;align-items:center"><input type="checkbox" data-act="tbmHold" data-k="${esc(h.key)}" data-i="${i}" ${hold[h.key]&&hold[h.key][i]?'checked':''} style="width:auto"><div class="t">${esc(c)}</div></label>`).join('')}</div></div>`).join('')}`:''}
+ <button class="pri wide" data-act="startTbm" ${w.length&&preOk?'':'disabled'}>TBM 시작하고 근로자에게 공유</button></div>`}
+ const cs=confOf(t.id);
+ return `<div class="card"><div class="row"><h3>오늘 TBM · ${esc(t.date)}</h3><span class="sp pill ${t.status==='종료'?'':'blue'}">${t.status}</span></div><div class="muted">${t.trade?esc(t.trade)+' · ':''}작업: ${(t.works||[]).map(w=>esc(libN(w))).join(', ')}</div>
+ <div class="row"><span class="num" style="font-size:22px">${cs.length}/${siteOf(s).crew}</span><span class="muted">명 확인 (투입 인원은 예시)</span>
+ ${t.status!=='종료'?`<button class="pri" data-act="showQr">QR 크게 보기</button><button class="sp" data-act="endTbm">TBM 종료</button>`:''}</div>
+ <div class="muted">${cs.map(c=>esc(c.name)+' '+hm(c.ts)).join(' · ')||'아직 확인한 근로자가 없습니다.'}</div></div>${tbmHazards(t)}`}
+function mRa(){const s=sess.site,ras=Object.values(S.ra).filter(r=>r.site===s).sort((a,b)=>b.ts-a.ts);const w=pick.works||[];
+ return `<div class="card"><h2>위험성평가</h2><div class="muted">회사 최초 위험성평가표 Rev.01/Rev.0 기준. 위험성 = 강도 × 빈도 (6~9 ★★★ · 3~4 ★★ · 1~2 ★)</div>
+ <div class="row">${(FORMS.types||['최초','정기','수시']).map(x=>`<button class="${pick.raType===x?'pri':''}" data-act="newRa" data-t="${x}">${x} 평가 작성</button>`).join('')}<button data-act="copyRa">지난 평가 복사</button></div>
+ ${pick.raType?`<div class="note"><b>${esc(pick.raType)} 평가 · 작업 선택</b></div>${tradeWorkPicker('ra')}
+ <button class="pri wide" data-act="createRa" ${w.length?'':'disabled'}>평가표 만들기</button>`:''}</div>
+ <div class="card"><h3>평가 목록</h3><div class="list">${ras.map(r=>`<div class="li click" data-act="openRa" data-id="${r.id}"><div class="t"><div>${r.type} · ${esc(r.trade||'')} ${(r.works||[]).map(w=>esc(libN(w))).join(', ')}</div><div class="muted">${dstr(r.ts)} · ${esc(r.by)}</div></div><span class="pill ${r.step===3?'ok':r.step===0?'warn':'blue'}">${raStepName(r)}</span></div>`).join('')||'<div class="muted">작성된 평가가 없습니다.</div>'}</div></div>
+ <div class="card"><h3>수시 평가: 근로자 신고 반영</h3><div class="muted">근로자 신고를 강도·빈도로 평가하면 이 현장의 수시 위험성평가 기록으로 쌓입니다.</div><div class="list">${items(s).filter(i=>i.kind==='hazard').map(i=>`<div class="li click" data-act="open" data-id="${i.id}"><span class="stars">${i.grade?stars(i.grade):'<span class="muted">미평가</span>'}</span><div class="t">${esc(i.text)}</div>${statusPill(i)}</div>`).join('')}</div></div>`}
+
+/* ----- 최고관리자 ----- */
+function eDash(){const all=items();const stops=all.filter(i=>i.kind==='stop');const conf=stops.filter(i=>i.confirmTs);const avg=conf.length?Math.round(conf.reduce((a,i)=>a+(i.confirmTs-i.ts),0)/conf.length/60000*10)/10:null;
+ const hz=all.filter(i=>i.kind==='hazard');const doneR=hz.length?Math.round(hz.filter(i=>i.status==='done').length/hz.length*100):0;
+ const raOk=Object.values(S.ra).filter(r=>r.step===3).length;
+ const scores=siteIds().map(k=>({k,...siteScore(k),n:siteOf(k).n})).sort((a,b)=>b.score-a.score);
+ const scClass=s=>s<60?'score-lo':s<80?'score-mid':'score-hi';
+ const duty=[['이행','ok','방침 게시·근로자 확인 (예시)'],['이행','ok','조직도 등록 (예시)'],[raOk?'이행':'진행 중',raOk?'ok':'warn',`승인된 위험성평가 ${raOk}건 · 수시 평가 ${hz.filter(i=>i.grade).length}건`],['진행 중','warn','집행률 62% (예시)'],['예정','','하반기 평가 12월 (예시)'],['이행','ok','안전관리자 2명 (예시)'],[hz.length+stops.length?'이행':'기록 없음',hz.length+stops.length?'ok':'red',`근로자 신고 ${hz.filter(i=>i.src!=='check').length}건 · 작업중지 ${stops.length}건 · TBM 확인 ${Object.keys(S.conf).length}건`],['점검 필요','red','비상대응 훈련 기록 없음 (예시)'],['이행','ok','협력사 평가 3개사 (예시)']];
+ return `<div class="grid2"><div class="tile ${stops.some(i=>i.status==='requested')?'alert':''}"><span class="muted">진행 중 작업중지</span><span class="v">${stops.filter(i=>i.status!=='resumed').length}</span></div><div class="tile"><span class="muted">작업중지 평균 확인</span><span class="v">${avg===null?'–':avg+'분'}</span></div><div class="tile"><span class="muted">위험 신고 조치율</span><span class="v">${doneR}%</span></div><div class="tile ${all.some(overdue)?'alert':''}"><span class="muted">기한 초과 조치</span><span class="v">${all.filter(overdue).length}</span></div></div>
+ <div class="card"><h3>현장별 안전 점수</h3><div class="muted">TBM 참여율 40% + 신고 조치율 30% + 문서 작성률 30% · 가중치는 예시</div>
+ <div class="list">${scores.map(s=>`<div class="li click" data-act="openSite" data-id="${s.k}"><div class="t"><div>${esc(s.n)}</div><div class="muted">TBM ${s.tbmR}% · 조치 ${s.actR}% · 문서 ${s.docR}%</div></div><span class="num ${scClass(s.score)}" style="font-size:22px">${s.score}</span></div>`).join('')}</div></div>
+ <div class="card"><h3>현장별 현황</h3><div class="tbl"><table><thead><tr><th>현장</th><th>오늘 TBM 확인</th><th>미처리 신고</th><th>기한 초과</th><th>작업중지</th></tr></thead><tbody>${siteEntries().map(([k,s])=>{const t=tbmOf(k);const it=items(k);return `<tr><td>${esc(s.n)}</td><td class="num">${t?confOf(t.id).length+'/'+s.crew:'미시작'}</td><td class="num">${it.filter(i=>i.status==='new').length}</td><td class="num">${it.filter(overdue).length}</td><td class="num">${it.filter(i=>i.kind==='stop'&&i.status!=='resumed').length}</td></tr>`}).join('')}</tbody></table></div></div>
+ <div class="card"><h3>중대재해처벌법 시행령 제4조 이행 현황</h3><div class="muted">3호와 7호는 앱 기록으로 자동 집계됩니다. 나머지는 예시입니다.</div><div class="list">${DUTIES.map((d,i)=>`<div class="li"><span class="num muted">${i+1}</span><div class="t"><div>${d}</div><div class="muted">${esc(duty[i][2])}</div></div><span class="pill ${duty[i][1]}">${duty[i][0]}</span></div>`).join('')}</div></div>`}
+function eAppr(){const ras=Object.values(S.ra).filter(r=>r.step>=1).sort((a,b)=>a.step-b.step||b.ts-a.ts);
+ return `<div class="card"><h2>결재함</h2><div class="muted">최초: ${(FORMS.approvalLines.initial||[]).join(' → ')} · 수시: ${(FORMS.approvalLines.adhoc||[]).join(' → ')}</div><div class="list">${ras.map(r=>`<div class="li click" data-act="openRa" data-id="${r.id}"><div class="t"><div>${esc(siteOf(r.site).n)} · ${r.type} 위험성평가</div><div class="muted">${esc(r.trade||'')} ${(r.works||[]).map(w=>esc(libN(w))).join(', ')} · ${dstr(r.ts)}</div></div><span class="pill ${r.step===3?'ok':'blue'}">${raStepName(r)}</span></div>`).join('')||'<div class="muted">결재할 문서가 없습니다.</div>'}</div></div>`}
+function eCheck(){const site=(pick.csite&&siteActive(S.sites[pick.csite]))?pick.csite:(siteIds()[0]||'A');const res=pick.res||{};const photos=pick.ckPhotos||{};
+ const past=Object.values(S.checks).sort((a,b)=>b.ts-a.ts);
+ return `<div class="card"><h2>경영진·임원 안전점검표</h2><div class="muted">'불량' 항목은 해당 현장의 조치 목록으로 바로 넘어가고, 기한은 점검일로부터 3일입니다. 불량 시 사진을 붙일 수 있습니다.</div>
+ <label class="f">현장<select id="ckSite">${siteEntries().map(([k,s])=>`<option value="${k}" ${k===site?'selected':''}>${esc(s.n)}</option>`).join('')}</select></label>
+ ${CHECK.map(([g,list],gi)=>`<div><b>${g}</b>${list.map((q,qi)=>{const k=gi+'_'+qi;return `<div class="li" style="flex-wrap:wrap;flex-direction:column;align-items:stretch;gap:6px"><div class="row" style="width:100%"><div class="t" style="flex:1">${esc(q)}</div><div class="row">${['우수','양호','불량'].map(v=>`<button class="chip ${res[k]===v?'on '+(v==='불량'?'bad':'safe'):''}" data-act="ck" data-k="${k}" data-v="${v}">${v}</button>`).join('')}</div></div>
+ ${res[k]==='불량'?`<label class="f">불량 사진 (선택)<input type="file" accept="image/*" capture="environment" data-act="ckPhoto" data-k="${k}">${photos[k]?`<img class="photo" src="${photos[k]}" alt="불량 사진">`:''}</label>`:''}</div>`}).join('')}</div>`).join('')}
+ <label class="f">점검자 의견 · 전달사항<textarea id="ckNote">${esc(pick.note||'')}</textarea></label>
+ <div class="row"><button class="pri wide" data-act="sendCheck" ${Object.keys(res).length?'':'disabled'} style="flex:1">점검 결과 등록</button>
+ <button data-act="printCheckDraft" ${Object.keys(res).length?'':'disabled'}>점검 보고서</button></div></div>
+ <div class="card"><h3>지난 점검</h3><div class="list">${past.map(c=>{const bad=Object.values(c.res).filter(v=>v==='불량').length;return `<div class="li"><div class="t click" data-act="printCheck" data-id="${c.id}"><div>${esc(siteOf(c.site).n)}</div><div class="muted">${dstr(c.ts)} · ${esc(c.by)} · 보고서</div></div><span class="pill ${bad?'red':'ok'}">불량 ${bad}</span></div>`}).join('')||'<div class="muted">점검 기록이 없습니다.</div>'}</div></div>`}
+
+/* ----- 메뉴 ----- */
+function vMenu(){return `${sess.role==='exec'?`<div class="card"><h3>독립 운영</h3><div class="muted">기존 TBM 앱 없이 현장·근로자를 이 앱에서 관리합니다.</div>
+ <button class="pri wide" data-act="gotoSites">현장 관리</button>
+ <button class="pri wide" data-act="gotoWorkers">근로자 관리</button></div>`:''}
+ <div class="card"><h3>기존 앱 메뉴</h3><div class="muted">기존 외주 앱의 기능입니다. 시연판에는 틀만 있습니다.</div><div class="list">${OLD_TABS.map(([n,d])=>`<div class="li"><div class="t"><div><b>${n}</b></div><div class="muted">${d}</div></div><span class="pill">틀</span></div>`).join('')}</div></div>
+ <button class="wide" data-act="reset">예시 데이터 처음 상태로</button>
+ <button class="wide" data-act="logout">역할 바꾸기 (로그아웃)</button>`}
+function eSites(){const list=Object.values(S.sites).sort((a,b)=>(a.status===b.status?0:a.status==='active'?-1:1)||(a.n||'').localeCompare(b.n||'','ko'));
+ const g=pick.siteTrades||[],allG=trades();
+ return `<div class="card"><h2>현장 관리</h2><div class="muted">현장 추가·종료, 공종 지정, 투입 인원</div>
+ <label class="f">현장 이름<input id="stName" placeholder="예: 인천 물류센터 신축 (예시)" value="${esc(pick.stName||'')}"></label>
+ <label class="f">투입 인원<input id="stCrew" type="number" min="1" value="${esc(pick.stCrew||'10')}"></label>
+ <div class="muted">공종</div><div class="chips">${allG.map(t=>`<button class="chip ${g.includes(t)?'on':''}" data-act="siteTrade" data-g="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+ <button class="pri wide" data-act="addSite">현장 추가</button></div>
+ <div class="card"><h3>현장 목록</h3><div class="list">${list.map(s=>`<div class="li" style="flex-direction:column;align-items:stretch;gap:8px">
+ <div class="row"><div class="t"><div><b>${esc(s.n)}</b> <span class="muted">· ${s.id}</span></div><div class="muted">투입 ${s.crew||0}명 · ${(s.trades||[]).map(esc).join(', ')||'공종 미지정'}</div></div>
+ <span class="pill ${s.status==='active'?'ok':'red'}">${s.status==='active'?'운영중':'종료'}</span></div>
+ ${s.status==='active'?`<div class="row"><label class="f" style="flex:1">투입 인원<input data-act="siteCrew" data-id="${s.id}" type="number" min="1" value="${s.crew||0}"></label>
+ <button data-act="endSite" data-id="${s.id}">종료</button></div>
+ <div class="chips">${allG.map(t=>`<button class="chip ${(s.trades||[]).includes(t)?'on':''}" data-act="toggleSiteTrade" data-id="${s.id}" data-g="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}
+ </div>`).join('')||'<div class="muted">현장이 없습니다.</div>'}</div></div>
+ <button class="wide" data-act="gotoMenu">메뉴로</button>`}
+function eWorkers(){const list=workersOf(pick.wFilter||null);const sites=siteEntries();
+ return `<div class="card"><h2>근로자 관리</h2><div class="muted">이름·현장·업체·직책 등록</div>
+ <label class="f">이름<input id="wkName" placeholder="예: 최근로" value="${esc(pick.wkName||'')}"></label>
+ <label class="f">현장<select id="wkSite">${sites.map(([k,s])=>`<option value="${k}">${esc(s.n)}</option>`).join('')}</select></label>
+ <label class="f">업체<input id="wkCo" placeholder="예: 한빛건설 (예시)" value="${esc(pick.wkCo||'')}"></label>
+ <label class="f">직책<input id="wkTitle" placeholder="예: 형틀공" value="${esc(pick.wkTitle||'')}"></label>
+ <button class="pri wide" data-act="addWorker" ${sites.length?'':'disabled'}>근로자 추가</button></div>
+ <div class="card"><div class="row"><h3>근로자 목록</h3>
+ <select id="wkFilter" data-act="wkFilter" style="width:auto;margin-left:auto"><option value="">전체 현장</option>${sites.map(([k,s])=>`<option value="${k}" ${pick.wFilter===k?'selected':''}>${esc(s.n)}</option>`).join('')}</select></div>
+ <div class="list">${list.map(w=>`<div class="li"><div class="t"><div><b>${esc(w.name)}</b></div><div class="muted">${esc(siteOf(w.site).n)} · ${esc(w.company||'-')} · ${esc(w.title||'-')}</div></div>
+ <button data-act="delWorker" data-id="${w.id}">삭제</button></div>`).join('')||'<div class="muted">등록된 근로자가 없습니다.</div>'}</div></div>
+ <button class="wide" data-act="gotoMenu">메뉴로</button>`}
+
+/* ----- 상세 시트 ----- */
+function siteSheet(){const k=sheet.id,s=siteOf(k);if(!S.sites[k])return '<div>없는 현장입니다.</div>';const sc=siteScore(k),miss=sc.docs.filter(d=>d.st!=='done'),open=items(k).filter(i=>i.status==='new'||i.status==='requested'||i.status==='assigned'||overdue(i)),gaps=holdGaps(k);
+ const duePill=st=>st==='done'?'<span class="pill ok">작성 완료</span>':st==='soon'?'<span class="pill warn">곧 마감</span>':'<span class="pill red">미작성</span>';
+ return `<div class="row"><h2>${esc(s.n)}</h2><button class="sp" data-act="closeSheet">닫기</button></div>
+ <div class="row"><span class="num ${sc.score<60?'score-lo':sc.score<80?'score-mid':'score-hi'}" style="font-size:28px">${sc.score}</span><span class="muted">점 · TBM ${sc.tbmR}% · 조치 ${sc.actR}% · 문서 ${sc.docR}%</span></div>
+ <div class="card"><h3>미작성·마감 임박 문서</h3><div class="list">${miss.length?miss.map(d=>`<div class="li"><div class="t"><div>${esc(d.n)}</div><div class="muted">${esc(d.label)}${d.example?' · 예시':''}</div></div>${duePill(d.st)}</div>`).join(''):'<div class="muted">모두 작성되었습니다.</div>'}</div></div>
+ <div class="card"><h3>미처리 조치</h3><div class="list">${open.length?open.map(i=>`<div class="li click" data-act="open" data-id="${i.id}"><div class="t"><div>${i.kind==='stop'?'작업중지 · ':''}${esc(i.text||'(사유 미입력)')}</div><div class="muted">${ago(i.ts)}</div></div>${statusPill(i)}</div>`).join(''):'<div class="muted">미처리 없음</div>'}</div></div>
+ <div class="card"><h3>Hold Point 미확인</h3><div class="list">${gaps.length?gaps.map(g=>`<div class="li"><div class="t"><div>${esc(g.n)}</div><div class="muted">${esc(g.c)}</div></div><span class="pill red">미확인</span></div>`).join(''):'<div class="muted">오늘 TBM 기준 미확인 없음 (또는 TBM 미시작)</div>'}</div></div>`}
+function printCheckReport(c){const rows=[];CHECK.forEach(([g,list],gi)=>list.forEach((q,qi)=>{const k=gi+'_'+qi,v=(c.res||{})[k];if(v)rows.push({g,q,v,photo:(c.photos||{})[k]})}));
+ const bad=rows.filter(r=>r.v==='불량');const due=dstr((c.ts||now())+72*864e5);
+ const body=rows.map(r=>`<tr><td>${esc(r.g)}</td><td>${esc(r.q)}</td><td>${esc(r.v)}</td><td>${r.photo?`<img src="${r.photo}" style="max-width:160px;max-height:100px">`:''}</td></tr>`).join('');
+ const html=`<!doctype html><html lang="ko"><head><meta charset=utf8><title>점검 보고서</title>
+ <style>body{font-family:sans-serif;padding:24px;color:#111;font-size:13px}h1{font-size:18px;margin:0 0 8px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #444;padding:6px;text-align:left;vertical-align:top}th{background:#eee}.muted{color:#555}</style></head><body>
+ <h1>경영진·임원 안전점검 보고서</h1>
+ <p><b>현장</b> ${esc(S.sites[c.site]?siteOf(c.site).n:c.site)} · <b>일시</b> ${dstr(c.ts)} ${hm(c.ts)} · <b>점검자</b> ${esc(c.by)}</p>
+ ${c.note?`<p><b>의견</b> ${esc(c.note)}</p>`:''}
+ <p class="muted">불량 항목 조치 기한: ${due} (점검일+3일) · 불량 ${bad.length}건</p>
+ <table><thead><tr><th>구분</th><th>점검 항목</th><th>결과</th><th>불량 사진</th></tr></thead><tbody>${body||'<tr><td colspan="4">결과 없음</td></tr>'}</tbody></table>
+ <script>onload=function(){print()}<\/script></body></html>`;
+ const w=window.open('','_blank');if(!w){toast('팝업이 차단되었습니다');return}w.document.write(html);w.document.close()}
+function vSheet(){if(sheet.type==='ra')return raSheet();if(sheet.type==='doc')return docSheet();if(sheet.type==='notice')return noticeSheet();if(sheet.type==='site')return siteSheet();if(sheet.type==='qr')return qrSheet();const i=S.items[sheet.id];if(!i)return '<div>삭제된 항목입니다.</div>';
+ const mgr=sess.role==='mgr',mine=i.by===sess.name;let act='';
+ if(i.kind==='stop'){
+  if(mgr&&i.status==='requested')act=`<button class="danger wide" data-act="stopConfirm">확인했습니다 · 작업 중지 유지</button>`;
+  if(mgr&&i.status==='confirmed')act=`<label class="f">조치 내용<textarea id="shAct" placeholder="무엇을 조치했는지"></textarea></label><button class="safe wide" data-act="stopResume">${SAFE_ICO}조치 완료 · 작업 재개 승인</button>`;
+  if(mine&&i.status!=='resumed')act+=`<label class="f">더 적을 말<textarea id="shText" placeholder="짧게 적어도 됩니다">${esc(i.text||'')}</textarea></label><label class="f">어디인가요?<input id="shLoc" value="${esc(i.loc||'')}" placeholder="예: 3층"></label><label class="f">사진<input type="file" accept="image/*" capture="environment" id="shPhoto"></label><button class="wide" data-act="stopDetail">보내기</button>`;
+ }else{
+  if(mgr&&i.status==='new')act=`<div class="grid2"><label class="f">강도<select id="shSev">${FS_OPTS('severity').map(([n,lb])=>`<option value="${n}" ${n===2?'selected':''}>${esc(lb)}</option>`).join('')}</select></label><label class="f">빈도<select id="shFreq">${FS_OPTS('frequency').map(([n,lb])=>`<option value="${n}" ${n===2?'selected':''}>${esc(lb)}</option>`).join('')}</select></label></div>
+  <label class="f">조치 담당자<input id="shWho" value="작업반장"></label><label class="f">조치 기한<select id="shDue"><option value="4">오늘 (4시간)</option><option value="24">내일</option><option value="72">3일 이내</option></select></label><button class="pri wide" data-act="assign">평가 저장하고 조치 지시</button>`;
+  if(mgr&&i.status==='assigned')act=`<label class="f">조치 내용<textarea id="shAct" placeholder="예: 덮개 재설치 후 고정"></textarea></label><label class="f">조치 후 사진 (선택)<input type="file" accept="image/*" capture="environment" id="shPhoto"></label><button class="safe wide" data-act="done">${SAFE_ICO}조치 완료 · 신고자에게 알림</button>`;
+ }
+ return `<div class="row"><h2>${i.kind==='stop'?'작업중지 요청':'위험 신고'}</h2><button class="sp" data-act="closeSheet">닫기</button></div>
+ <div class="row">${statusPill(i)}${i.grade?`<span class="stars">${stars(i.grade)}</span><span class="muted">강도 ${LV[i.sev-1]} × 빈도 ${LV[i.freq-1]}</span>`:''}</div>
+ <div class="card"><div>${esc(i.text||'(사유 미입력)')}</div><div class="muted">${esc(siteOf(i.site).n)} · ${esc(i.loc||'위치 미입력')} · ${esc(i.by)} · ${hm(i.ts)}</div>${i.photo?`<img class="photo" src="${i.photo}" alt="신고 사진">`:''}
+ ${i.assignee?`<div class="muted">담당 ${esc(i.assignee)} · 기한 ${dstr(i.due)} ${hm(i.due)}</div>`:''}${i.act?`<div><b>조치:</b> ${esc(i.act)}</div>`:''}${i.donePhoto?`<img class="photo" src="${i.donePhoto}" alt="조치 후 사진">`:''}</div>
+ ${act}<div class="log"><b>처리 기록</b>${(i.log||[]).map(l=>`<span>${dstr(l.ts)} ${hm(l.ts)} · ${esc(l.m)}</span>`).join('')}</div>`}
+function raSheet(){const r=S.ra[sheet.id];if(!r)return '';const mgr=sess.role==='mgr',ex=sess.role==='exec';const ck=r.checks||{};
+ const sus=items(r.site).filter(i=>i.kind==='hazard'&&i.grade&&i.ts>=r.ts-864e5*30);
+ const tbmN=Object.values(S.conf).filter(c=>c.site===r.site).length;const L=raLine(r.type);const dis=!(mgr&&r.step===0)?'disabled':'';
+ const parts=new Set(r.participants||[]);const ph=r.photos||{};
+ let act='';if(mgr&&r.step===0)act=`<button class="pri wide" data-act="raSubmit">결재 상신 (${esc(L[0])})</button>`;
+ if(ex&&r.step===1)act=`<button class="pri wide" data-act="raNext">${esc(L[0])} 완료</button>`;
+ if(ex&&r.step===2)act=`<button class="pri wide" data-act="raNext">${esc(L[2]||L[1])} 승인</button>`;
+ const fsOpt=(kind,v)=>FS_OPTS(kind).map(([n,lb])=>`<option value="${n}" ${+v===n?'selected':''}>${esc(String(lb).split(' ')[0])}</option>`).join('');
+ return `<div class="row"><h2>${r.type} 위험성평가</h2><button class="sp" data-act="closeSheet">닫기</button></div>
+ <div class="row"><span class="pill ${r.step===3?'ok':'blue'}">${raStepName(r)}</span><span class="muted">${esc(siteOf(r.site).n)} · ${dstr(r.ts)} · ${esc(r.by)}</span></div>
+ <div class="note">회사 최초 위험성평가표 Rev.01/Rev.0 기준 · 결재: ${L.join(' → ')}</div>
+ <div class="card"><div class="grid2"><label class="f">유형<input value="${esc(r.type)}" disabled></label><label class="f">공종<input value="${esc(r.trade||'')}" disabled></label>
+ <label class="f">작업부위<input data-act="raMeta" data-f="area" value="${esc(r.area||'')}" ${dis} placeholder="예: 3층 데크"></label>
+ <label class="f">작업기간<input data-act="raMeta" data-f="period" value="${esc(r.period||'')}" ${dis}></label></div>
+ <div class="muted">작성 참여자</div><div class="chips">${(FORMS.participants||[]).map(p=>`<label class="chip ${parts.has(p)?'on':''}" style="cursor:pointer"><input type="checkbox" data-act="raMeta" data-f="part" value="${esc(p)}" ${parts.has(p)?'checked':''} ${dis} style="width:auto;margin-right:4px">${esc(p)}</label>`).join('')}</div></div>
+ <div class="note">근로자 참여 (자동 집계): TBM 확인 ${tbmN}건 · 근로자 신고 반영 ${sus.length}건</div>
+ ${r.type==='수시'?`<div class="card"><h3>전회차 FEEDBACK</h3><div class="muted">${esc((FORMS.feedback&&FORMS.feedback.fields||[]).join(' · '))}</div>
+ ${(r.feedback||[]).length?`<div class="list">${r.feedback.map((fb,i)=>`<div class="li" style="flex-direction:column;align-items:stretch;gap:6px"><div><b>${esc(fb.work)}</b> · ${esc(fb.hazard)}</div><div class="muted">안전대책: ${esc(fb.measure)}</div>
+ <div class="grid2"><label class="f">이행 상태<select data-act="fbField" data-i="${i}" data-f="status" ${dis}><option value="">선택</option>${['이행','부분 이행','미이행'].map(v=>`<option value="${v}" ${fb.status===v?'selected':''}>${v}</option>`).join('')}</select></label>
+ <label class="f">조치 일자<input type="date" data-act="fbField" data-i="${i}" data-f="actDate" value="${esc(fb.actDate||'')}" ${dis}></label>
+ <label class="f">추가 보완 사항<input data-act="fbField" data-i="${i}" data-f="note" value="${esc(fb.note||'')}" ${dis}></label>
+ <label class="f">이행 결과<input data-act="fbField" data-i="${i}" data-f="result" value="${esc(fb.result||'')}" ${dis}></label></div></div>`).join('')}</div>`:'<div class="muted">직전 평가의 ★★★ 항목이 없습니다.</div>'}</div>`:''}
+ <div class="tbl ra"><table><thead><tr><th>작업단계</th><th>유해·위험요인</th><th>빈도</th><th>강도</th><th>위험성</th><th>감소대책</th><th>잔여<br>빈도</th><th>잔여<br>강도</th><th>잔여<br>위험성</th><th>조치자</th><th>확인자</th><th>점검일자</th><th>점검 의견</th><th>조치</th><th>확인</th></tr></thead><tbody>
+ ${(r.works||[]).flatMap(w=>(LIB[w]?LIB[w].h:[]).map((h,hi)=>{const k=w+'_'+hi,c=ck[k]||fsFromGrade(h[1]);const f=c.f??fsFromGrade(h[1]).f,s=c.s??fsFromGrade(h[1]).s,rf=c.rf??fsFromGrade(h[3]!=null?h[3]:1).f,rs=c.rs??fsFromGrade(h[3]!=null?h[3]:1).s;const g=gradeOf(s,f),rg=gradeOf(rs,rf);
+  return `<tr class="${g>=3?'crit':''}"><td>${esc(libN(w))}</td><td>${esc(h[0])}${g>=3?'<div class="crit-tag">허용불가</div>':''}</td>
+  <td><select data-act="raField" data-k="${k}" data-f="f" ${dis}>${fsOpt('frequency',f)}</select></td>
+  <td><select data-act="raField" data-k="${k}" data-f="s" ${dis}>${fsOpt('severity',s)}</select></td>
+  <td>${stars(g)}</td><td>${esc(h[2])}</td>
+  <td><select data-act="raField" data-k="${k}" data-f="rf" ${dis}>${fsOpt('frequency',rf)}</select></td>
+  <td><select data-act="raField" data-k="${k}" data-f="rs" ${dis}>${fsOpt('severity',rs)}</select></td>
+  <td>${stars(rg)}</td>
+  <td><input data-act="raField" data-k="${k}" data-f="actor" value="${esc(c.actor||'')}" ${dis} style="width:72px"></td>
+  <td><input data-act="raField" data-k="${k}" data-f="confirmer" value="${esc(c.confirmer||'')}" ${dis} style="width:72px"></td>
+  <td><input type="date" data-act="raField" data-k="${k}" data-f="checkDate" value="${esc(c.checkDate||'')}" ${dis}></td>
+  <td><input data-act="raField" data-k="${k}" data-f="opinion" value="${esc(c.opinion||'')}" ${dis} style="width:90px"></td>
+  <td><input type="checkbox" data-act="raCk" data-k="${k}" data-f="a" ${c.a?'checked':''} ${dis} aria-label="조치"></td>
+  <td><input type="checkbox" data-act="raCk" data-k="${k}" data-f="b" ${c.b?'checked':''} ${dis} aria-label="확인"></td></tr>`})).join('')}
+ ${sus.map(i=>`<tr class="${i.grade>=3?'crit':''}"><td>수시 (신고)</td><td>${esc(i.text)}</td><td colspan="2" class="muted">${esc(LV[(i.freq||1)-1])}×${esc(LV[(i.sev||1)-1])}</td><td>${stars(i.grade)}</td><td>${esc(i.act||'조치 중')}</td><td colspan="3"></td><td colspan="4" class="muted">${esc(i.assignee||'')}</td><td>${i.status==='done'?'✓':''}</td><td>${i.status==='done'?'✓':''}</td></tr>`).join('')}
+ </tbody></table></div>
+ <div class="card"><label class="f">${esc(FORMS.siteOpinion||'현장관계자 의견')}<textarea data-act="raMeta" data-f="opinion" ${dis}>${esc(r.opinion||'')}</textarea></label>
+ <div class="grid2"><label class="f">${esc((FORMS.photos||['위험성평가 실시 사진','TBM 전파 사진'])[0])}<input type="file" accept="image/*" capture="environment" id="raPhoto0" ${dis}>${ph.assess?`<img class="photo" src="${ph.assess}" alt="">`:''}</label>
+ <label class="f">${esc((FORMS.photos||['',''])[1]||'TBM 전파 사진')}<input type="file" accept="image/*" capture="environment" id="raPhoto1" ${dis}>${ph.tbm?`<img class="photo" src="${ph.tbm}" alt="">`:''}</label></div></div>
+ <div class="row">${mgr&&r.step===0?`<button data-act="copyRaInto" data-id="${r.id}">지난 평가 복사</button>`:''}<button data-act="printMinutes" data-id="${r.id}">회의록 만들기</button></div>
+ ${act}<div class="log"><b>결재 기록</b>${(r.log||[]).map(l=>`<span>${dstr(l.ts)} ${hm(l.ts)} · ${esc(l.m)}</span>`).join('')}</div>`}
+
+/* ===== 동작 ===== */
+function readPhoto(input,cb){const f=input.files&&input.files[0];if(!f)return;const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,480/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);cb(c.toDataURL('image/jpeg',0.6))};img.onerror=()=>toast('사진을 읽지 못했습니다');img.src=u}
+const val=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
+function upd(id,fn,msg){const i=cl(S.items[id]);fn(i);i.log=(i.log||[]).concat([{ts:now(),m:msg+' ('+sess.name+')'}]);save('items',i)}
+let shPhoto=null;
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='rpPhoto')readPhoto(t,d=>{pick.photo=d;pick.loc=val('rpLoc');pick.text=val('rpText');render()});
+ if(t.id==='shPhoto')readPhoto(t,d=>{shPhoto=d;toast('사진을 첨부했습니다')});
+ if(t.id==='ckSite'){pick.csite=t.value;pick.note=val('ckNote');render()}
+ if(t.dataset.act==='ckPhoto'){const k=t.dataset.k;readPhoto(t,d=>{pick.ckPhotos=Object.assign({},pick.ckPhotos||{},{[k]:d});pick.note=val('ckNote');render()})}
+ if(t.id==='raPhoto0'||t.id==='raPhoto1'){if(!sheet||sheet.type!=='ra')return;readPhoto(t,d=>{const r=cl(S.ra[sheet.id]);r.photos=r.photos||{};r.photos[t.id==='raPhoto0'?'assess':'tbm']=d;save('ra',r)})}
+ if(t.dataset.act==='raCk'||t.dataset.act==='raField'){const r=cl(S.ra[sheet.id]);r.checks=r.checks||{};const c=Object.assign({},r.checks[t.dataset.k]||{});c[t.dataset.f]=t.type==='checkbox'?t.checked:t.value;r.checks[t.dataset.k]=c;save('ra',r)}
+ if(t.dataset.act==='raMeta'){const r=cl(S.ra[sheet.id]);if(t.dataset.f==='part'){const set=new Set(r.participants||[]);t.checked?set.add(t.value):set.delete(t.value);r.participants=[...set]}else r[t.dataset.f]=t.value;save('ra',r)}
+ if(t.dataset.act==='tbmPre'){pick.pre=Object.assign({},pick.pre||{});pick.pre[+t.dataset.i]=t.checked;render()}
+ if(t.dataset.act==='tbmHold'){pick.hold=Object.assign({},pick.hold||{});const k=t.dataset.k;pick.hold[k]=Object.assign({},pick.hold[k]||{});pick.hold[k][+t.dataset.i]=t.checked;render()}
+ if(t.dataset.act==='fbField'){const r=cl(S.ra[sheet.id]);r.feedback=r.feedback||[];const row=Object.assign({},r.feedback[+t.dataset.i]||{});row[t.dataset.f]=t.value;r.feedback[+t.dataset.i]=row;save('ra',r)}
+ if(t.dataset.act==='siteCrew'){const s=cl(S.sites[t.dataset.id]);if(!s||!s.id)return;s.crew=+t.value||0;save('sites',s)}
+ if(t.id==='wkFilter'){pick.wFilter=t.value||null;render()}
+});
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-act],[data-tab]');if(!el)return;
+ if(el.dataset.tab&&!el.dataset.act){tab=el.dataset.tab;sheet=null;pick={};render();window.scrollTo(0,0);return}
+ const a=el.dataset.act,id=el.dataset.id;
+ if(a==='raMeta'||a==='raField'||a==='raCk'||a==='tbmPre'||a==='tbmHold'||a==='fbField'||a==='ckPhoto'||a==='siteCrew')return;
+ if(a==='closeSheet'){if(e.target.closest('.pane')&&el.classList.contains('sheet'))return;sheet=null;shPhoto=null;render();return}
+ if(a==='pickRole'){pick.role=el.dataset.r;pick.name=null;render();return}
+ if(a==='login'){const r=pick.role||'worker';const n=val('lgName')||'이름 없음';const first=siteIds()[0]||'A';sess={role:r,name:n,site:r==='exec'?first:(val('lgSite')||first)};ls.set('tbmx_sess',sess);pick={};tab=null;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(x){}render();return}
+ if(a==='gotoSites'){tab='sites';sheet=null;pick={};render();window.scrollTo(0,0);return}
+ if(a==='gotoWorkers'){tab='workers';sheet=null;pick={};render();window.scrollTo(0,0);return}
+ if(a==='gotoMenu'){tab='menu';sheet=null;pick={};render();window.scrollTo(0,0);return}
+ if(a==='siteTrade'){const g=new Set(pick.siteTrades||[]);g.has(el.dataset.g)?g.delete(el.dataset.g):g.add(el.dataset.g);pick.siteTrades=[...g];pick.stName=val('stName');pick.stCrew=val('stCrew');render();return}
+ if(a==='addSite'){const n=val('stName');if(!n){toast('현장 이름을 적어 주세요');return}
+  const name=n.includes('(예시)')?n:n+' (예시)';const id=uid('S');save('sites',{id,n:name,crew:+val('stCrew')||10,trades:pick.siteTrades||[],status:'active',ts:now()});pick={};toast('현장을 추가했습니다');return}
+ if(a==='endSite'){if(!confirm('이 현장을 종료할까요?'))return;const s=cl(S.sites[id]);if(!s)return;s.status='ended';save('sites',s);toast('현장을 종료했습니다');return}
+ if(a==='toggleSiteTrade'){const s=cl(S.sites[id]);if(!s)return;const set=new Set(s.trades||[]);set.has(el.dataset.g)?set.delete(el.dataset.g):set.add(el.dataset.g);s.trades=[...set];save('sites',s);return}
+ if(a==='addWorker'){const n=val('wkName');if(!n){toast('이름을 적어 주세요');return}const site=val('wkSite')||siteIds()[0];if(!site){toast('먼저 현장을 추가해 주세요');return}
+  const name=n.includes('(예시)')?n:n+' (예시)',wf=pick.wFilter||null;pick={wFilter:wf};save('workers',{id:uid('w'),name,site,company:val('wkCo')||'(예시)',title:val('wkTitle')||'',ts:now()});toast('근로자를 추가했습니다');return}
+ if(a==='delWorker'){if(!confirm('이 근로자를 삭제할까요?'))return;delete S.workers[id];ls.set(LKEY,S);toast('삭제했습니다');render();return}
+ if(a==='doJoin'){const n=val('joinName');if(!n){toast('이름을 입력해 주세요');return}if(!joinSite||!siteActive(S.sites[joinSite])){toast('잘못된 현장입니다');return}
+  const name=n.includes('(예시)')?n:n+' (예시)';sess={role:'worker',name,site:joinSite};ls.set('tbmx_sess',sess);tab='tbm';sheet=null;pick={};joinSite=null;
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(x){}try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(x){}render();toast('별을 보고 아래 확인을 눌러 주세요');return}
+ if(a==='cancelJoin'){joinSite=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(x){}render();return}
+ if(a==='showQr'){sheet={type:'qr'};render();return}
+ if(a==='logout'){sess=null;ls.set('tbmx_sess',null);render();return}
+ if(a==='reset'){if(!confirm('예시 데이터를 처음 상태로 되돌릴까요?'))return;localStorage.removeItem(LKEY);COLS.forEach(c=>S[c]={});loadLocal();toast('처음 상태로 되돌렸습니다');render();return}
+ if(a==='open'){sheet={type:'item',id};shPhoto=null;render();return}
+ if(a==='openRa'){sheet={type:'ra',id};render();return}
+ if(a==='openMenu'){tab='menu';sheet=null;pick={};render();window.scrollTo(0,0);return}
+ if(a==='docCat'){pick.docCat=el.dataset.c;render();return}
+ if(a==='openDoc'){sheet={type:'doc',id};render();return}
+ if(a==='ackDoc'){if(acked(id,sess.name)){toast('이미 확인했습니다');return}save('acks',{id:id+'_'+hash(sess.name),doc:id,name:sess.name,ts:now()});safeThanks();return}
+ if(a==='newNotice'){sheet={type:'notice'};render();return}
+ if(a==='saveNotice'){const title=val('ntTitle'),body=val('ntBody');if(!title||!body){toast('제목과 본문을 적어 주세요');return}
+  const doc={id:uid('doc'),cat:'공지사항',title,body,must:!!(document.getElementById('ntMust')||{}).checked,by:sess.name,ts:now()};
+  pick.docCat='공지사항';sheet={type:'doc',id:doc.id};save('docs',doc);toast('공지를 등록했습니다');return}
+ if(a==='cat'){pick.cat=el.dataset.c;pick.loc=val('rpLoc');pick.text=val('rpText');render();return}
+ if(a==='sendReport'){const text=val('rpText');if(!text&&!pick.photo){toast('내용이나 사진 중 하나는 필요합니다');return}
+  const i={id:uid('i'),kind:'hazard',site:sess.site,by:sess.name,cat:pick.cat||'기타',loc:val('rpLoc'),text:text||(pick.cat||'위험')+' 위험 (사진 참고)',photo:pick.photo||null,ts:now(),status:'new',log:[{ts:now(),m:'신고 접수'}]};
+  save('items',i);pick={};toast('신고했습니다. +20점');tab='me';render();return}
+ if(a==='confirmTbm'){const t=S.tbm[id];const cid=id+'_'+hash(sess.name);save('conf',{id:cid,tbm:id,site:t.site,date:t.date,name:sess.name,ts:now()});safeThanks();return}
+ if(a==='pickTrade'){pick.trade=el.dataset.g;pick.works=[];pick.hold={};render();return}
+ if(a==='work'){const w=new Set(pick.works||[]);w.has(el.dataset.w)?w.delete(el.dataset.w):w.add(el.dataset.w);pick.works=[...w];render();return}
+ if(a==='startTbm'){const s=sess.site,d=today(),works=pick.works||[];if(!works.length){toast('작업단계를 골라 주세요');return}
+  if(!preChecksOk(pick.pre)){toast('작업 전 확인사항을 모두 체크해 주세요');return}
+  if(!holdOk(works,pick.hold)){if(confirm('Hold Point 미확인 — 작업 시작 불가입니다. 작업중지 요청을 자동 생성할까요?')){const i={id:uid('i'),kind:'stop',site:s,by:sess.name,text:'Hold Point 미확인으로 작업 시작 불가',loc:'',ts:now(),status:'requested',log:[{ts:now(),m:'Hold Point 미확인 · 작업중지 요청 자동 생성'}]};save('items',i);sheet={type:'item',id:i.id};toast('작업중지 요청을 만들었습니다')}return}
+  const sh=items(s).filter(i=>i.kind==='hazard'&&(i.status!=='done'||now()-(i.doneTs||0)<2*864e5)).map(i=>i.id);
+  save('tbm',{id:s+'_'+d,site:s,date:d,works,trade:pick.trade||'',preChecks:pick.pre||{},holdChecks:pick.hold||{},shared:sh,by:sess.name,ts:now(),status:'진행중'});pick={};toast('TBM을 시작했습니다');return}
+ if(a==='endTbm'){const t=cl(tbmOf(sess.site));t.status='종료';save('tbm',t);return}
+ if(a==='stopConfirm'){upd(sheet.id,i=>{i.status='confirmed';i.confirmTs=now()},'현장소장 확인 · 작업 중지 유지');return}
+ if(a==='stopResume'){const act=val('shAct');if(!act){toast('조치 내용을 적어 주세요');return}upd(sheet.id,i=>{i.status='resumed';i.act=act;i.doneTs=now()},'조치 완료 · 작업 재개 승인');safeThanks();return}
+ if(a==='stopDetail'){const p=shPhoto;upd(sheet.id,i=>{i.text=val('shText');i.loc=val('shLoc');if(p)i.photo=p},'요청자 내용 추가');shPhoto=null;toast('보냈습니다');return}
+ if(a==='assign'){const sev=+val('shSev'),freq=+val('shFreq');upd(sheet.id,i=>{i.sev=sev;i.freq=freq;i.grade=gradeOf(sev,freq);i.assignee=val('shWho')||'작업반장';i.due=now()+(+val('shDue'))*3600e3;i.status='assigned'},'수시 위험성평가 (등급 '+LV[gradeOf(sev,freq)-1]+') · 조치 지시');return}
+ if(a==='done'){const act=val('shAct');if(!act){toast('조치 내용을 적어 주세요');return}const p=shPhoto;upd(sheet.id,i=>{i.status='done';i.act=act;i.doneTs=now();if(p)i.donePhoto=p},'조치 완료 · 신고자에게 알림');shPhoto=null;safeThanks();return}
+ if(a==='newRa'){pick.raType=el.dataset.t;pick.trade=pick.trade||'';pick.works=pick.works||[];pick.copyFrom=null;render();return}
+ if(a==='copyRa'){const past=Object.values(S.ra).filter(r=>r.site===sess.site).sort((x,y)=>y.ts-x.ts)[0];if(!past){toast('복사할 평가가 없습니다');return}
+  pick.raType=past.type||'정기';pick.trade=past.trade||(LIB[past.works?.[0]]||{}).g||trades()[0];pick.works=[...(past.works||[])];pick.copyFrom=past.id;toast('지난 평가를 불러왔습니다. 평가표 만들기를 눌러 주세요');render();return}
+ if(a==='copyRaInto'){const past=Object.values(S.ra).filter(r=>r.site===sess.site&&r.id!==sheet.id).sort((x,y)=>y.ts-x.ts)[0];if(!past){toast('복사할 평가가 없습니다');return}
+  const r=cl(S.ra[sheet.id]);r.works=[...(past.works||[])];r.trade=past.trade||r.trade;r.area=past.area||r.area;r.period=past.period||r.period;r.participants=[...(past.participants||[])];r.checks=cl(past.checks||buildChecks(r.works));r.opinion=past.opinion||'';r.log=(r.log||[]).concat([{ts:now(),m:'지난 평가 복사 ('+sess.name+')'}]);save('ra',r);toast('지난 평가를 복사했습니다');return}
+ if(a==='createRa'){const type=pick.raType||'최초',works=pick.works||[];if(!works.length){toast('작업단계를 골라 주세요');return}
+  const src=pick.copyFrom?S.ra[pick.copyFrom]:null;const last=Object.values(S.ra).filter(x=>x.site===sess.site).sort((a,b)=>b.ts-a.ts)[0];
+  const feedback=type==='수시'?buildFeedbackFrom(src||last):[];
+  const r={id:uid('r'),site:sess.site,type,works,trade:pick.trade||(LIB[works[0]]||{}).g||'',area:src?.area||'',period:src?.period||defaultPeriod(type),participants:src?cl(src.participants||[]):[],checks:src?cl(src.checks||buildChecks(works)):buildChecks(works),feedback,by:sess.name,ts:now(),step:0,log:[{ts:now(),m:'작성 시작 ('+sess.name+')'+(src?' · 지난 평가 복사':'')+(feedback.length?' · 전회차 FEEDBACK '+feedback.length+'건':'')}],opinion:src?.opinion||'',photos:{}};
+  pick={};sheet={type:'ra',id:r.id};save('ra',r);return}
+ if(a==='printMinutes'){const r=S.ra[id||sheet.id];if(!r)return;printMinutes(r);return}
+ if(a==='raSubmit'){const r=cl(S.ra[sheet.id]);const tot=(r.works||[]).reduce((n,w)=>n+(LIB[w]?LIB[w].h.length:0),0);const okN=Object.values(r.checks||{}).filter(c=>c.a&&c.b).length;if(okN<tot){toast('조치·확인 미완료 '+(tot-okN)+'건이 있습니다');return}const L=raLine(r.type);r.step=1;r.log.push({ts:now(),m:'결재 상신 → '+L[0]+' ('+sess.name+')'});save('ra',r);toast('결재를 올렸습니다');return}
+ if(a==='raNext'){const r=cl(S.ra[sheet.id]);const L=raLine(r.type);r.log.push({ts:now(),m:(r.step===1?L[0]+' 완료':(L[2]||L[1])+' 승인')+' ('+sess.name+')'});r.step++;save('ra',r);return}
+ if(a==='ck'){pick.res=Object.assign({},pick.res,{[el.dataset.k]:el.dataset.v});if(el.dataset.v!=='불량'&&pick.ckPhotos){const p=Object.assign({},pick.ckPhotos);delete p[el.dataset.k];pick.ckPhotos=p}pick.note=val('ckNote');render();return}
+ if(a==='gotoDue'){const d=DUE.find(x=>x.id===el.dataset.due);if(!d)return;
+  if(d.example){toast('시연 예시 항목입니다');return}
+  if(d.tab==='check'&&sess.role!=='exec'){toast('경영진 현장 점검 메뉴에서 작성합니다');return}
+  if(d.tab==='ra'){pick={raType:d.raType};tab='ra'}else{pick={};tab=d.tab}sheet=null;render();window.scrollTo(0,0);return}
+ if(a==='openSite'){sheet={type:'site',id};render();return}
+ if(a==='printCheck'){const c=S.checks[id];if(c)printCheckReport(c);return}
+ if(a==='printCheckDraft'){const site=pick.csite||'A',res=pick.res||{};if(!Object.keys(res).length){toast('점검 결과를 먼저 골라 주세요');return}
+  printCheckReport({site,res,note:val('ckNote'),by:sess.name,ts:now(),photos:pick.ckPhotos||{}});return}
+ if(a==='sendCheck'){const site=pick.csite||'A',res=pick.res||{},photos=pick.ckPhotos||{};const c={id:uid('c'),site,res,photos,note:val('ckNote'),by:sess.name,ts:now()};save('checks',c);
+  Object.entries(res).filter(([k,v])=>v==='불량').forEach(([k])=>{const [g,q]=k.split('_').map(Number);save('items',{id:uid('i'),kind:'hazard',src:'check',site,by:sess.name+' (경영진 점검)',cat:CHECK[g][0],loc:'',text:'[점검 지적] '+CHECK[g][1][q],photo:photos[k]||null,ts:now(),status:'assigned',assignee:'현장소장',due:now()+72*3600e3,log:[{ts:now(),m:'경영진 점검 지적 · 3일 이내 조치'}]})});
+  pick={};toast('점검 결과를 등록했습니다');return}
+});
+/* 작업중지: 길게 누르기 */
+let hold=null;
+function holdEnd(){if(hold){clearInterval(hold.t);hold=null;const r=document.querySelector('.stopbtn .ring');if(r)r.style.setProperty('--p','0%')}}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('#stopBtn');if(!b)return;e.preventDefault();const st=now();
+ hold={t:setInterval(()=>{const p=Math.min(100,(now()-st)/15);const r=b.querySelector('.ring');if(r)r.style.setProperty('--p',p+'%');
+  if(p>=100){holdEnd();const i={id:uid('i'),kind:'stop',site:sess.site,by:sess.name,text:'',loc:'',ts:now(),status:'requested',log:[{ts:now(),m:'작업중지 요청 · 현장소장 알림'}]};save('items',i);try{navigator.vibrate&&navigator.vibrate(200)}catch(x){}toast('현장소장에게 작업중지 알림을 보냈습니다');sheet={type:'item',id:i.id};render()}},50)}});
+['pointerup','pointerleave','pointercancel'].forEach(t=>document.addEventListener(t,e=>{if(hold&&(t!=='pointerleave'||e.target.closest&&e.target.closest('#stopBtn')))holdEnd()},true));
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.id==='stopBtn'){e.preventDefault();toast('화면에서 버튼을 1.5초 길게 눌러 주세요')}});
+setInterval(()=>{if(sess&&sess.role!=='worker')render(true)},15000);
+initStore();
+</script>
+</body></html>
