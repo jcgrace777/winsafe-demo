@@ -1367,7 +1367,7 @@ const REQ123=[['메뉴 재정렬','☰ 전체 메뉴를 큰 타일·검색으로
 const CHEER_PRESETS=['수고 많으십니다','빠른 조치 감사합니다','현장 안전 최고입니다'];
 
 /* ================= 저장소 ================= */
-const APP_VERSION='v10.21';
+const APP_VERSION='v10.22';
 (()=>{const el=document.getElementById('appVer');if(el)el.textContent='시연판 '+APP_VERSION})();
 const HEALTH_TYPES=['일반 건강진단','특수 건강진단','배치 전 건강진단'];
 const HEALTH_METHODS=[['photo','📷 앱 사진 확인'],['paper','📄 종이 확인서 받음'],['list','🏥 검진기관 명단 대조']];
@@ -2615,16 +2615,17 @@ function eduSheet(){const e=S.edu[sheet.id];const a=acksOf('edu',e.id);const ws=
  ${mgr?`<div class="row">${inclPhoneUi()}<button class="wide" data-act="printEdu" data-id="${e.id}">교육일지 출력</button></div>`:''}`}
 function raSheet(){const r=S.ra[sheet.id];if(!r)return '';const mgr=sess.role==='mgr',ex=sess.role==='exec';const edit=mgr&&r.step===0;const line=raLine(r);const myTurn=raMyTurn(r);
  const tbmN=acksOf('tbm',(tbmsOf(r.site)[0]||{}).id).length;const sus=items(r.site).filter(i=>i.kind==='hazard'&&i.grade);
- const sel=(v,attr)=>`<select ${attr} ${edit?'':'disabled'}>${[3,2,1].map(x=>`<option value="${x}" ${x===v?'selected':''}>${LV[x]}</option>`).join('')}</select>`;
+ const sel=(v,attr)=>edit?`<select ${attr} style="min-width:58px">${[3,2,1].map(x=>`<option value="${x}" ${x===v?'selected':''}>${LV[x]}</option>`).join('')}</select>`:`<b>${LV[v]||'-'}</b>`;
  let act='';if(edit)act=`<button class="pri wide" data-act="raSubmit">결재 상신 (${r.type==='수시'?'': '작성 → '}${line.join(' → ')})</button>`;
  if(myTurn)act=`${safeBtn(`${line[r.step-1]} 결재 (승인)`,'data-act="raNext"','wide')}<label class="f">반려 사유<input id="raRejectWhy" placeholder="사유를 꼭 적어 주세요"></label><button class="danger wide" data-act="raReject">반려</button>`;
  return `<div class="row"><h2>${r.type} 위험성평가표</h2><button class="sp" data-act="closeSheet">닫기</button></div>${raWorkerStep(r)?`<div class="banner warnb"><b>👷 근로자 확인 대기 · ${esc(r.workerConfirm||raPickWorker(r))}</b><div class="small">근로자가 휴대폰에서 위험과 대책을 확인하면 다음 결재(${esc(line[r.step]||'')})로 넘어가요.</div>${sess.role==='mgr'?`<div class="row"><button data-act="raWorkerRemind">다시 알림</button><button class="ghost" data-act="raWorkerChange">다른 근로자에게 요청</button></div>`:''}</div>`:''}
+ ${edit?'':`<div class="note">🔒 <b>${raIsDone(r)?'결재가 끝난 평가표라 고칠 수 없어요.':r.step>=1?'결재 진행 중이라 고칠 수 없어요. 반려되면 다시 고칠 수 있어요.':'보기 전용입니다.'}</b>${mgr&&r.site===sess.site&&(raIsDone(r)||r.step>=1)?`<div class="row" style="margin-top:6px"><button class="pri" data-act="raCopyThis">이 평가표로 새 ${r.type} 평가 작성</button></div>`:''}</div>`}
  <div class="card metal"><div class="row"><span class="pill ${raIsDone(r)?'ok':'org'}">${raStatus(r)}</span><span class="muted">${esc(siteName(r.site))} · ${dstr(r.ts)} · ${esc(r.by)}</span></div>
  <div class="kv"><b>평가 구분</b><span>${FORMS.types.map(x=>(x===r.type?'■ ':'□ ')+x).join('  ')}</span><b>공종명</b><span>${esc(r.g)}</span><b>작업부위</b><span>${esc(r.part||'-')}</span><b>작업기간</b><span>${esc(r.period||'-')}</span><b>작성 참여자</b><span>${r.parts.map(esc).join(', ')||'-'}</span><b>결재</b><span>${r.type==='수시'?'': '작성(현장소장) → '}${line.join(' → ')}</span></div>
  ${r.step>=1||raIsDone(r)?apprMarksHtml(line,raIsDone(r)?line.length+1:r.step):''}
  <div class="muted">출처: 회사 최초 위험성평가표 ${r.g==='철골공사'?'철골공사 Rev.0':'데크플레이트 Rev.01'} · ${FORMS.grade.note}</div></div>
  <div class="note">근로자 참여 (자동 집계): 최근 TBM 서명 ${tbmN}명 · 근로자 신고 반영 ${sus.length}건</div>
- ${r.type==='수시'?`<div class="card"><h3>작업 전 확인사항</h3>${FORMS.preWorkChecks.map((c,i)=>`<label class="ck"><input type="checkbox" data-act="raPre" data-i="${i}" ${(r.pre||[])[i]?'checked':''} ${edit?'':'disabled'}><span>${esc(c.item)} · ${c.kind}</span></label>`).join('')}</div>`:''}
+ ${r.type==='수시'?`<div class="card"><h3>작업 전 확인사항</h3>${edit?`<div class="muted">현장에서 직접 확인하고 하나씩 눌러 체크하세요. 4개 모두 체크해야 결재를 올릴 수 있어요.</div>`:''}${FORMS.preWorkChecks.map((c,i)=>edit?`<label class="ck"><input type="checkbox" data-act="raPre" data-i="${i}" ${(r.pre||[])[i]?'checked':''}><span>${esc(c.item)} · ${c.kind}</span></label>`:`<div class="ck" style="display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)"><span>${(r.pre||[])[i]?'✅':'⬜'}</span><span>${esc(c.item)} · ${c.kind}</span></div>`).join('')}</div>`:''}
  ${r.feedback&&r.feedback.length?`<div class="card"><h3>전회차 FEEDBACK · 이행 상태</h3><div class="tbl"><table><thead><tr><th>관리대상 작업</th><th>위험요인</th><th>안전대책</th><th>이행 상태</th><th>추가 보완</th><th>조치 일자</th><th>이행 결과</th></tr></thead><tbody>${r.feedback.map((f,fi)=>`<tr><td>${esc(f.work)}</td><td>${esc(f.hz)}</td><td>${esc(f.ms)}</td><td><select data-act="fbSet" data-i="${fi}" data-f="state" ${edit?'':'disabled'}>${['','이행','부분 이행','미이행'].map(x=>`<option ${f.state===x?'selected':''}>${x}</option>`).join('')}</select></td><td><input data-act="fbSet" data-i="${fi}" data-f="add" value="${esc(f.add||'')}" ${edit?'':'disabled'}></td><td><input type="date" data-act="fbSet" data-i="${fi}" data-f="date" value="${esc(f.date||'')}" ${edit?'':'disabled'}></td><td><input data-act="fbSet" data-i="${fi}" data-f="result" value="${esc(f.result||'')}" ${edit?'':'disabled'}></td></tr>`).join('')}</tbody></table></div></div>`:''}
  <div class="card"><h3>위험요인 ${r.rows.length}개</h3><div class="muted">위험성 = 빈도 × 강도 (자동). ★★★ 허용불가는 주황 바탕.</div>
  <div class="tbl"><table style="min-width:980px"><thead><tr><th>작업단계</th><th>유해·위험요인</th><th>빈도</th><th>강도</th><th>위험성</th><th>감소대책</th><th>잔여 빈도</th><th>잔여 강도</th><th>잔여</th><th>조치자</th><th>조치</th><th>확인</th><th>점검일자</th><th>점검 의견</th></tr></thead><tbody>
@@ -2893,8 +2894,11 @@ document.addEventListener('click',e=>{
   const feedback=(prev&&prev.rows||[]).filter(x=>gradeOf(x.f,x.s)===3).map(x=>({work:x.step,hz:x.hz,ms:x.ms,state:'',add:'',date:'',result:''}));
   const rows=Q.rows.map(x=>{const y=cl(x);delete y.flag;return y});
   (Q.neu||[]).filter(i=>i.kind==='hazard').forEach(i=>{rows.push({step:'수시 (근로자 신고)',hz:i.text,f:i.freq||2,s:i.sev||2,ms:i.act||'조치 확인',rf:1,rs:1,who:i.assignee||'',chk:'',a:false,b:false,note:'',src:i.id})});
-  const r={id:uid('r'),site:s,type:'수시',g:Q.g,part:Q.part||'5분 수시평가',period:Q.period,parts:Q.parts,pre:[true,true,true,true],rows,feedback,opinion:'',photos:{},by:sess.name,ts:now(),step:0,log:[{ts:now(),m:'5분 수시평가 (직전 평가 불러옴)'}]};
+  const r={id:uid('r'),site:s,type:'수시',g:Q.g,part:Q.part||'5분 수시평가',period:Q.period,parts:Q.parts,pre:[true,true,true,true],rows,feedback,opinion:'',photos:{},by:sess.name,ts:now(),step:0,log:[{ts:now(),m:'5분 수시평가 (직전 평가 불러옴)'}]};r.pre=[false,false,false,false];
   S.ra[r.id]=r;pick.quickRa=null;page=null;tab='ra';sheet={type:'ra',id:r.id};persist();toast('수시 평가표를 만들었습니다');render()},
+ raCopyThis(){const p=S.ra[sheet.id];if(!p)return;const r=cl(p);r.id=uid('r');r.ts=now();r.step=0;r.draft=false;r.by=sess.name;delete r.workerConfirm;delete r.workerOk;r.log=[{ts:now(),m:'평가표 복사 ('+dstr(p.ts)+' 평가 기준)'}];r.rows.forEach(x=>{x.a=false;x.b=false;x.chk='';x.note=''});r.photos={};r.opinion='';r.pre=[false,false,false,false];
+  if(r.type==='수시'){r.period=dstr(now())+'~'+dstr(now()+14*D);r.feedback=p.rows.filter(x=>gradeOf(x.f,x.s)===3).map(x=>({work:x.step,hz:x.hz,ms:x.ms,state:'',add:'',date:'',result:''}))}
+  S.ra[r.id]=r;persist();sheet={type:'ra',id:r.id};render();toast('새 평가표를 만들었어요. 작업 전 확인 4개를 체크해 주세요',true)},
  copyRa(){const p=rasOf(sess.site)[0];const r=cl(p);r.id=uid('r');r.ts=now();r.step=0;r.draft=false;r.log=[{ts:now(),m:'지난 평가 복사 ('+dstr(p.ts)+')'}];r.rows.forEach(x=>{x.a=false;x.b=false;x.chk='';x.note=''});r.photos={};r.opinion='';
   if(r.type==='수시')r.feedback=p.rows.filter(x=>gradeOf(x.f,x.s)===3).map(x=>({work:x.step,hz:x.hz,ms:x.ms,state:'',add:'',date:'',result:''}));S.ra[r.id]=r;persist();sheet={type:'ra',id:r.id};render();toast('지난 평가를 복사했습니다')},
  raG(){pick.newra.g=el.dataset.g;pick.newra.codes=[];render()},
