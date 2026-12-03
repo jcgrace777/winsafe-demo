@@ -1356,7 +1356,7 @@ const REQ123=[['메뉴 재정렬','☰ 전체 메뉴를 큰 타일·검색으로
 const CHEER_PRESETS=['수고 많으십니다','빠른 조치 감사합니다','현장 안전 최고입니다'];
 
 /* ================= 저장소 ================= */
-const APP_VERSION='v10.16';
+const APP_VERSION='v10.17';
 (()=>{const el=document.getElementById('appVer');if(el)el.textContent='시연판 '+APP_VERSION})();
 const HEALTH_TYPES=['일반 건강진단','특수 건강진단','배치 전 건강진단'];
 const HEALTH_METHODS=[['photo','📷 앱 사진 확인'],['paper','📄 종이 확인서 받음'],['list','🏥 검진기관 명단 대조']];
@@ -2461,7 +2461,7 @@ function printContract(k,withPhone){const w=S.workers[k.worker];const s=S.sites[
 let askCb=null;
 function askText(label,def,cb){askCb=cb;sheet={type:'ask',label,def:def||''};render();setTimeout(()=>{const e=document.getElementById('askIn');if(e)e.focus()},50)}
 function vSheet(){const T=sheet.type;
- if(T==='phAssign'){const ws=workersOf(sess.site).filter(w=>w.role==='작업반장').concat(workersOf(sess.site).filter(w=>w.role!=='작업반장'));return `<div class="row"><h2>누구에게 부탁할까요?</h2><button class="sp" data-act="closeSheet">닫기</button></div><div class="muted">${esc(sheet.n)}</div><div class="list">${ws.map(w=>`<div class="li click" data-act="phAssignTo" data-w="${esc(w.name)}"><div class="t"><b>${esc(w.name)}</b> <span class="muted">${esc(w.role)}</span></div><span class="muted">›</span></div>`).join('')}</div>`}
+ if(T==='phAssign'){const ws=workersOf(sess.site).filter(w=>w.role==='작업반장').concat(workersOf(sess.site).filter(w=>w.role!=='작업반장'));const cur=(S.photoAssign||{})[sheet.ref];return `<div class="row"><h2>누구에게 부탁할까요?</h2><button class="sp" data-act="closeSheet">닫기</button></div><div class="muted">${esc(sheet.n)}</div>${cur?`<div class="row"><span class="pill org">지금 담당: ${esc(cur)}</span><button class="ghost" data-act="phAssignClear">부탁 취소 (내가 찍기)</button></div>`:''}<div class="list">${ws.map(w=>`<div class="li click" data-act="phAssignTo" data-w="${esc(w.name)}"><div class="t"><b>${esc(w.name)}</b> <span class="muted">${esc(w.role)}</span></div><span class="muted">›</span></div>`).join('')}</div>`}
  if(T==='ask')return `<div class="row"><h2>${esc(sheet.label)}</h2><button class="sp" data-act="closeSheet">닫기</button></div><input id="askIn" value="${esc(sheet.def)}"><button class="pri wide" data-act="askOk">확인</button>`;
  if(T==='ra')return raSheet();if(T==='doc')return docSheet();if(T==='newDoc')return newDocSheet();if(T==='edu')return eduSheet();if(T==='newEdu')return newEduSheet();if(T==='duty')return dutySheet();
  if(T==='healthReq'){const s=sheet.site;const ty=pick.hType||HEALTH_TYPES[0];const due=pick.hDue||dstr(now()+30*D);
@@ -3043,7 +3043,8 @@ document.addEventListener('click',e=>{
   notify({name:to},`📷 사진 요청 ${its.length}장 (${siteName(q.site)}) · 기한 ${dt(due)}`,'사진');pick.phNew={items:[],due:'today'};persist();toast('사진 요청을 보냈어요. 기한 전에 자동으로 다시 알려요',true);render()},
  phRemind(){const q=S.photoReqs[id];if(!q)return;const miss=q.items.filter(x=>!x.photo).length;notify(q.toName?{name:q.toName}:{site:q.site,role:'mgr'},`📷 사진 요청 재알림: ${siteName(q.site)} 남은 ${miss}장 · 기한 ${dt(q.due)}`,'사진');persist();toast('재알림을 보냈어요')},
  phAssign(){sheet={type:'phAssign',ref:el.dataset.ref,n:el.dataset.n};render()},
- phAssignTo(){phColl();const ref=sheet.ref,n=sheet.n,who=el.dataset.w;S.photoAssign[ref]=who;notify({name:who},'📷 사진 부탁: '+n+' (홈 화면에서 바로 찍을 수 있어요)','사진');sheet=null;persist();toast(who+'님에게 부탁했어요',true);render()},
+ phAssignClear(){const ref=sheet.ref,n=sheet.n;const prev=S.photoAssign[ref];delete S.photoAssign[ref];if(prev)notify({name:prev},'📷 사진 부탁이 취소됐어요: '+n,'사진');sheet=null;persist();toast('부탁을 취소했어요');render()},
+ phAssignTo(){phColl();const ref=sheet.ref,n=sheet.n,who=el.dataset.w;const prev=S.photoAssign[ref];if(prev&&prev!==who)notify({name:prev},'📷 담당이 바뀌어 사진 부탁이 취소됐어요: '+n,'사진');S.photoAssign[ref]=who;notify({name:who},'📷 사진 부탁: '+n+' (홈 화면에서 바로 찍을 수 있어요)','사진');sheet=null;persist();toast(who+'님에게 부탁했어요',true);render()},
  phBook(){printPhotoBook(el.dataset.s)},
  evPrint(){evPrint(el.dataset.k)},evCsv(){evCsv(el.dataset.k)},evBundle(){evBundle()},
  closePrint(){printView=null;render()},
@@ -3215,11 +3216,21 @@ function photoTasks(sid){phColl();const T=[];const t=tbmOf(sid);
   holdKeys(t.steps||[]).forEach(k=>{const n=(FORMS.holdPoints&&FORMS.holdPoints[k]&&FORMS.holdPoints[k].n)||k;const im=(t.holdPhotos||{})[k];T.push({ref:'hold:'+t.id+':'+k,name:n+' 확인 사진',why:'Hold Point 증빙 · 작업 시작 전',done:!!im,img:im})})}
  Object.values(S.ra).filter(r=>r.site===sid&&(r.step===0||(r.type==='수시'&&now()-r.ts<14*D))).forEach(r=>{const ph=r.photos||{};T.push({ref:'ra:'+r.id+':0',name:'위험성평가 실시 사진 ('+r.type+')',why:'수시 위험성평가표 Rev.4 사진 칸',done:!!ph[0],img:ph[0]})});
  items(sid).filter(i=>i.kind==='hazard'&&i.status==='done'&&!i.donePhoto&&now()-(i.doneTs||i.ts)<7*D).forEach(i=>T.push({ref:'item:'+i.id,name:'조치 후 사진: '+(i.text||'').slice(0,24),why:'사진 대지(개선 전·후)',done:false}));
- Object.values(S.photoReqs).filter(q=>q.site===sid&&q.status!=='완료').forEach(q=>q.items.forEach((it,ix)=>T.push({ref:'req:'+q.id+':'+ix,name:it.name,why:'사진 요청 · '+q.from+' · 기한 '+dt(q.due),done:!!it.photo,img:it.photo,req:q})));
+ const linked=new Set();
+ Object.values(S.photoReqs).filter(q=>q.site===sid&&q.status!=='완료').forEach(q=>q.items.forEach((it,ix)=>{const pre=REQ_LINK[it.name];if(pre){const auto=T.find(x=>x.ref.startsWith(pre)&&!linked.has(x.ref)&&(pre!=='ra:'||x.ref.endsWith(':0')));if(auto){it.link=auto.ref;linked.add(auto.ref);if(auto.done&&!it.photo){it.photo=auto.img;it.ts=now();it.by='자동 연결';reqDone(q)}}}
+  T.push({ref:'req:'+q.id+':'+ix,name:it.name,why:'사진 요청 · '+q.from+' · 기한 '+dt(q.due)+(it.link?' · 평가표·TBM에도 자동 연결':''),done:!!it.photo,img:it.photo,req:q})}));
+ for(let i=T.length-1;i>=0;i--)if(linked.has(T[i].ref))T.splice(i,1);
  T.forEach(x=>{x.assignee=S.photoAssign[x.ref]||(x.req&&x.req.toName)||''});T.sort((a,b)=>(b.req?1:0)-(a.req?1:0));return T}
 function photoPendingFor(name,sid){return photoTasks(sid).filter(x=>!x.done&&x.assignee===name)}
 function photoPendingCount(){if(sess.role==='worker')return photoPendingFor(sess.name,sess.site).length;const sites=sess.role==='exec'?Object.keys(S.sites):[sess.site];return sites.reduce((a,sid)=>a+photoTasks(sid).filter(x=>!x.done).length,0)}
 /* 사진 붙이기: 대상 문서에 자동 연결 */
+const REQ_LINK={'위험성평가 실시 사진':'ra:','TBM 전파 사진':'tbm:'};
+function applyPhoto(ref,data){const [kind,id,sub]=ref.split(':');
+ if(kind==='tbm'){const t=S.tbm[id];if(!t)return;t.photo=data;Object.values(S.ra).filter(r=>r.site===t.site&&r.type==='수시'&&(r.step===0||now()-r.ts<14*D)).forEach(r=>{r.photos=r.photos||{};if(!r.photos[1])r.photos[1]=data})}
+ else if(kind==='hold'){const t=S.tbm[id];if(t){t.holdPhotos=t.holdPhotos||{};t.holdPhotos[sub]=data}}
+ else if(kind==='ra'){const r=S.ra[id];if(r){r.photos=r.photos||{};r.photos[+sub]=data}}
+ else if(kind==='item'){const i=S.items[id];if(i){i.donePhoto=data;i.log=(i.log||[]).concat([{ts:now(),m:'조치 후 사진 등록 ('+sess.name+')'}])}}}
+function reqDone(q){if(q.status!=='완료'&&q.items.every(x=>x.photo)){q.status='완료';q.doneTs=now();notify({name:q.from},`📷 사진 요청 완료: ${siteName(q.site)} ${q.items.length}장`,'사진')}}
 function attachPhoto(ref,data){phColl();const [kind,id,sub]=ref.split(':');let label='';
  if(kind==='tbm'){const t=S.tbm[id];if(!t)return;t.photo=data;label='TBM 전파 사진';
   Object.values(S.ra).filter(r=>r.site===t.site&&r.type==='수시'&&(r.step===0||now()-r.ts<14*D)).forEach(r=>{r.photos=r.photos||{};if(!r.photos[1])r.photos[1]=data})}
@@ -3227,7 +3238,8 @@ function attachPhoto(ref,data){phColl();const [kind,id,sub]=ref.split(':');let l
  else if(kind==='ra'){const r=S.ra[id];if(!r)return;r.photos=r.photos||{};r.photos[+sub]=data;label='위험성평가 사진'}
  else if(kind==='item'){const i=S.items[id];if(!i)return;i.donePhoto=data;i.log=(i.log||[]).concat([{ts:now(),m:'조치 후 사진 등록 ('+sess.name+')'}]);label='조치 후 사진'}
  else if(kind==='req'){const q=S.photoReqs[id];if(!q)return;q.items[+sub].photo=data;q.items[+sub].by=sess.name;q.items[+sub].ts=now();label=q.items[+sub].name;
-  if(q.items.every(x=>x.photo)){q.status='완료';q.doneTs=now();notify({name:q.from},`📷 사진 요청 완료: ${siteName(q.site)} ${q.items.length}장`,'사진')}}
+  const lk=q.items[+sub].link;if(lk)applyPhoto(lk,data);reqDone(q)}
+ if(kind!=='req')Object.values(S.photoReqs).forEach(q=>{if(q.status==='완료')return;let ch=false;q.items.forEach(it=>{if(!it.photo&&it.link===ref){it.photo=data;it.by=sess.name;it.ts=now();ch=true}});if(ch)reqDone(q)});
  const site=kind==='req'?S.photoReqs[id].site:kind==='item'?S.items[id].site:kind==='ra'?S.ra[id].site:S.tbm[id].site;
  const pid=uid('ph');S.photos[pid]={id:pid,ref,label,site,by:sess.name,ts:now(),data};
  const asg=S.photoAssign[ref];if(asg&&asg!==sess.name)notify({name:asg},'📷 부탁한 사진이 등록되었어요: '+label,'사진');
@@ -3239,9 +3251,9 @@ function photoReminders(){if(!sess||!S.photoReqs)return;let ch=false;Object.valu
  if(left<2*3600e3&&left>0&&!q.rem.soon){q.rem.soon=1;notify(to,`⏰ 사진 요청 마감 2시간 전: ${siteName(q.site)} 남은 ${miss}장`,'사진');ch=true}
  if(left<=0&&!q.rem.over){q.rem.over=1;notify(to,`⚠️ 사진 요청 기한 지남: ${siteName(q.site)} 남은 ${miss}장`,'사진');notify({site:q.site,role:'mgr'},`⚠️ ${q.toName||'현장'} 사진 요청 기한 지남 (${miss}장)`,'사진');notify({name:q.from},`⚠️ 사진 요청 기한 지남: ${siteName(q.site)} 남은 ${miss}장 · 자동 재알림 보냄`,'사진');ch=true}});if(ch)persist()}
 const phInput=(ref,label,txt)=>`<label class="btn-cam" style="display:inline-flex;align-items:center;gap:6px;background:var(--accent-grad);color:#fff;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer;min-height:44px">📷 ${txt||'찍기'}<input type="file" accept="image/*" capture="environment" data-ph="${ref}" data-label="${esc(label)}" style="display:none"></label>`;
-function photoRow(x,canAssign){return `<div class="li" style="flex-wrap:wrap"><span style="font-size:20px">${x.done?'✅':'📷'}</span><div class="t"><b>${esc(x.name)}</b><div class="muted">${esc(x.why)}${x.assignee?` · 👷 ${esc(x.assignee)}`:''}</div></div>
+function photoRow(x,canAssign,canShoot){if(canShoot===undefined)canShoot=true;return `<div class="li" style="flex-wrap:wrap"><span style="font-size:20px">${x.done?'✅':'📷'}</span><div class="t"><b>${esc(x.name)}</b><div class="muted">${esc(x.why)}${x.assignee?` · 👷 ${esc(x.assignee)}`:''}</div></div>
  ${x.done&&x.img?`<img src="${x.img}" alt="${esc(x.name)}" style="height:48px;border-radius:8px">`:''}
- ${x.done?`${phInput(x.ref,x.name,'다시')}`:`${phInput(x.ref,x.name)}${canAssign?`<button data-act="phAssign" data-ref="${x.ref}" data-n="${esc(x.name)}">👷 부탁</button>`:''}`}</div>`}
+ ${x.done?(canShoot?phInput(x.ref,x.name,'다시'):''):`${canShoot?phInput(x.ref,x.name):'<span class="pill org">제출 대기</span>'}${canAssign?`<button data-act="phAssign" data-ref="${x.ref}" data-n="${esc(x.name)}">${x.assignee?'👷 담당 바꾸기':'👷 부탁'}</button>`:''}`}</div>`}
 function photoTodayCard(sid){const T=photoTasks(sid);if(!T.length)return '';const done=T.filter(x=>x.done).length;const open=T.filter(x=>!x.done);
  return `<div class="card ${open.length?'':'safeline'}"><div class="row"><h3>📷 오늘 찍을 사진</h3><span class="sp pill ${open.length?'org':'ok'}">${done}/${T.length}</span></div>
  <div class="muted">회사 양식(위험성평가 실시 사진·TBM 전파 사진·Hold Point) 기준으로 자동으로 정리돼요. 직접 찍거나 작업반장에게 부탁하면 알림이 가요.</div>
@@ -3252,7 +3264,7 @@ PAGES.photos=function(){if(sess.role==='worker')return back()+photoWorkerBanner(
  const chips=`<div class="chips">${[['today','오늘 찍을 사진'],['req','사진 요청'],['box','사진함']].map(([k,n])=>`<button class="chip ${f===k?'on':''}" data-act="phf" data-v="${k}">${n}</button>`).join('')}</div>`;
  const siteSel=isExec?`<label class="f">현장<select data-act="phS">${Object.values(S.sites).filter(x=>x.open).map(x=>`<option value="${x.id}" ${x.id===sid?'selected':''}>${esc(x.n)}</option>`).join('')}</select></label>`:'';
  let body='';
- if(f==='today'){const T=photoTasks(sid);body=`<div class="card"><div class="list">${T.map(x=>photoRow(x,!isExec)).join('')||'<div class="muted">오늘 필요한 사진이 없어요.</div>'}</div></div>`}
+ if(f==='today'){const T=photoTasks(sid);body=`<div class="card"><div class="list">${T.map(x=>photoRow(x,!isExec,!isExec)).join('')||'<div class="muted">오늘 필요한 사진이 없어요.</div>'}</div></div>`}
  if(f==='req'){const R=Object.values(S.photoReqs).filter(q=>isExec||q.site===sid).sort((a,b)=>b.ts-a.ts);const N=pick.phNew||{items:[],due:'today'};
   const mgrs=Object.values(S.managers).filter(m=>m.role==='mgr'&&m.status==='승인'&&(!m.site||m.site===sid)&&m.name!==sess.name).map(m=>m.name);const leads=workersOf(sid).filter(w=>w.role==='작업반장').map(w=>w.name);const cands=isExec?[...mgrs,...leads]:[...leads,...mgrs,...workersOf(sid).filter(w=>w.role!=='작업반장').map(w=>w.name)];
   body=`<div class="card metal"><h3>사진 요청 보내기</h3><div class="muted">전화 대신 앱으로 요청하세요. 받는 사람에게 알림이 가고, 마감 2시간 전과 기한이 지나면 자동으로 다시 알려요.</div>
