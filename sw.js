@@ -1,4 +1,4 @@
-const CACHE = 'winsafe-v1';
+const CACHE = 'winsafe-v7';
 const ASSETS = [
   './',
   './index.html',
@@ -13,6 +13,7 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', event => {
+  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE).then(cache =>
       Promise.all(ASSETS.map(url => cache.add(url).catch(() => {})))
@@ -24,7 +25,7 @@ self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys =>
       Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
-    )
+    ).then(() => self.clients.claim())
   );
 });
 
