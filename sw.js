@@ -1,4 +1,4 @@
-const CACHE = 'winsafe-v30';
+const CACHE = 'winsafe-v32';
 const ASSETS = [
   './',
   './index.html',

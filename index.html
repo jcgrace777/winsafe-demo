@@ -114,6 +114,12 @@ tr.hot td{background:#FFF1EA}
 .sig{background:#fff;border:2px dashed var(--silver);border-radius:12px;width:100%;height:180px;touch-action:none}
 .sigimg{height:48px;background:#fff;border:1px solid var(--line);border-radius:8px}
 .bar{height:10px;border-radius:6px;background:var(--platinum);overflow:hidden}.bar>span{display:block;height:100%}
+.score-big{font-size:40px;font-weight:800;line-height:1.1;color:var(--accent);font-variant-numeric:tabular-nums}
+.score-rows{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.score-row{display:grid;grid-template-columns:4.8em 1fr 3.2em;gap:8px;align-items:center;font-size:12px}
+.score-row .nm{color:var(--muted)}.score-row .sc{text-align:right;font-variant-numeric:tabular-nums;color:var(--gunmetal);font-weight:700}
+.score-row .bar{height:8px}.score-row .bar>span{background:linear-gradient(90deg,var(--accent),var(--safe))}
+.tbl th.sortable{cursor:pointer;user-select:none}.tbl th.sortable:hover{color:var(--accent)}
 .check-pop{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:var(--safe);border-radius:12px;animation:pop .6s ease-out forwards;pointer-events:none}
 @keyframes pop{0%{opacity:0;transform:scale(.8)}30%{opacity:1;transform:scale(1.04)}100%{opacity:0;transform:scale(1)}}
 @keyframes pulse{50%{opacity:.78}}.banner.live{animation:pulse 1.2s infinite}
@@ -1264,30 +1270,41 @@ const CHEER_MSG={
  check:['현장 점검 수고하셨습니다'],
  health:['검진 받느라 수고하셨어요'],
  healthOk:['확인 완료! 건강이 최고예요'],
- mgrDone:['오늘 업무 끝! 수고 많으셨습니다 🙌']
+ mgrDone:['오늘 업무 끝! 수고 많으셨습니다 🙌'],
+ raDone:['이번 위험성평가 완료! 현장이 한층 안전해졌어요']
 };
-const CHEER_EMOJI={tbm:'✅',report:'🙌',stop:'🛑',doc:'📖',edu:'📚',contract:'✍️',sign:'🖊️',done:'⚡',endtbm:'🏁',approve:'✔️',check:'🔍',health:'🩺',healthOk:'💚',mgrDone:'🙌'};
+const CHEER_EMOJI={tbm:'✅',report:'🙌',stop:'🛑',doc:'📖',edu:'📚',contract:'✍️',sign:'🖊️',done:'⚡',endtbm:'🏁',approve:'✔️',check:'🔍',health:'🩺',healthOk:'💚',mgrDone:'🙌',raDone:'🛡️'};
 function cheerLevelUp(L){
  const host=$('#cheer');if(!host)return;
  host.hidden=false;host.className='cheer levelup';
- host.innerHTML=`<div class="cheer-card level"><div class="emo">🎉</div><p class="msg">등급 상승! Lv.${L[1]} ${esc(L[0])}</p></div>`;
+ host.innerHTML=`<div class="cheer-card level"><div class="emo">🎉</div><p class="msg">등급 상승! ${esc(L[0])}</p></div>`;
  const finish=()=>{host.onclick=null;clearTimeout(cheer.h);host.hidden=true;host.innerHTML='';host.className='cheer'};
  host.onclick=e=>{e.stopPropagation();finish()};
  clearTimeout(cheer.h);cheer.h=setTimeout(finish,4000);
 }
-const MGR_CHEER={done:1,endtbm:1,approve:1,check:1};
-function cheer(kind,points){
- points=+points||0;
- const name=sess&&sess.name;const p=name?pts(name):0;
- const before=level(Math.max(0,p-points));const after=level(p);
- const leveled=!!name&&after[1]>before[1];
+const MGR_CHEER={done:1,endtbm:1,approve:1,check:1,raDone:1};
+function cheerProg(kind,ms){
+ if(!ms||!ms.parts)return'';const p=ms.parts;
+ if(kind==='tbm'){const t=p.tbm;return t.total?`TBM 참여 ${t.done}/${t.total}일${t.done>=t.total?' ✓':''}`:`TBM 참여 만점`;}
+ if(kind==='edu'){const t=p.edu;return t.total?`안전보건교육 ${t.done}/${t.total}건`:`안전보건교육 만점`;}
+ if(kind==='report'||kind==='stop'){const t=p.hazard;return t.done>=4?'이번 달 위험 발견 만점! 고맙습니다':`위험 발견 ${t.done}/4건`;}
+ if(kind==='doc'){const t=p.doc;return t.total?`필독 확인 ${t.done}/${t.total}건`:`필독 확인 만점`;}
+ if(kind==='contract'||kind==='sign'||kind==='health'||kind==='healthOk')return `서류·건강 ${p.papers.score}/15점`;
+ return'';
+}
+function cheer(kind){
+ const name=sess&&sess.name;const ms=name?monthScore(name):null;
+ const after=ms?level(ms.total):['🌱 새내기',1];
+ const prev=cheer._lv;cheer._lv=after[1];
+ const leveled=!!name&&prev!=null&&after[1]>prev;
  const msgs=CHEER_MSG[kind]||['수고하셨습니다!'];
  const msg=msgs[Math.floor(Math.random()*msgs.length)];
  const emoji=CHEER_EMOJI[kind]||'🎉';const calm=kind==='stop'||kind==='mgrDone';
  const isMgr=sess&&sess.role==='mgr'&&MGR_CHEER[kind];
- const nextT=[40,100,200].find(x=>x>p);const floor=after[1]<=1?0:after[1]===2?40:after[1]===3?100:200;
- const pct=nextT==null?100:Math.max(6,Math.min(100,Math.round((p-floor)/(nextT-floor)*100)));
- const left=nextT==null?0:nextT-p;
+ const prog=(!isMgr&&kind!=='mgrDone')?cheerProg(kind,ms):'';
+ const nextT=[50,75,90].find(x=>ms&&x>ms.total);const floor=after[1]<=1?0:after[1]===2?50:after[1]===3?75:90;
+ const pct=!ms?0:nextT==null?100:Math.max(6,Math.min(100,Math.round((ms.total-floor)/(nextT-floor)*100)));
+ const left=nextT==null?0:nextT-ms.total;
  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
  const fx=reduce?'':Array.from({length:14},(_,i)=>{
   const x=6+Math.random()*88,delay=(Math.random()*.55).toFixed(2),sym=i%3===0?'★':i%3===1?'✦':'●';
@@ -1298,7 +1315,7 @@ function cheer(kind,points){
  let body;
  if(kind==='mgrDone')body=`<div class="cheer-card stop">${!reduce?`<div class="cheer-fx">${fx}</div>`:''}<div class="emo">${emoji}</div><p class="msg">${esc(msg)}</p></div>`;
  else if(isMgr){const n=mgrWeekHandled(sess.site);body=`<div class="cheer-card stop">${!reduce?`<div class="cheer-fx">${fx}</div>`:''}<div class="emo">${emoji}</div><p class="msg">${esc(msg)}</p><div class="pts" style="color:var(--safe)">이번 주 ${n}건째 처리</div></div>`}
- else body=`<div class="cheer-card${calm?' stop':''}">${!reduce?`<div class="cheer-fx">${fx}</div>`:''}<div class="emo">${emoji}</div><p class="msg">${esc(msg)}</p>${points?`<div class="pts">+${points}점</div>`:''}<div class="lv">Lv.${after[1]} ${esc(after[0])}</div><div class="bar"><span style="width:${pct}%"></span></div><div class="muted" style="margin-top:6px;font-size:12px">${nextT==null?'최고 등급입니다':'다음 등급까지 '+left+'점'}</div></div>`;
+ else body=`<div class="cheer-card${calm?' stop':''}">${!reduce?`<div class="cheer-fx">${fx}</div>`:''}<div class="emo">${emoji}</div><p class="msg">${esc(msg)}</p>${prog?`<div class="pts">${esc(prog)}</div>`:''}<div class="lv">${esc(after[0])} · ${ms?ms.total:0}/100</div><div class="bar"><span style="width:${pct}%"></span></div><div class="muted" style="margin-top:6px;font-size:12px">${nextT==null?'최고 등급입니다':'다음 등급까지 '+left+'점'}</div></div>`;
  host.innerHTML=body;
  const finish=()=>{host.onclick=null;clearTimeout(cheer.h);host.hidden=true;host.innerHTML='';host.className='cheer';if(leveled&&kind!=='mgrDone'&&!isMgr)cheerLevelUp(after)};
  host.onclick=e=>{e.stopPropagation();finish()};
@@ -1311,7 +1328,7 @@ const CHECK=[['일반사항',['개인보호구 착용 (안전모, 안전화, 안
 const DUTIES=[
  {no:1,title:'안전·보건 목표와 경영방침 설정 (시행령 4조 1호)',desc:'방침 게시·근로자 확인',half:false,evidence:'방침 게시·근로자 확인'},
  {no:2,title:'안전·보건 업무 전담 조직 (4조 2호, 해당 사업장만)',desc:'조직도',half:false,evidence:'조직도'},
- {no:3,title:'유해·위험요인 확인·개선 절차, 반기 1회 이상 점검 (4조 3호)',desc:'위험성평가 결재 건수, 위험 신고·조치 건수',half:true,evidence:'위험성평가·위험 신고'},
+ {no:3,title:'유해·위험요인 확인·개선 절차, 반기 1회 이상 점검 (4조 3호)',desc:'위험성평가 결재 건수, 위험 신고·조치 건수, 이번 반기 기한 내 이행률',half:true,evidence:'위험성평가·위험 신고·기한 내 이행률'},
  {no:4,title:'안전·보건 예산 편성·집행 (4조 4호)',desc:'예산 집행률 입력칸',half:false,evidence:'예산 집행률'},
  {no:5,title:'안전보건관리책임자 등 권한·예산 부여, 반기 1회 이상 평가 (4조 5호)',desc:'평가 기록',half:true,evidence:'평가 기록'},
  {no:6,title:'안전관리자·보건관리자 등 전문인력 배치 (4조 6호)',desc:'배치 명단',half:false,evidence:'배치 명단'},
@@ -1339,7 +1356,7 @@ const REQ123=[['메뉴 재정렬','☰ 전체 메뉴를 큰 타일·검색으로
 const CHEER_PRESETS=['수고 많으십니다','빠른 조치 감사합니다','현장 안전 최고입니다'];
 
 /* ================= 저장소 ================= */
-const APP_VERSION='v10.8';
+const APP_VERSION='v10.10';
 (()=>{const el=document.getElementById('appVer');if(el)el.textContent='시연판 '+APP_VERSION})();
 const HEALTH_TYPES=['일반 건강진단','특수 건강진단','배치 전 건강진단'];
 const HEALTH_METHODS=[['photo','📷 앱 사진 확인'],['paper','📄 종이 확인서 받음'],['list','🏥 검진기관 명단 대조']];
@@ -1414,12 +1431,13 @@ function contractLocked(k){return !!(k&&['체결','이전 판','종료','파기'
 function seed(){
  const t=now();S={};COLS.forEach(c=>S[c]={});
  const site=(id,n,g,opened,company)=>S.sites[id]={id,n,g,opened,open:true,companies:[company],emergency:'02-000-0000'};
- site('A','○○ 신축공사 (예시)','데크플레이트 공사','2026-09-01','㈜윈하이텍');
+ site('A','송도 ○○ 신축공사 (예시)','데크플레이트 공사','2026-09-01','㈜윈하이텍');
  site('B','평택 공장 증축 (예시)','철골공사','2026-10-12','협력업체 A(예시)');
  S.contractSettings=buildContractSettings();
  [['t0','데크팀(예시)','A','정반장(예시)','데크플레이트 공사'],['t1','철골팀(예시)','B','배반장(예시)','철골공사'],['t2','설비팀(예시)','A','오대표(예시)','데크플레이트 공사']].forEach(([id,name,site,leader,g])=>{S.teams[id]={id,name,site,leader,g,ts:t}});
  const W=[['박근로','A','㈜윈하이텍','근로자',90,'t0'],['이근로','A','㈜윈하이텍','근로자',90,'t0'],['최근로','A','㈜윈하이텍','근로자',60,'t0'],['한근로','A','㈜윈하이텍','근로자',40,'t2'],['윤근로','A','협력업체 B(예시)','근로자',3,'t2'],['정반장','A','㈜윈하이텍','작업반장',90,'t0'],['오대표','A','㈜윈하이텍','근로자대표',90,'t2'],['강근로','B','협력업체 A(예시)','근로자',40,'t1'],['조근로','B','협력업체 A(예시)','근로자',40,'t1'],['신근로','B','협력업체 A(예시)','근로자',2,'t1'],['배반장','B','협력업체 A(예시)','작업반장',40,'t1']];
- W.forEach(([n,s,c,r,d,team],i)=>{const id='w'+i;const p4=String(1001+i);S.workers[id]={id,name:n+'(예시)',site:s,company:c,role:r,joined:t-d*D,phone4:p4,phone:'010-1234-'+p4,sig:null,team,stopGuide:d>7}});
+ const DEMO_SIG='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="140" height="48"><text x="8" y="32" font-family="sans-serif" font-size="22" fill="#1E2226">서명(예시)</text></svg>');
+ W.forEach(([n,s,c,r,d,team],i)=>{const id='w'+i;const p4=String(1001+i);S.workers[id]={id,name:n+'(예시)',site:s,company:c,role:r,joined:t-d*D,phone4:p4,phone:'010-1234-'+p4,sig:DEMO_SIG,team,stopGuide:d>7}});
  [['김소장(예시)','mgr','현장소장','A','승인'],['문PM(예시)','mgr','공사PM','B','승인'],['이대표(예시)','exec','대표이사','','승인'],['서안전(예시)','exec','안전보건팀','','승인'],['대기매니저(예시)','mgr','현장소장','B','가입대기']].forEach(([n,r,p,s,st],i)=>{const id='m'+i;S.managers[id]={id,name:n,role:r,pos:p,site:s,status:st,ts:t-(i+1)*D}});
  [['박근로(예시)','안드로이드',true,2],['이근로(예시)','아이폰',true,5],['정반장(예시)','안드로이드',false,1],['강근로(예시)','아이폰',true,8],['김소장(예시)','아이폰',true,0.5],['문PM(예시)','안드로이드',true,3],['이대표(예시)','아이폰',true,12]].forEach(([name,plat,push,h],i)=>{const id='dv'+i;S.devices[id]={id,name,plat,push,last:t-h*3600e3}});
  const doc=(cat,title,body,o={})=>{const id=uid('d');S.docs[id]=Object.assign({id,cat,title,body,required:false,site:null,ts:t-D,by:'안전보건팀',ver:1},o);return id};
@@ -1433,47 +1451,66 @@ function seed(){
  doc('LAW','사업장 위험성평가에 관한 지침 전부개정 (2026.11.4)','사내 요약: 근로자 참여 확대, 평가 일정 사전 공지, 신규·작업 변경 근로자는 작업 전 평가 결과 공유. 과태료는 상시 50인 이상(건설 50억 이상) 2027.1.1부터.',{link:LINKS.law[2][1],required:true});
  doc('LAW','산업안전보건법','사내 요약: 위험성평가(제36조), 작업중지(제52조), 안전보건교육 등 사업주 의무.',{link:LINKS.law[0][1]});
  doc('LAW','중대재해 처벌 등에 관한 법률','사내 요약: 경영책임자의 안전보건 확보의무 (시행령 제4조 9개 항목).',{link:LINKS.law[1][1]});
- // 위험성평가: 현장 A 최초(승인), 수시(2주 전, ★★★ 포함), 현장 B 최초(승인)
+ // 위험성평가: 송도(A) 최초+수시(다음 마감 D-1), 평택(B) 최초+수시(기한 초과 2일)
  const mkRows=(codes,who)=>codes.flatMap(c=>LIB[c]?LIB[c].h.map(h=>{const [f,s]=FS[h[1]];const [rf,rs]=FS[h[3]||1];return {step:LIB[c].n,code:c,hz:h[0],f,s,ms:h[2],rf,rs,who:who||'',chk:'',a:true,b:true,note:''}}):[]);
  const ra=(o)=>{const id=uid('r');S.ra[id]=Object.assign({id,rows:[],feedback:[],parts:[],opinion:'',photos:{},log:[]},o);return id};
  ra({site:'A',type:'최초',g:'데크플레이트 공사',part:'데크플레이트 설치',period:'2026.09.01~',parts:['현장PM','현장소장','작업반장'],rows:mkRows(['d01','d02','d05','d06','d07'],'정반장(예시)'),by:'김소장(예시)',ts:t-90*D,step:4,log:[{ts:t-90*D,m:'작성 완료'},{ts:t-89*D,m:'공사PM 검토'},{ts:t-88*D,m:'대표이사 승인'}]});
- const adhocRows=mkRows(['d05'],'정반장(예시)').slice(0,6);adhocRows.forEach(r=>{r.chk=dstr(t-14*D)});
- ra({site:'A',type:'수시',g:'데크플레이트 공사',part:'데크플레이트 설치 (S조)',period:dstr(t-28*D)+'~'+dstr(t-14*D),parts:['현장소장','안전관리자','작업반장','근로자대표'],pre:[true,true,true,true],rows:adhocRows,opinion:'작업 중 개구부 발생하지 않도록 추가 교육 예정.',by:'김소장(예시)',ts:t-28*D,step:4,log:[{ts:t-28*D,m:'작성'},{ts:t-27*D,m:'결재 완료'}]});
+ const adhocRows=mkRows(['d05'],'정반장(예시)').slice(0,6);
+ // 송도 수시: 14일 주기 연속 준수 → 다음 마감 D-1 (내일)
+ [[41,28],[27,14],[13,0]].forEach(([ago,chkAgo],idx)=>{const rows=mkRows(['d05'],'정반장(예시)').slice(0,6);rows.forEach(r=>{r.chk=dstr(t-chkAgo*D)});
+  ra({site:'A',type:'수시',g:'데크플레이트 공사',part:'데크플레이트 설치 (S조)',period:dstr(t-ago*D)+'~'+dstr(t-(ago-14)*D),parts:['현장소장','안전관리자','작업반장','근로자대표'],pre:[true,true,true,true],rows,opinion:idx===2?'작업 중 개구부 발생하지 않도록 추가 교육 예정.':'이행 양호 (예시).',by:'김소장(예시)',ts:t-ago*D,step:4,onTime:true,log:[{ts:t-ago*D,m:'작성'},{ts:t-ago*D+D,m:'결재 완료'}]})});
  ra({site:'B',type:'최초',g:'철골공사',part:'철골 세우기',period:'2026.10.12~',parts:['현장PM','현장소장','작업반장'],rows:mkRows(['s01','s02','s03','s04','s05'],'배반장(예시)'),by:'문PM(예시)',ts:t-50*D,step:4,log:[{ts:t-50*D,m:'작성 완료'},{ts:t-49*D,m:'결재 완료'}]});
- const ex=FORMS.adhocExample;if(ex)ra({site:'B',type:'수시',g:'철골공사',part:'철골 설치작업 (양식 ④ 예시)',period:dstr(t-2*D)+'~'+dstr(t+12*D),parts:['현장소장','작업반장','근로자대표'],pre:[true,true,true,true],rows:ex.rows.map(x=>({step:x.step+(x.hold?' [Hold Point]':''),hz:x.hazard,f:x.f,s:x.s,ms:x.measure,rf:x.rf,rs:x.rs,who:'배반장(예시)',chk:dstr(t-D),a:true,b:true,note:''})),feedback:[{work:'자재 양중',hz:'크레인 아웃트리거 미확장',ms:'아웃트리거 4개소 최대 확장 확인',state:'이행',add:'',date:dstr(t-3*D),result:'양호'}],opinion:'양중 신호수 교육 이수자로 교체 완료.',by:'문PM(예시)',ts:t-2*D,step:1,log:[{ts:t-2*D,m:'작성 · 결재 상신'}]});
- // TBM: A 어제(종료, 1명 미서명), A 3일 전(종료, 2명 미서명), B 어제(종료)
- const mkTbm=(site,daysAgo,steps,signers,team)=>{const d=dstr(t-daysAgo*D);const id=site+'_'+d+'_';S.tbm[id]={id,site,date:d,team:team||'',steps,pre:[true,true,true,true],hold:{},items:tbmItems(steps),docs:[],shared:[],by:site==='A'?'김소장(예시)':'문PM(예시)',approver:site==='A'?'문PM(예시)':'김소장(예시)',ts:t-daysAgo*D,status:'종료',closedTs:t-daysAgo*D+3600e3};signers.forEach(n=>ack('tbm',id,n+'(예시)',site,t-daysAgo*D+1200e3,true))};
- mkTbm('A',1,['d05','d06'],['박근로','이근로','최근로','한근로','정반장','오대표'],'데크팀(예시)');
+ const ex=FORMS.adhocExample;if(ex)ra({site:'B',type:'수시',g:'철골공사',part:'철골 설치작업 (양식 ④ 예시)',period:dstr(t-16*D)+'~'+dstr(t-2*D),parts:['현장소장','작업반장','근로자대표'],pre:[true,true,true,true],rows:ex.rows.map(x=>({step:x.step+(x.hold?' [Hold Point]':''),hz:x.hazard,f:x.f,s:x.s,ms:x.measure,rf:x.rf,rs:x.rs,who:'배반장(예시)',chk:dstr(t-16*D),a:true,b:true,note:''})),feedback:[{work:'자재 양중',hz:'크레인 아웃트리거 미확장',ms:'아웃트리거 4개소 최대 확장 확인',state:'이행',add:'',date:dstr(t-18*D),result:'양호'}],opinion:'양중 신호수 교육 이수자로 교체 완료.',by:'문PM(예시)',ts:t-16*D,step:4,onTime:true,log:[{ts:t-16*D,m:'작성'},{ts:t-16*D+D,m:'결재 완료'}]});
+ // 평택: 다음 수시 마감은 t-2*D → 기한 초과 2일 (D+2). 공사PM 홈에 '도움이 필요한 현장' 표시
+ // TBM: 이번 달·지난달 고르게 (월간 점수 시연)
+ const mkTbm=(site,daysAgo,steps,signers,team)=>{const d=dstr(t-daysAgo*D);const id=site+'_'+d+'_';S.tbm[id]={id,site,date:d,team:team||'',steps,pre:[true,true,true,true],hold:{},items:tbmItems(steps),docs:[],shared:[],by:site==='A'?'김소장(예시)':'문PM(예시)',approver:site==='A'?'문PM(예시)':'김소장(예시)',ts:t-daysAgo*D,status:'종료',closedTs:t-daysAgo*D+3600e3};signers.forEach(n=>ack('tbm',id,n+'(예시)',site,t-daysAgo*D+1200e3,true));return id};
+ mkTbm('A',1,['d05','d06'],['박근로','이근로','최근로','정반장','오대표','윤근로'],'데크팀(예시)');
+ mkTbm('A',2,['d05'],['박근로','이근로','최근로','한근로','정반장','오대표','윤근로'],'데크팀(예시)');
  mkTbm('A',3,['d02','d05'],['박근로','이근로','정반장','오대표','한근로'],'데크팀(예시)');
- mkTbm('B',1,['s02','s03'],['강근로','조근로','배반장'],'철골팀(예시)');
- mkTbm('B',0,['s01','s02'],['배반장'],'철골팀(예시)');{const tb=Object.values(S.tbm).find(x=>x.site==='B'&&x.date===dstr(t));tb.status='진행중';delete tb.closedTs;tb.hold={forklift:[true],crane:[true,true,true,true]}}
- // 신고·작업중지
+ mkTbm('A',35,['d06'],['박근로','이근로','정반장','오대표'],'데크팀(예시)');
+ mkTbm('A',65,['d02'],['박근로','정반장','오대표'],'데크팀(예시)');
+ mkTbm('B',1,['s02','s03'],['강근로','조근로','배반장','신근로'],'철골팀(예시)');
+ mkTbm('B',2,['s01'],['강근로','배반장','조근로','신근로'],'철골팀(예시)');
+ mkTbm('B',0,['s01','s02'],['배반장','강근로','신근로'],'철골팀(예시)');{const tb=Object.values(S.tbm).find(x=>x.site==='B'&&x.date===dstr(t));tb.status='진행중';delete tb.closedTs;tb.hold={forklift:[true],crane:[true,true,true,true]}}
+ mkTbm('B',40,['s02'],['강근로','배반장'],'철골팀(예시)');
+ // 신고·작업중지 (이번 달 인정분 포함)
  const it=o=>{const id=uid('i');S.items[id]=Object.assign({id,log:[]},o);return id};
  const a=it({kind:'hazard',site:'A',by:'박근로(예시)',cat:'추락',loc:'3층 동측 개구부',text:'개구부 덮개가 고정되지 않고 들려 있음',ts:t-D-3600e3,status:'done',sev:3,freq:2,grade:3,assignee:'정반장(예시)',due:t-D,act:'덮개 재설치 후 스토퍼 고정',doneTs:t-D+5400e3,doneBy:'김소장(예시)'});
  S.items[a].log=[{ts:t-D-3600e3,m:'신고 접수'},{ts:t-D-3000e3,m:'수시 위험성평가 (등급 상) · 조치 지시'},{ts:t-D+5400e3,m:'조치 완료 · 신고자 알림'}];
+ const a2=it({kind:'hazard',site:'A',by:'박근로(예시)',cat:'낙하',loc:'자재 야적',text:'상부 자재 고정 미흡',ts:t-2*D,status:'done',sev:2,freq:2,grade:2,assignee:'정반장(예시)',due:t-2*D,act:'결속 보강',doneTs:t-2*D+4e6,doneBy:'김소장(예시)'});
+ S.items[a2].log=[{ts:t-2*D,m:'신고 접수'},{ts:t-2*D+4e6,m:'조치 완료 · 신고자 알림'}];
+ const a3=it({kind:'hazard',site:'A',by:'박근로(예시)',cat:'감전',loc:'임시 분전',text:'피복 손상 전선',ts:t-3*D,status:'done',sev:3,freq:1,grade:2,assignee:'정반장(예시)',due:t-3*D,act:'전선 교체',doneTs:t-3*D+5e6,doneBy:'김소장(예시)'});
+ S.items[a3].log=[{ts:t-3*D,m:'신고 접수'},{ts:t-3*D+5e6,m:'조치 완료 · 신고자 알림'}];
  it({kind:'hazard',site:'A',by:'이근로(예시)',cat:'전도',loc:'B동 가설통로',text:'통로 바닥에 자재가 쌓여 있어 걸려 넘어질 위험',ts:t-5400e3,status:'new',log:[{ts:t-5400e3,m:'신고 접수'}]});
  it({kind:'hazard',site:'A',by:'한근로(예시)',cat:'낙하',loc:'2층 단부',text:'단부 자재가 고정되지 않아 아래로 떨어질 위험',ts:t-1800e3,status:'new',log:[{ts:t-1800e3,m:'신고 접수'}]});
- it({kind:'hazard',site:'B',by:'강근로(예시)',cat:'감전',loc:'1층 분전반',text:'분전반 문이 열려 있고 피복 손상 전선 있음',ts:t-2*D,status:'assigned',sev:3,freq:1,grade:2,assignee:'배반장(예시)',due:t-3600e3,log:[{ts:t-2*D,m:'신고 접수'},{ts:t-2*D+600e3,m:'조치 지시'}]});
- const st=it({kind:'stop',site:'A',by:'최근로(예시)',sit:'fall',loc:'2층 데크 단부',text:'추락 위험(난간·방호망 없음) · 추락방호망 미설치 구간에서 판개 지시',ts:t-6*D,status:'resumed',verdict:'urgent',confirmTs:t-6*D+240e3,act:'방호망 설치 후 재개',doneTs:t-6*D+5400e3,doneBy:'김소장(예시)'});
- S.items[st].log=[{ts:t-6*D,m:'작업중지 요청'},{ts:t-6*D+240e3,m:'급박한 위험 맞음 · 중지 유지'},{ts:t-6*D+5400e3,m:'조치 완료 · 재개 승인'}];
- const st2=it({kind:'stop',site:'A',by:'이근로(예시)',sit:'equip',loc:'1층 자재 야적',text:'장비 충돌·협착(인양물 아래, 신호수 없음) · 신호수 없이 지게차 이동',ts:t-4*D,status:'resumed',verdict:'downgrade',confirmTs:t-4*D+180e3,convertReason:'급박하진 않으나 신호체계 보완 필요',doneTs:t-4*D+180e3,doneBy:'김소장(예시)'});
- S.items[st2].log=[{ts:t-4*D,m:'작업중지 요청'},{ts:t-4*D+180e3,m:'급박하진 않음 · 위험 신고로 전환 후 재개'}];
- const hzFromStop=it({kind:'hazard',site:'A',by:'이근로(예시)',cat:'협착',loc:'1층 자재 야적',text:'장비 충돌·협착(인양물 아래, 신호수 없음) · 신호수 없이 지게차 이동',fromStop:st2,ts:t-4*D+180e3,status:'done',sev:2,freq:2,grade:2,assignee:'정반장(예시)',due:t-4*D+D,act:'신호수 배치 후 동선 분리',doneTs:t-4*D+7200e3,doneBy:'김소장(예시)'});
- S.items[hzFromStop].log=[{ts:t-4*D+180e3,m:'작업중지에서 위험 신고로 전환'},{ts:t-4*D+7200e3,m:'조치 완료 · 신고자 알림'}];
- // 점검, 교육일지, 계약
+ const bDone=it({kind:'hazard',site:'B',by:'강근로(예시)',cat:'감전',loc:'1층 분전반',text:'분전반 문이 열려 있고 피복 손상 전선 있음',ts:t-2*D,status:'done',sev:3,freq:1,grade:2,assignee:'배반장(예시)',due:t-D,act:'분전반 잠금·전선 교체',doneTs:t-D,doneBy:'문PM(예시)'});
+ S.items[bDone].log=[{ts:t-2*D,m:'신고 접수'},{ts:t-2*D+600e3,m:'조치 지시'},{ts:t-D,m:'조치 완료 · 신고자 알림'}];
+ const st=it({kind:'stop',site:'A',by:'최근로(예시)',sit:'fall',loc:'2층 데크 단부',text:'추락 위험(난간·방호망 없음) · 추락방호망 미설치 구간에서 판개 지시',ts:t-2*D,status:'resumed',verdict:'urgent',confirmTs:t-2*D+240e3,act:'방호망 설치 후 재개',doneTs:t-2*D+5400e3,doneBy:'김소장(예시)'});
+ S.items[st].log=[{ts:t-2*D,m:'작업중지 요청'},{ts:t-2*D+240e3,m:'급박한 위험 맞음 · 중지 유지'},{ts:t-2*D+5400e3,m:'조치 완료 · 재개 승인'}];
+ const st2=it({kind:'stop',site:'A',by:'이근로(예시)',sit:'equip',loc:'1층 자재 야적',text:'장비 충돌·협착(인양물 아래, 신호수 없음) · 신호수 없이 지게차 이동',ts:t-3*D,status:'resumed',verdict:'downgrade',confirmTs:t-3*D+180e3,convertReason:'급박하진 않으나 신호체계 보완 필요',doneTs:t-3*D+180e3,doneBy:'김소장(예시)'});
+ S.items[st2].log=[{ts:t-3*D,m:'작업중지 요청'},{ts:t-3*D+180e3,m:'급박하진 않음 · 위험 신고로 전환 후 재개'}];
+ const hzFromStop=it({kind:'hazard',site:'A',by:'이근로(예시)',cat:'협착',loc:'1층 자재 야적',text:'장비 충돌·협착(인양물 아래, 신호수 없음) · 신호수 없이 지게차 이동',fromStop:st2,ts:t-3*D+180e3,status:'done',sev:2,freq:2,grade:2,assignee:'정반장(예시)',due:t-2*D,act:'신호수 배치 후 동선 분리',doneTs:t-2*D+3600e3,doneBy:'김소장(예시)'});
+ S.items[hzFromStop].log=[{ts:t-3*D+180e3,m:'작업중지에서 위험 신고로 전환'},{ts:t-2*D+3600e3,m:'조치 완료 · 신고자 알림'}];
+ // 점검, 교육일지(이번 달), 계약
  const ck={id:uid('c'),site:'A',res:{'0_0':'양호','1_0':'불량','4_1':'우수'},photos:{},note:'단부 안전난간 일부 해체 상태',by:'이대표(예시)',ts:t-8*D};S.checks[ck.id]=ck;
  const eduDocs=Object.values(S.docs).filter(d=>d.cat==='EDUCATION').map(d=>d.id);
- const e1={id:uid('e'),site:'A',type:'정기 안전보건교육',date:dstr(t-10*D),hours:2,team:'데크팀(예시)',teacher:'서안전(예시)',content:'추락재해 예방, 동절기 안전',docs:[eduDocs[0]],by:'김소장(예시)',approver:'문PM(예시)',status:'종료',appr:2,ts:t-10*D};S.edu[e1.id]=e1;
- ['박근로','이근로','최근로','정반장','오대표'].forEach(n=>ack('edu',e1.id,n+'(예시)','A',t-10*D+1e6,true));
+ const e1={id:uid('e'),site:'A',type:'정기 안전보건교육',date:dstr(t-2*D),hours:2,team:'데크팀(예시)',teacher:'서안전(예시)',content:'추락재해 예방, 동절기 안전',docs:[eduDocs[0]],by:'김소장(예시)',approver:'문PM(예시)',status:'종료',appr:2,ts:t-2*D};S.edu[e1.id]=e1;
+ ['박근로','이근로','최근로','정반장','오대표','한근로','윤근로'].forEach(n=>ack('edu',e1.id,n+'(예시)','A',t-2*D+1e6,true));
+ const eB={id:uid('e'),site:'B',type:'정기 안전보건교육',date:dstr(t-D),hours:2,team:'철골팀(예시)',teacher:'서안전(예시)',content:'양중·신호체계',docs:[eduDocs[1]],by:'문PM(예시)',approver:'김소장(예시)',status:'종료',appr:2,ts:t-D};S.edu[eB.id]=eB;
+ ['강근로','조근로','배반장','신근로'].forEach(n=>ack('edu',eB.id,n+'(예시)','B',t-D+1e6,true));
  const e2={id:uid('e'),site:'B',type:'점검일지',date:dstr(t-3*D),hours:1,team:'철골팀(예시)',teacher:'문PM(예시)',content:'양중장비 일일 점검 및 신호체계 교육',docs:[eduDocs[1]],by:'문PM(예시)',approver:'김소장(예시)',status:'진행중',appr:0,ts:t-3*D};S.edu[e2.id]=e2;
  ['강근로','배반장'].forEach(n=>ack('edu',e2.id,n+'(예시)','B',t-3*D+1e6,true));
  Object.values(S.workers).forEach((w,i)=>{if(w.role==='근로자대표')return;let status=w.site==='A'?(i<4||w.role==='작업반장'?'체결':i===4?'서명대기':'미발송'):(i<9?'체결':i===10?'체결':'미발송');if(w.name==='한근로(예시)')status='변경중';if(w.name==='신근로(예시)')status='서명대기';if(status==='미발송')return;const id=uid('k');const base=fillFromSettings(w,'기간제');const wage=w.role==='작업반장'?250000:(w.name==='최근로(예시)'?180000:200000);const signed=(status==='체결'||status==='변경중')?w.joined+D:null;const draft=Object.assign({id,worker:w.id,site:w.site,status,ver:1,signedTs:signed,deliveredTs:signed,ts:status==='서명대기'?t-2*D:w.joined,keepUntil:w.name==='박근로(예시)'?dstr(t+20*D):dstr(t+3*365*D),qs:[]},base,{wage,start:S.sites[w.site].opened,end:'2027-06-30',hours:base.hours});if(signed)draft.sign=makeDemoSign(draft,signed,w.phone4);S.contracts[id]=draft;});
  {const pw=Object.values(S.workers).find(w=>w.name==='박근로(예시)');const cur=pw&&Object.values(S.contracts).find(k=>k.worker===pw.id);if(cur){const id=uid('k');const endDate=dstr(t-40*D);const signedTs=pw.joined-80*D;const prev=Object.assign(cl(cur),{id,status:'종료',ver:1,endDate,end:endDate,ts:pw.joined-90*D,signedTs,deliveredTs:signedTs,wage:190000,keepUntil:dstr(t-10*D),qs:[]});prev.sign=makeDemoSign(prev,signedTs,pw.phone4,'Safari · iOS');S.contracts[id]=prev;cur.ver=2;cur.sign=makeDemoSign(cur,cur.signedTs,pw.phone4);S.contracts[cur.id]=cur}
   const al=uid('al');S.accessLog[al]={id:al,who:'김소장(예시)',role:'mgr',what:'CSV 내보내기',detail:'근로자 명단',phones:false,ts:t-3*D}}
+ // 필독 확인 (월간 점수용)
+ const docN={'박근로(예시)':3,'이근로(예시)':2,'최근로(예시)':2,'한근로(예시)':1,'윤근로(예시)':2,'정반장(예시)':3,'오대표(예시)':3,'강근로(예시)':2,'조근로(예시)':1,'배반장(예시)':3,'신근로(예시)':1};
+ Object.values(S.workers).forEach(w=>{const docs=Object.values(S.docs).filter(d=>d.required&&(!d.site||d.site===w.site));(docs.slice(0,docN[w.name]||0)).forEach(d=>ack('doc',d.id+'@'+d.ver,w.name,w.site,t-D,true))});
  notify({site:'A',role:'mgr'},'이근로(예시)님이 위험을 신고했습니다: 통로 자재 적치','신고',t-5400e3);
  notify({all:true},'[필독] 작업중지 요청 절차가 게시되었습니다','공지',t-D);
- notify({site:'A',role:'mgr'},'작업중지 요청: 추락방호망 미설치 구간','작업중지',t-6*D);
- notify({role:'exec'},'평택 공장 증축 (예시) 수시 위험성평가 결재 요청','결재',t-2*D);
+ notify({site:'A',role:'mgr'},'작업중지 요청: 추락방호망 미설치 구간','작업중지',t-2*D);
+ notify({site:'A',role:'mgr'},'송도 ○○ 신축공사 (예시) 수시 위험성평가 · D-1 (내일 마감) · 미리 챙기면 수월해요','평가',t-3600e3);
+ notify({site:'B',role:'mgr'},'평택 공장 증축 (예시) 수시 위험성평가 · 기한 초과 2일 · 도움이 필요하면 함께 챙기면 됩니다','평가',t-7200e3);
  notify({name:'신근로(예시)'},'근로계약서가 도착했습니다. 내 정보에서 서명해 주세요','계약',t-D);
  const hk=halfKey();
  [[1,true,'방침 게시·근로자 필독 확인 완료'],[2,true,'조직도 게시 확인'],[6,true,'안전관리자 배치 확인']].forEach(([no,done,note])=>{
@@ -1481,21 +1518,22 @@ function seed(){
  S.duty['d4_'+hk]={id:'d4_'+hk,no:4,half:hk,halfChk:false,date:dstr(t-2*D),who:'이대표(예시)',note:'',photo:null,fileName:'',budget:62,done:false,ts:t-2*D};
  // 건강검진 수검 (결과 없음 · 수검 여부만)
  const hkRec=(workerName,type,dueOff,status,extra={})=>{const w=Object.values(S.workers).find(x=>x.name===workerName);if(!w)return;const id=uid('h');S.health[id]=Object.assign({id,worker:w.id,workerName:w.name,site:w.site,type,due:dstr(t+dueOff*D),status,doneDate:null,photo:null,confirmMethod:null,confirmer:null,confirmDate:null,ts:t-3*D,by:'김소장(예시)'},extra)};
- hkRec('박근로(예시)','일반 건강진단',20,'요청');
+ hkRec('박근로(예시)','일반 건강진단',-5,'완료',{doneDate:dstr(t-8*D),confirmMethod:'종이 확인서 받음',confirmer:'김소장(예시)',confirmDate:dstr(t-7*D)});
  hkRec('이근로(예시)','특수 건강진단',10,'확인 대기',{doneDate:dstr(t-D),photo:null});
  hkRec('최근로(예시)','일반 건강진단',-5,'완료',{doneDate:dstr(t-12*D),confirmMethod:'종이 확인서 받음',confirmer:'김소장(예시)',confirmDate:dstr(t-10*D)});
  hkRec('한근로(예시)','일반 건강진단',7,'요청');
- hkRec('윤근로(예시)','배치 전 건강진단',-3,'요청');
- notify({name:'박근로(예시)'},'일반 건강진단 수검 요청 · 기한 '+dstr(t+20*D),'건강검진',t-3*D);
+ // 윤·신·정·오·강·조·배 = 요청 없음 → 서류·건강 만점(해당 항목)
+ notify({name:'한근로(예시)'},'일반 건강진단 수검 요청 · 기한 '+dstr(t+7*D),'건강검진',t-3*D);
  // 중간관리자 인정: 고마워요 3 · 대표 응원 1 · 지난주 점수(성장 배지용)
- S.sites.A.scorePrev=68;S.sites.B.scorePrev=78;
+ S.sites.A.scorePrev=68;S.sites.B.scorePrev=78;S.sites.A.raRatePrev=70;S.sites.B.raRatePrev=100;
  const mkThanks=(itemId,from,to,site,tsOff)=>{const i=S.items[itemId];if(!i)return;i.thanks={by:from,ts:t-tsOff};const id=uid('th');S.thanks[id]={id,itemId,from,to,site,ts:t-tsOff}};
  mkThanks(a,'박근로(예시)','김소장(예시)','A',D-2*3600e3);
  mkThanks(hzFromStop,'이근로(예시)','김소장(예시)','A',2*D);
- mkThanks(st,'최근로(예시)','김소장(예시)','A',3*D);
+ mkThanks(st,'최근로(예시)','김소장(예시)','A',D);
  notify({name:'박근로(예시)'},'내 신고가 조치되었습니다: 덮개 재설치 후 스토퍼 고정','신고',t-D+5400e3,{itemId:a});
- notify({name:'이근로(예시)'},'내 신고가 조치되었습니다: 신호수 배치 후 동선 분리','신고',t-4*D+7200e3,{itemId:hzFromStop});
- notify({name:'최근로(예시)'},'작업 재개: 방호망 설치 후 재개','작업중지',t-6*D+5400e3,{itemId:st});
+ notify({name:'이근로(예시)'},'내 신고가 조치되었습니다: 신호수 배치 후 동선 분리','신고',t-2*D+3600e3,{itemId:hzFromStop});
+ notify({name:'최근로(예시)'},'작업 재개: 방호망 설치 후 재개','작업중지',t-2*D+5400e3,{itemId:st});
+ notify({name:'강근로(예시)'},'내 신고가 조치되었습니다: 분전반 잠금·전선 교체','신고',t-D,{itemId:bDone});
  const ch=uid('ch');S.cheers[ch]={id:ch,site:'A',from:'이대표(예시)',msg:'수고 많으십니다',ts:t-D};
  notify({site:'A',role:'mgr'},'이대표(예시) 응원: 수고 많으십니다','응원',t-D);
 }
@@ -1580,18 +1618,36 @@ function initCSign(){const box=$('#csignRead');if(!box)return;
  box.onscroll=upd;requestAnimationFrame(()=>requestAnimationFrame(upd))}
 const wageLow=k=>{const w=S.workers[k.worker];if(!w||!k.wage)return false;return k.wage<wageBase(w.role)};
 const docsFor=s=>Object.values(S.docs).filter(d=>!d.site||d.site===s).sort((a,b)=>b.ts-a.ts);
-function pts(name){let p=0;Object.values(S.acks).forEach(a=>{if(a.name===name)p+=a.type==='doc'?5:10});Object.values(S.items).forEach(i=>{if(i.by!==name)return;if(i.kind==='stop'){if(i.status==='cancelled')return;if(i.verdict==='urgent')p+=30;else if(i.verdict==='downgrade')p+=20}else{p+=20;if(i.status==='done')p+=10}});return p}
+function monthRange(off){off=off||0;const n=new Date();const start=new Date(n.getFullYear(),n.getMonth()+off,1);const end=new Date(n.getFullYear(),n.getMonth()+off+1,1);
+ return{startTs:start.getTime(),endTs:end.getTime(),startStr:dstr(start.getTime()),endStr:dstr(end.getTime()),label:start.getFullYear()+'.'+String(start.getMonth()+1).padStart(2,'0'),daysLeft:off===0?Math.max(0,new Date(n.getFullYear(),n.getMonth()+1,0).getDate()-n.getDate()):0}}
+function monthScore(name,off){const R=monthRange(off||0);const w=Object.values(S.workers).find(x=>x.name===name);const sid=w&&w.site;
+ const tbms=sid?Object.values(S.tbm).filter(x=>x.site===sid&&x.date>=R.startStr&&x.date<R.endStr):[];
+ const tbmDone=tbms.filter(x=>acked('tbm',x.id,name)).length;
+ const tbm={label:'TBM 참여',max:30,done:tbmDone,total:tbms.length,score:tbms.length?Math.round(tbmDone/tbms.length*30):30};
+ const edus=sid?Object.values(S.edu).filter(e=>e.site===sid&&e.type!=='점검일지'&&e.date>=R.startStr&&e.date<R.endStr):[];
+ const eduDone=edus.filter(e=>acked('edu',e.id,name)).length;
+ const edu={label:'안전보건교육',max:20,done:eduDone,total:edus.length,score:edus.length?Math.round(eduDone/edus.length*20):20};
+ let hzN=0;Object.values(S.items).forEach(i=>{if(i.by!==name)return;
+  if(i.kind==='hazard'&&i.status==='done'){const ts=i.doneTs||i.ts;if(ts>=R.startTs&&ts<R.endTs)hzN++}
+  else if(i.kind==='stop'&&i.status!=='cancelled'&&i.verdict==='urgent'){const ts=i.confirmTs||i.ts;if(ts>=R.startTs&&ts<R.endTs)hzN++}});
+ hzN=Math.min(4,hzN);const hazard={label:'위험 발견',max:20,done:hzN,total:4,score:hzN*5};
+ const reqDocs=sid?docsFor(sid).filter(d=>d.required&&d.ts<R.endTs):[];
+ const docDone=reqDocs.filter(d=>acked('doc',d.id+'@'+d.ver,name)).length;
+ const doc={label:'필독 확인',max:15,done:docDone,total:reqDocs.length,score:reqDocs.length?Math.round(docDone/reqDocs.length*15):15};
+ const k=w&&contractOf(w.id);const contract=k&&k.status==='체결'?5:0;
+ const hs=w?Object.values(S.health||{}).filter(h=>h.worker===w.id||h.workerName===name):[];
+ const health=!hs.length?5:(hs.every(h=>h.status==='완료')?5:0);const sig=w&&w.sig?5:0;
+ const papers={label:'서류·건강',max:15,score:contract+health+sig,contract,health,sig};
+ const parts={tbm,edu,hazard,doc,papers};const total=Math.min(100,tbm.score+edu.score+hazard.score+doc.score+papers.score);
+ return{total,parts,range:R}}
 function canSeeReporter(i){return !!(sess&&(sess.role==='mgr'||sess.role==='exec'||i.by===sess.name))}
 function itemByLabel(i){return canSeeReporter(i)?esc(i.by):''}
 function stopOpen(i){return i.kind==='stop'&&i.status!=='resumed'&&i.status!=='cancelled'}
 function stopCanCancel(i){return i&&i.kind==='stop'&&i.status==='requested'&&(now()-i.ts)<=3*60e3}
 function stopDownCount(name,withinMs){const t0=now()-(withinMs||30*D);return Object.values(S.items).filter(i=>i.kind==='stop'&&i.by===name&&i.verdict==='downgrade'&&i.ts>=t0).length}
 function stopSitOf(k){return STOP_SITS.find(s=>s.k===k)}
-const level=p=>p>=200?['안전 리더',4]:p>=100?['안전 지킴이',3]:p>=40?['참여 근로자',2]:['새내기',1];
-function weekPart(name){const d=new Date(),dow=d.getDay();const mon=new Date(d.getFullYear(),d.getMonth(),d.getDate()-(dow===0?6:dow-1)).getTime();
- let n=0;Object.values(S.acks).forEach(a=>{if(a.name===name&&a.ts>=mon)n++});Object.values(S.items).forEach(i=>{if(i.by===name&&i.ts>=mon)n++});return n}
-function streakPart(name){const set=new Set();Object.values(S.acks).forEach(a=>{if(a.name===name)set.add(dstr(a.ts))});Object.values(S.items).forEach(i=>{if(i.by===name)set.add(dstr(i.ts))});
- let cur=today();if(!set.has(cur)){cur=dstr(now()-D);if(!set.has(cur))return 0}let n=0;while(set.has(cur)){n++;const x=new Date(cur+'T12:00:00');x.setDate(x.getDate()-1);cur=dstr(x.getTime())}return n}
+const level=p=>p>=90?['🏆 안전 리더',4]:p>=75?['🛡 안전 지킴이',3]:p>=50?['👷 참여 근로자',2]:['🌱 새내기',1];
+function scoreBars(ms){const order=['tbm','edu','hazard','doc','papers'];return `<div class="score-rows">${order.map(k=>{const p=ms.parts[k];return `<div class="score-row"><span class="nm">${esc(p.label)}</span><div class="bar"><span style="width:${Math.round(p.score/p.max*100)}%"></span></div><span class="sc">${p.score}/${p.max}</span></div>`}).join('')}</div>`}
 function unsignedFor(name,sid,from){ // 미서명 전체 (개선 요청 #2): 날짜 무관, 시작일 기본값 = 현장 개설일
  const s=S.sites[sid];from=from||(s&&s.opened)||'2000-01-01';const out=[];
  Object.values(S.tbm).filter(x=>x.site===sid&&x.date>=from).forEach(x=>{if(!acked('tbm',x.id,name))out.push({type:'tbm',id:x.id,date:x.date,label:'TBM · '+x.steps.map(c=>(LIB[c]||{}).n).join(', ')})});
@@ -1603,8 +1659,9 @@ function due(sid){ // 주기별 법정 문서 현황
  const r=[];
  r.push({n:'일일 TBM',p:'매일',done:!!tbmOf(sid),page:'tbm'});
  r.push({n:'주간 안전점검',p:'매주',done:Object.values(S.checks).some(c=>c.site===sid&&t-c.ts<7*D),page:'check'});
- const lastAdhoc=ras.find(x=>x.type==='수시');r.push({n:'수시 위험성평가',p:'2주',done:!!lastAdhoc&&t-lastAdhoc.ts<14*D,soon:!!lastAdhoc&&t-lastAdhoc.ts>=14*D&&t-lastAdhoc.ts<17*D,page:'ra'});
- const lastReg=ras.find(x=>x.type==='정기'||x.type==='최초');r.push({n:'정기 위험성평가',p:'매월',done:!!lastReg&&t-lastReg.ts<30*D,soon:!!lastReg&&t-lastReg.ts>=30*D&&t-lastReg.ts<40*D,page:'ra'});
+ const ad=raDueInfo(sid,'수시');r.push({n:'수시 위험성평가',p:'2주',done:!!ad&&ad.days!=null&&ad.days>3,soon:!!ad&&ad.days!=null&&ad.days>=0&&ad.days<=3,over:!!ad&&ad.days!=null&&ad.days<0,due:ad&&ad.due,page:'ra'});
+ const rg=raDueInfo(sid,'정기');r.push({n:'정기 위험성평가',p:'매월',done:!!rg&&rg.days!=null&&rg.days>3,soon:!!rg&&rg.days!=null&&rg.days>=0&&rg.days<=3,over:!!rg&&rg.days!=null&&rg.days<0,due:rg&&rg.due,page:'ra'});
+ const ini=raDueInfo(sid,'최초');if(ini)r.push({n:'최초 위험성평가',p:'공종 시작 전',done:false,soon:ini.days!=null&&ini.days>=0&&ini.days<=3,over:ini.days!=null&&ini.days<0,due:ini.due,page:'ra'});
  r.push({n:'정기 안전보건교육',p:'분기',done:Object.values(S.edu).some(e=>e.site===sid&&e.type==='정기 안전보건교육'&&t-new Date(e.date)<90*D),page:'edu'});
  const halfDone=DUTIES.filter(d=>d.half).every(d=>{const x=dutyOf(d.no);return x&&x.done});
  r.push({n:'중처법 반기 점검',p:'반기',done:halfDone,soon:!halfDone&&daysBetween(today(),halfEnd())<=45,page:'duty'});
@@ -1613,7 +1670,7 @@ function dutyAuto(d){const hz=items().filter(i=>i.kind==='hazard');const stops=i
  const tbmN=Object.values(S.acks).filter(a=>a.type==='tbm').length;const eduN=Object.keys(S.edu).length;const rec=dutyOf(d.no);
  if(d.no===1){const n=Object.values(S.acks).filter(a=>a.type==='doc').length;return `필독 확인 ${n}건 · 방침 게시(예시)`}
  if(d.no===2)return '안전보건팀 조직도 (예시)';
- if(d.no===3)return `위험성평가 결재 ${raOk}건 · 위험 신고 ${hz.length}건 · 조치 완료 ${hz.filter(i=>i.status==='done').length}건`;
+ if(d.no===3)return `위험성평가 결재 ${raOk}건 · 위험 신고 ${hz.length}건 · 조치 완료 ${hz.filter(i=>i.status==='done').length}건 · 이번 반기 기한 내 이행률 ${raOnTimeRate(null,true)}%`;
  if(d.no===4)return rec&&rec.budget!=null?`집행률 ${rec.budget}%`:'집행률 미입력';
  if(d.no===5)return rec&&rec.done?'반기 평가 기록 있음':'평가 기록 없음';
  if(d.no===6)return '안전관리자·보건관리자 배치 명단 (예시)';
@@ -1626,10 +1683,108 @@ function dutyStatus(d){const rec=dutyOf(d.no);if(rec&&rec.done)return ['이행',
  if(rec&&(rec.halfChk||rec.note||rec.photo||rec.fileName||rec.budget!=null))return ['진행 중','warn'];
  if(d.half)return ['점검 필요','red'];
  return ['진행 중','warn']}
+
+/* ---------- 위험성평가 기한·적시 이행 ---------- */
+const RA_CYCLE={'수시':14,'정기':30};
+function raCycleDays(type){return RA_CYCLE[type]||null}
+function raDoneList(sid,type){return rasOf(sid).filter(r=>r.step>=4&&(!type||r.type===type))}
+function raLastDone(sid,type){const L=raDoneList(sid,type);return L[0]||null}
+function raDueDate(sid,type){
+ const site=S.sites[sid];if(!site)return null;
+ if(type==='최초'){const done=raLastDone(sid,'최초');return done?null:(site.opened||today())}
+ const cycle=raCycleDays(type);if(!cycle)return null;
+ const last=raLastDone(sid,type);
+ if(!last){
+  if(type==='정기')return null; // 정기 이력이 없으면 마감 추적 안 함
+  const ini=raLastDone(sid,'최초');
+  if(!ini)return site.opened||today();
+  return dstr(ini.ts+cycle*D);
+ }
+ return dstr(last.ts+cycle*D)
+}
+function raDueDays(due){if(!due)return null;return daysBetween(today(),due)}
+function raDueInfo(sid,type){
+ const due=raDueDate(sid,type);if(!due)return null;
+ const days=raDueDays(due);const last=raLastDone(sid,type);
+ return {type,due,days,last,label:type+' 위험성평가'}
+}
+function raDueAll(sid){return ['수시','정기','최초'].map(t=>raDueInfo(sid,t)).filter(Boolean)}
+function raNeedsHelp(sid,minOver){return raDueAll(sid).filter(d=>d.type==='수시'||d.type==='정기').some(d=>d.days!=null&&d.days<=-(minOver||1))}
+function raHelpSites(minOver){return Object.values(S.sites).filter(s=>s.open&&raNeedsHelp(s.id,minOver))}
+function raApprovalTs(r){const L=(r.log||[]).filter(l=>/결재 완료|승인/.test(l.m));return L.length?L[L.length-1].ts:r.ts}
+function raWasOnTime(r){
+ if(r.onTime===true)return true;if(r.onTime===false)return false;
+ if(r.type==='최초'){const opened=(S.sites[r.site]||{}).opened;if(!opened)return true;return dstr(raApprovalTs(r))<=opened}
+ const cycle=raCycleDays(r.type);if(!cycle)return true;
+ const prev=raDoneList(r.site,r.type).find(x=>x.ts<r.ts);
+ if(!prev)return true;
+ return dstr(raApprovalTs(r))<=dstr(prev.ts+cycle*D)
+}
+function raOnTimeStreak(sid){
+ let n=0;const L=raDoneList(sid).slice().sort((a,b)=>b.ts-a.ts);
+ for(const r of L){if(r.type==='최초')continue;if(raWasOnTime(r))n++;else break}
+ return n
+}
+function raOnTimeRate(sid,halfOnly){
+ const hk=halfKey();const start=halfOnly?(hk.endsWith('H1')?hk.slice(0,4)+'-01-01':hk.slice(0,4)+'-07-01'):null;
+ const L=Object.values(S.ra).filter(r=>r.step>=4&&r.type!=='최초'&&(!sid||r.site===sid)&&(!start||dstr(r.ts)>=start));
+ if(!L.length)return 100;
+ return Math.round(L.filter(raWasOnTime).length/L.length*100)
+}
+function raOnTimeRateMonth(sid,off){
+ const R=monthRange(off||0);const L=raDoneList(sid).filter(r=>r.type!=='최초'&&r.ts>=R.startTs&&r.ts<R.endTs);
+ if(!L.length)return null;
+ return Math.round(L.filter(raWasOnTime).length/L.length*100)
+}
+function raStillValid(r){
+ if(!r||r.step<4)return false;
+ const cycle=raCycleDays(r.type);if(!cycle)return r.type==='최초';
+ return now()<r.ts+cycle*D
+}
+function raCoversStep(r,code){
+ if(!r||!r.rows)return false;const n=(LIB[code]||{}).n;
+ return r.rows.some(x=>x.code===code||(n&&x.step===n)||(n&&String(x.step||'').startsWith(n)))
+}
+function raNeedForSteps(sid,steps){
+ if(!steps||!steps.length)return false;
+ const due=raDueInfo(sid,'수시');if(due&&due.days!=null&&due.days<0)return true;
+ const reg=raDueInfo(sid,'정기');if(reg&&reg.days!=null&&reg.days<0)return true;
+ return steps.some(st=>{
+  const ok=rasOf(sid).some(r=>raStillValid(r)&&raCoversStep(r,st));
+  return !ok
+ })
+}
+function raNewHazards(sid,sinceTs){
+ const t0=sinceTs||(now()-14*D);
+ return items(sid).filter(i=>i.status!=='cancelled'&&(i.kind==='hazard'||i.kind==='stop')&&i.ts>=t0).sort((a,b)=>b.ts-a.ts)
+}
+function raDueLabel(days){
+ if(days==null)return '';
+ if(days>0)return 'D-'+days;
+ if(days===0)return '오늘 마감';
+ return '기한 초과 '+(-days)+'일'
+}
+function ensureRaDueNotifs(sid){
+ const key='raDueN_'+today()+'_'+sid;const seen=ls.get(key)||{};
+ raDueAll(sid).forEach(d=>{
+  if(d.days!==3&&d.days!==1&&d.days!==0)return;
+  const k=d.type+'_'+d.days;if(seen[k])return;seen[k]=1;
+  const msg=siteName(sid)+' '+d.label+' · '+raDueLabel(d.days)+' ('+d.due+') · 미리 챙기면 수월해요';
+  notify({site:sid,role:'mgr'},msg,'평가');
+ });
+ ls.set(key,seen)
+}
+function raTbmBanner(sid,steps){
+ if(!raNeedForSteps(sid,steps))return '';
+ return `<div class="banner warnb"><b>이 작업의 위험성평가가 필요해요</b><div class="small">유효한 평가가 없거나 기한이 지났어요. TBM은 그대로 시작할 수 있어요.</div>
+  <button class="pri" data-act="newRa" data-t="수시">지금 수시평가 하기</button></div>`
+}
+
 function score(sid){const ws=workersOf(sid).length||1;const last=tbmsOf(sid)[0];const tbmRate=last?Math.min(1,acksOf('tbm',last.id).length/ws):0;
  const hz=items(sid).filter(i=>i.kind==='hazard');const act=hz.length?hz.filter(i=>i.status==='done').length/hz.length:1;
  const du=due(sid);const doc=du.filter(x=>x.done).length/du.length;
- return {tbm:tbmRate,act,doc,total:Math.round(tbmRate*40+act*30+doc*30)}}
+ const raRate=raOnTimeRate(sid)/100;
+ return {tbm:tbmRate,act,doc,ra:raRate,total:Math.round(tbmRate*30+act*25+doc*25+raRate*20)}}
 function thanksWeek(name){const [a0,a1]=weekRange(0);return Object.values(S.thanks||{}).filter(x=>x.to===name&&x.ts>=a0&&x.ts<a1).length}
 function activeCheer(site){return Object.values(S.cheers||{}).filter(c=>c.site===site&&(now()-c.ts)<3*D).sort((a,b)=>b.ts-a.ts)[0]||null}
 function growthSite(){let best=null,bestD=-1;Object.values(S.sites).filter(s=>s.open).forEach(s=>{const d=score(s.id).total-(s.scorePrev!=null?s.scorePrev:score(s.id).total);if(d>bestD){bestD=d;best=s}});return bestD>0?best:null}
@@ -1719,9 +1874,8 @@ function vJoin(){const sid=decodeURIComponent(location.hash.slice(6));const s=S.
 
 /* ---------- 근로자 ---------- */
 function wHome(){const s=sess.site,my=items(s).filter(i=>i.by===sess.name);const open=my.find(stopOpen);
- const t=tbmOf(s);const done=t&&acked('tbm',t.id,sess.name);const p=pts(sess.name),L=level(p);const w=me();
+ const t=tbmOf(s);const done=t&&acked('tbm',t.id,sess.name);const ms=monthScore(sess.name),L=level(ms.total);const w=me();cheer._lv=L[1];
  const uns=unsignedFor(sess.name,s);const req=docsFor(s).filter(d=>d.required&&!acked('doc',d.id+'@'+d.ver,sess.name));const k=w&&contractOf(w.id);
- const weekN=weekPart(sess.name),streak=streakPart(sess.name);
  return `${open?`<div class="card danger"><h3>내 작업중지 요청</h3><div class="row">${statusPill(open)}<span class="muted">${hm(open.ts)} 요청</span></div><div class="muted">${open.status==='requested'?'현장소장에게 알림을 보냈습니다. 작업을 멈추고 안전한 곳에서 기다리세요.':'현장소장이 확인했습니다. 조치가 끝나면 재개를 알려 드립니다.'}</div><div class="row">${stopCanCancel(open)?`<button class="ghost" data-act="stopCancel" data-id="${open.id}">실수로 눌렀어요 · 취소</button>`:''}<button data-act="open" data-id="${open.id}">내용 보기</button></div></div>`:''}
  ${k&&(k.status==='서명대기'||k.status==='변경중')?`<div class="banner warnb"><b>📄 근로계약서가 도착했어요</b><button class="pri" data-act="go" data-p="myContract">확인하기</button></div>`:!k||k.status==='종료'?`<div class="banner warnb"><b>근로계약서가 없습니다</b><div class="small">관리자가 계약서를 보내면 여기에 표시됩니다.</div></div>`:''}
  ${(()=>{const h=healthNeed();return h?`<div class="banner warnb"><b>🩺 건강검진 받을 차례예요 (기한 ${healthMd(h.due)})</b><div class="small">${esc(h.type)} · 결과지는 올리지 마세요</div><button class="pri" data-act="openHealthDone" data-id="${h.id}">받았어요</button></div>`:''})()}
@@ -1731,7 +1885,10 @@ function wHome(){const s=sess.site,my=items(s).filter(i=>i.by===sess.name);const
  <button class="tile" data-tab="report"><span class="muted">위험을 봤다면</span><b>위험 신고하기</b></button>
  <button class="tile ${uns.length?'alert':''}" data-tab="tbm"><span class="muted">미서명 (전체 기간)</span><span class="v">${uns.length}</span></button>
  <button class="tile ${req.length?'alert':''}" data-tab="lib"><span class="muted">미확인 필독</span><span class="v">${req.length}</span></button></div>
- <div class="card"><div class="row"><h3>내 안전 참여</h3><span class="sp pill org">Lv.${L[1]} ${L[0]}</span></div><div class="row"><span class="tile" style="border:0;background:none;box-shadow:none;padding:0"><span class="v">${p}</span></span><span class="muted">점 · TBM 확인 10 · 필독 5 · 위험 신고 20 · 조치 완료 +10 · 급박 확인 작업중지 30 · 신고 전환 20</span></div><div class="row" style="gap:12px"><span class="muted">이번 주 <b style="color:var(--accent)">${weekN}</b>회 참여</span>${streak?`<span class="sp muted">🔥 <b style="color:var(--accent)">${streak}</b>일 연속</span>`:''}</div></div>
+ <div class="card"><div class="row"><h3>내 안전 참여</h3><span class="sp pill org">${L[0]}</span></div>
+ <div class="score-big">${ms.total}<span style="font-size:18px;font-weight:700;color:var(--muted)">점 / 100</span></div>
+ ${scoreBars(ms)}
+ <div class="muted" style="margin-top:10px;text-align:center">이번 달 ${ms.range.daysLeft}일 남음</div></div>
  <a class="card" href="tel:${esc(S.sites[s].emergency)}" style="text-decoration:none;color:inherit;flex-direction:row;align-items:center"><span style="font-size:24px">📞</span><div><b>긴급 SOS</b><div class="muted">현장 안전관리자에게 바로 전화</div></div></a>`}
 function wTbm(){const s=sess.site,t=tbmOf(s);const w=me();const k=w&&contractOf(w.id);const uns=unsignedFor(sess.name,s).filter(u=>!(t&&u.id===t.id));
  let h='';
@@ -1753,13 +1910,16 @@ function wReport(){const c=pick.cat||'';return `<div class="card"><h2>위험 신
  <label class="f">어디인가요? (선택)<input id="rpLoc" placeholder="예: 3층 동측 개구부" value="${esc(pick.loc||'')}"></label>
  <label class="f">무엇이 위험한가요? (짧게, 선택)<textarea id="rpText" placeholder="예: 개구부 덮개가 들려 있음">${esc(pick.text||'')}</textarea></label>
  <button class="pri wide" data-act="sendReport">신고 보내기</button></div>`}
-function wMe(){const w=me();const p=pts(sess.name),L=level(p);const my=items(sess.site).filter(i=>i.by===sess.name);const k=w&&contractOf(w.id);
+function wMe(){const w=me();const ms=monthScore(sess.name),L=level(ms.total);const my=items(sess.site).filter(i=>i.by===sess.name);const k=w&&contractOf(w.id);
  const eduHist=Object.values(S.acks).filter(a=>a.name===sess.name&&a.type==='edu').map(a=>S.edu[a.target]).filter(Boolean);
  const req=w&&w.privacyReq;const reqSt=req&&req.status;
- return `<div class="card metal"><div class="row"><h3>${esc(sess.name)}</h3><span class="sp pill org">Lv.${L[1]} ${L[0]} · ${p}점</span></div>
+ const hist=[-2,-1,0].map(off=>{const m=monthScore(sess.name,off);return{label:m.range.label,total:m.total,L:level(m.total)}});
+ const nextT=[50,75,90].find(x=>x>ms.total);
+ return `<div class="card metal"><div class="row"><h3>${esc(sess.name)}</h3><span class="sp pill org">${L[0]} · ${ms.total}/100</span></div>
  <div class="kv"><b>현장</b><span>${esc(siteName(sess.site))}</span><b>소속</b><span>${esc(w?w.company:'-')}</span><b>직책</b><span>${esc(w?w.role:'-')}</span>
  <b>휴대폰</b><span>${esc(w?fullPhone(w):'-')}</span></div>
- <div class="muted">다음 등급까지 ${p>=200?'최고 등급입니다':([40,100,200].find(x=>x>p)-p)+'점'} · 다른 근로자 이름·번호·서명은 보이지 않습니다.</div></div>
+ <div class="muted">${nextT==null?'최고 등급입니다':'다음 등급까지 '+(nextT-ms.total)+'점'} · 다른 근로자 이름·번호·서명은 보이지 않습니다.</div></div>
+ <div class="card"><h3>지난 3개월 점수</h3><div class="list">${hist.map(h=>`<div class="li"><div class="t"><b>${h.label}</b><div class="muted">${esc(h.L[0])}</div></div><span class="pill org">${h.total}점</span></div>`).join('')}</div></div>
  <div class="card"><div class="row"><h3>내 서명</h3>${w&&w.sig?'<span class="sp pill ok">등록됨</span>':''}</div>
  ${w&&w.sig?`<img class="sigimg" src="${w.sig}" alt="내 서명"><div class="muted">로그아웃·재로그인해도 서명이 유지됩니다.</div>`:'<div class="muted">서명을 한 번 등록하면 TBM·교육·계약 확인 때 다시 그리지 않아도 됩니다.</div>'}
  <button data-act="sigOpen">${w&&w.sig?'서명 다시 그리기':'서명 등록'}</button></div>
@@ -1781,6 +1941,10 @@ function wMe(){const w=me();const p=pts(sess.name),L=level(p);const my=items(ses
 /* ---------- 중간관리자 ---------- */
 function weekRange(off){const d=new Date(),dow=d.getDay();const mon=new Date(d.getFullYear(),d.getMonth(),d.getDate()-(dow===0?6:dow-1)-7*(off||0));mon.setHours(0,0,0,0);const end=new Date(mon);end.setDate(end.getDate()+7);return [mon.getTime(),end.getTime()]}
 function mgrTodos(s){const it=items(s),t=tbmOf(s),ws=workersOf(s),todo=[];
+ raDueAll(s).forEach(d=>{
+  if(d.days===3||d.days===1||d.days===0)todo.push({pri:0,tag:'평가 기한',label:d.label+' · '+raDueLabel(d.days)+' ('+d.due+')',act:'tab',p:'ra',kind:'raDue'});
+  else if(d.days!=null&&d.days<0&&d.days>=-2)todo.push({pri:0,tag:'평가 기한',label:d.label+' · '+raDueLabel(d.days)+' · 미리 챙기면 수월해요',act:'tab',p:'ra',kind:'raDue'});
+ });
  it.filter(i=>i.kind==='stop'&&i.status==='requested').forEach(i=>todo.push({pri:1,tag:'먼저 확인',label:'작업중지 확인 · '+(i.text||'(사유 미입력)'),act:'open',id:i.id,kind:'stop'}));
  it.filter(overdue).forEach(i=>todo.push({pri:2,tag:'기한 넘김',label:'기한 초과 조치 · '+i.text,act:'open',id:i.id,kind:'over'}));
  it.filter(i=>i.status==='new').forEach(i=>todo.push({pri:3,tag:'새 신고',label:'신고 평가·조치 지시 · '+i.text,act:'open',id:i.id,kind:'new'}));
@@ -1810,9 +1974,12 @@ function mgrSoftNudge(s,left){const key='mgrNudge_'+today()+'_'+s;const seen=ls.
  if(clock>=7.5&&!tbmOf(s)&&!seen.tbm){seen.tbm=1;ls.set(key,seen);setTimeout(()=>toast('오늘 TBM을 시작해 주세요'),450)}
  else if(clock>=16&&left>0&&!seen.pm){seen.pm=1;ls.set(key,seen);setTimeout(()=>toast('오늘 남은 일 '+left+'개 · 여유 있게 마무리해 보세요'),450)}}
 function mHome(){const s=sess.site,it=items(s),t=tbmOf(s);const cs=t?acksOf('tbm',t.id).length:0;const ws=workersOf(s);
+ ensureRaDueNotifs(s);
  const todo=mgrTodos(s);const doneN=mgrDoneToday(s);const left=todo.length;const total=left+doneN;const pct=total?Math.round(doneN/total*100):(left?0:100);
- const cheerKey='mgrDoneCheer_'+today()+'_'+s;if(left===0&&!ls.get(cheerKey)){ls.set(cheerKey,1);setTimeout(()=>cheer('mgrDone',0),350)}
+ const cheerKey='mgrDoneCheer_'+today()+'_'+s;if(left===0&&!ls.get(cheerKey)){ls.set(cheerKey,1);setTimeout(()=>cheer('mgrDone'),350)}
  mgrSoftNudge(s,left);
+ const streak=raOnTimeStreak(s);const mgr=Object.values(S.managers).find(m=>m.name===sess.name);
+ const helpMin=/PM|공사/.test((mgr&&mgr.pos)||'')?1:99;const helpSites=raHelpSites(helpMin).filter(x=>helpMin<99?true:x.id===s);
  const top=todo.slice(0,3),rest=todo.slice(3);const showMore=!!pick.todoMore;
  const todoAct=x=>x.act==='open'?`data-act="open" data-id="${x.id}"`:x.act==='openRa'?`data-act="openRa" data-id="${x.id}"`:x.act==='page'?`data-act="go" data-p="${x.p}"`:x.act==='privacy'?`data-act="openPrivacyClean" data-id="${x.id}"`:`data-act="goTab" data-p="${x.p}"`;
  const big=x=>`<button type="button" class="todo-big" ${todoAct(x)}><div><div class="tag">${esc(x.tag)}</div><div class="t">${esc(x.label)}</div></div><span class="go">›</span></button>`;
@@ -1822,6 +1989,9 @@ function mHome(){const s=sess.site,it=items(s),t=tbmOf(s);const cs=t?acksOf('tbm
  const thN=thanksWeek(sess.name),cheerCard=activeCheer(s),grow=growthSite();
  return `${cheerCard?`<div class="card metal"><div class="row" style="align-items:flex-start;gap:12px"><span style="font-size:28px;line-height:1">👏</span><div><b>대표 응원</b><div style="margin-top:4px">${esc(cheerCard.msg)}</div><div class="muted" style="margin-top:4px">${esc(cheerCard.from)} · ${ago(cheerCard.ts)}</div></div></div></div>`:''}
  ${grow&&grow.id===s?`<div class="card metal"><div class="row"><span style="font-size:22px">🏅</span><div><b>이번 주 성장 현장</b><div class="muted">안전 점수가 지난주보다 가장 많이 올랐습니다</div></div></div></div>`:''}
+ ${helpSites.length?`<div class="card" style="border-color:var(--accent);background:#FFF8F0"><div class="row"><span style="font-size:22px">🧡</span><div><b>도움이 필요한 현장</b><div class="muted">기한이 조금 지났어요. 함께 챙기면 됩니다.</div>
+  ${helpSites.map(x=>{const ds=raDueAll(x.id).filter(d=>d.days!=null&&d.days<0);return `<div style="margin-top:6px"><b>${esc(x.n)}</b><div class="muted">${ds.map(d=>d.label+' · '+raDueLabel(d.days)).join(' · ')}</div></div>`}).join('')}</div></div></div>`:''}
+ ${streak?`<div class="card metal"><div class="row"><span style="font-size:22px">🔥</span><div><b>${streak}회 연속 기한 준수</b><div class="muted">위험성평가를 제때 마친 기록이 이어지고 있어요</div></div></div></div>`:''}
  <div class="card metal"><div class="row"><span style="font-size:22px">👍</span><div><b>이번 주 받은 고마워요 ${thN}개</b><div class="muted">근로자가 조치에 보낸 고마워요</div></div></div></div>
  <div class="card metal"><div class="mgr-prog"><div class="mgr-ring ${pct>=100?'done':''}" style="--p:${pct}"><i>${pct}%</i></div><div><h3>오늘 업무 완료</h3><div class="muted">${progLabel}</div>${t?`<div class="muted" style="margin-top:4px">TBM 확인 ${cs}/${ws.length}</div>`:''}</div></div></div>
  <div class="card"><div class="row"><h3>오늘 할 일</h3>${left?`<span class="sp muted">${left}개</span>`:''}</div>
@@ -1838,7 +2008,7 @@ function mHome(){const s=sess.site,it=items(s),t=tbmOf(s);const cs=t?acksOf('tbm
  <div class="card metal"><h3>내가 막은 위험</h3><div class="grid3"><div><div class="muted">이번 주 조치</div><div class="risk-num">${rk.n}<span class="muted" style="font-size:13px;font-weight:500">건</span>${rk.upActs?'<span class="risk-up">▲</span>':''}</div><div class="muted" style="font-size:12px">위험 ${rk.n}개 제거</div></div>
   <div><div class="muted">중지 평균 확인</div><div class="risk-num">${rk.av==null?'–':rk.av}<span class="muted" style="font-size:13px;font-weight:500">${rk.av==null?'':'분'}</span>${rk.upAvg?'<span class="risk-up">▲</span>':''}</div></div>
   <div><div class="muted">무재해</div><div class="risk-num">${rk.days}<span class="muted" style="font-size:13px;font-weight:500">일째</span>${rk.upDays?'<span class="risk-up">▲</span>':''}</div><div class="muted" style="font-size:12px">현장 개설일 기준(예시)</div></div></div></div>
- <div class="card metal"><h3>문서 현황 (주기별 법정 문서)</h3><div class="list">${du.map(d=>`<div class="li click" data-act="${d.page==='duty'?'go':'goTab'}" data-p="${d.page}"><span class="pill ${d.done?'ok':d.soon?'warn':'red'}">${d.done?'작성 완료':d.soon?'곧 마감':'미작성'}</span><div class="t">${d.n}<div class="muted">${d.p}${d.ex?' · 예시 값':''}</div></div><span class="muted">›</span></div>`).join('')}</div></div>`}
+ <div class="card metal"><h3>문서 현황 (주기별 법정 문서)</h3><div class="list">${du.map(d=>`<div class="li click" data-act="${d.page==='duty'?'go':'goTab'}" data-p="${d.page}"><span class="pill ${d.done?'ok':d.over?'org':d.soon?'warn':'red'}">${d.done?'작성 완료':d.over?'기한 지남':d.soon?'곧 마감':'미작성'}</span><div class="t">${d.n}<div class="muted">${d.p}${d.due?' · 마감 '+d.due:''}${d.ex?' · 예시 값':''}</div></div><span class="muted">›</span></div>`).join('')}</div></div>`}
 function mTbm(){const s=sess.site;const chip=pick.tchip||'write';
  const head=`<div class="card metal"><h2>TBM · ${esc(siteName(s))}</h2><div class="muted">현재 현장 건만 표시합니다.</div><div class="chips">${[['write','TBM 작성'],['run','진행 중 TBM'],['done','종료된 TBM']].map(([k,n])=>`<button class="chip ${chip===k?'on':''}" data-act="tchip" data-v="${k}">${n}</button>`).join('')}</div></div>`;
  if(chip==='run'||chip==='done'){const L=tbmsOf(s).filter(t=>chip==='run'?t.status!=='종료':t.status==='종료');const d=F.tbmDate||today();
@@ -1857,7 +2027,8 @@ function mTbm(){const s=sess.site;const chip=pick.tchip||'write';
   <div class="card"><div class="sec">1. 작업 전 확인사항 (수시 위험성평가표 Rev.4)</div>${FORMS.preWorkChecks.map((c,i)=>`<label class="ck"><input type="checkbox" data-act="tbPre" data-i="${i}" ${P.pre[i]?'checked':''}><span>${esc(c.item)} <span class="muted">· ${c.kind}</span></span></label>`).join('')}</div>
   <div class="card"><div class="sec">2. 공종</div><div class="chips">${GROUPS.map(g=>`<button class="chip ${P.g===g?'on':''}" data-act="tbG" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>
   <div class="sec">3. 오늘 작업 (회사 최초 위험성평가표에서 자동 불러오기)</div><div class="chips">${Object.entries(LIB).filter(([k,v])=>v.g===P.g).map(([k,v])=>`<button class="chip ${P.steps.includes(k)?'on':''}" data-act="tbStep" data-k="${k}">${esc(v.n)} <small>(${v.h.length})</small></button>`).join('')}</div>
-  ${P.steps.length?`<div class="muted">불러온 위험요인 ${tbmItems(P.steps).length}개 · ★★★ ${tbmItems(P.steps).filter(x=>x.g===3).length}개</div>`:''}</div>
+  ${P.steps.length?`<div class="muted">불러온 위험요인 ${tbmItems(P.steps).length}개 · ★★★ ${tbmItems(P.steps).filter(x=>x.g===3).length}개</div>`:''}
+  ${raTbmBanner(s,P.steps)}</div>
   ${hk.length?`<div class="card ${holdOk?'safeline':'danger'}"><div class="sec">4. Hold Point (확인 전 작업 시작 불가)</div>${hk.map(k=>`<b>${FORMS.holdPoints[k].n}</b>${FORMS.holdPoints[k].checks.map((c,i)=>`<label class="ck"><input type="checkbox" data-act="tbHold" data-k="${k}" data-i="${i}" ${P.hold[k][i]?'checked':''}><span>${esc(c)}</span></label>`).join('')}`).join('')}
    ${holdOk?'':'<div class="banner"><b>Hold Point 미확인 — 작업 시작 불가</b><button data-act="holdStop">확인 못 한 채 작업 중이면: 작업중지 요청 만들기</button></div>'}</div>`:''}
   <div class="card"><div class="sec">${hk.length?5:4}. 함께 공유할 자료 (선택)</div><div class="chips">${todayDocs.map(d=>`<button class="chip ${P.docs.includes(d.id)?'on':''}" data-act="tbDoc" data-id="${d.id}">${esc(d.title.slice(0,18))}</button>`).join('')}</div></div>
@@ -1869,12 +2040,14 @@ function mTbm(){const s=sess.site;const chip=pick.tchip||'write';
  <div class="row"><span class="tile" style="padding:8px 12px"><span class="v">${cs.length}/${ws.length}</span></span><span class="muted">명 확인</span></div>
  <div class="muted">미확인: ${missing.map(w=>esc(w.name)+(isNew(w)?' <span class="pill warn">신규</span>':'')).join(', ')||'없음'}</div>
  ${noK.length?`<div class="banner warnb"><b>근로계약 미체결 ${noK.length}명</b><div class="small">${noK.map(w=>esc(w.name)).join(', ')}</div></div>`:''}
+ ${raTbmBanner(s,t.steps)}
  <div class="grid2"><button data-act="qr">QR 크게 보기</button>${t.status!=='종료'?safeBtn('TBM 완료',`data-act="endTbm" data-id="${t.id}"`):'<button disabled>완료됨</button>'}</div>
  <button class="ghost" data-act="delTbm" data-id="${t.id}">TBM 삭제 (삭제 후 다시 작성 가능)</button></div>
  ${tbmView(t)}`}
 function tbmView(t){return `<div class="card"><h3>위험요인 ${t.items.length}개 (★★★ 먼저)</h3><div class="list">${t.items.map(x=>`<div class="li"><span>${stars(x.g)}</span><div class="t"><div>${esc(x.hz)}</div><div class="muted">${esc(x.step)} · 대책: ${esc(x.ms)}</div></div></div>`).join('')}</div></div>`}
-function mRa(){const s=sess.site,ras=rasOf(s);
+function mRa(){const s=sess.site,ras=rasOf(s);const dues=raDueAll(s);
  return `<div class="card metal"><h2>위험성평가</h2><div class="muted">회사 최초 위험성평가표 Rev.01(데크플레이트)·Rev.0(철골공사) 기준 · 위험성 = 강도 × 빈도 · 상★★★ 6~9 허용불가 · 중★★ 3~4 · 하★ 1~2</div>
+ ${dues.length?`<div class="list">${dues.map(d=>`<div class="li"><span class="pill ${d.days!=null&&d.days<0?'org':d.days!=null&&d.days<=3?'warn':'ok'}">${raDueLabel(d.days)||'예정'}</span><div class="t">${d.label}<div class="muted">다음 마감 ${d.due}</div></div></div>`).join('')}</div>`:''}
  <div class="grid3">${FORMS.types.map(x=>`<button class="pri" data-act="newRa" data-t="${x}">${x} 평가</button>`).join('')}</div>
  ${ras.length?`<button data-act="copyRa">지난 평가 복사 (${esc(ras[0].type)} · ${dstr(ras[0].ts)})</button>`:''}</div>
  <div class="card"><h3>평가 목록</h3><div class="list">${ras.map(r=>{const hot=r.rows.filter(x=>gradeOf(x.f,x.s)===3).length;const okN=r.rows.filter(x=>x.a&&x.b).length;return `<div class="li click" data-act="openRa" data-id="${r.id}"><div class="t"><div><b>${r.type}</b> · ${esc(r.g)} · ${esc(r.part||'')}</div><div class="muted">${dstr(r.ts)} · ${r.rows.length}개 항목 · ★★★ ${hot} · 조치·확인 ${okN}/${r.rows.length}</div></div><span class="pill ${r.step>=4?'ok':r.step===0?'warn':'org'}">${raStatus(r)}</span></div>`}).join('')||'<div class="muted">작성된 평가가 없습니다.</div>'}</div></div>
@@ -1904,8 +2077,13 @@ function eDash(){const all=items();const stops=all.filter(i=>i.kind==='stop');co
  const hz=all.filter(i=>i.kind==='hazard');const doneR=hz.length?Math.round(hz.filter(i=>i.status==='done').length/hz.length*100):0;
  const grow=growthSite();
  const sites=Object.values(S.sites).filter(s=>s.open).map(s=>({s,sc:score(s.id)})).sort((a,b)=>b.sc.total-a.sc.total);
+ const wsk=pick.wsort||'score',wso=pick.word||'desc';
+ const wrows=Object.values(S.workers).map(w=>({w,ms:monthScore(w.name)})).sort((a,b)=>{const d=wsk==='score'?a.ms.total-b.ms.total:wsk==='site'?siteName(a.w.site).localeCompare(siteName(b.w.site),'ko'):a.w.name.localeCompare(b.w.name,'ko');return wso==='asc'?d:-d});
+ const wth=(k,n)=>`<th class="sortable" data-act="wsort" data-k="${k}">${n}${wsk===k?(wso==='asc'?' ↑':' ↓'):''}</th>`;
  return `<div class="grid2"><div class="tile ${stops.some(i=>i.status==='requested')?'alert':''}"><span class="muted">진행 중 작업중지</span><span class="v">${stops.filter(stopOpen).length}</span><div class="muted" style="font-size:12px;margin-top:4px">급박 확인 ${ug} · 신고 전환 ${dn} · 취소 ${cn}</div></div><div class="tile"><span class="muted">작업중지 평균 확인</span><span class="v">${avg===null?'–':avg+'분'}</span></div><div class="tile"><span class="muted">위험 신고 조치율</span><span class="v">${doneR}%</span></div><div class="tile ${all.some(overdue)?'alert':''}"><span class="muted">기한 초과 조치</span><span class="v">${all.filter(overdue).length}</span></div></div>
- <div class="card metal"><h3>현장별 안전 점수</h3><div class="list">${sites.map(({s,sc})=>{const col=sc.total<60?'var(--stop)':sc.total<80?'var(--accent)':'var(--gunmetal)';const badge=grow&&grow.id===s.id?'<span class="pill ok">🏅 이번 주 성장 현장</span>':'';return `<div class="li"><div class="t click" data-act="siteDetail" data-id="${s.id}"><div class="row"><b>${esc(s.n)}</b>${badge}<span class="sp" style="font-size:22px;font-weight:700;color:${col}">${sc.total}점</span></div><div class="bar"><span style="width:${sc.total}%;background:linear-gradient(90deg,var(--accent),${sc.total>=80?'var(--gunmetal)':'var(--accent-hi)'})"></span></div><div class="muted">TBM 참여 ${Math.round(sc.tbm*100)}% · 조치율 ${Math.round(sc.act*100)}% · 문서 작성률 ${Math.round(sc.doc*100)}%${s.scorePrev!=null?' · 지난주 '+s.scorePrev+'점':''}</div></div><button data-act="cheerOpen" data-id="${s.id}">👏 응원하기</button></div>`}).join('')}</div><div class="muted">점수 = TBM 참여율 40% + 신고 조치율 30% + 문서 작성률 30% · 가중치는 예시</div></div>
+ ${(()=>{const help=raHelpSites(3);return help.length?`<div class="card" style="border-color:var(--accent);background:#FFF8F0"><div class="row"><span style="font-size:22px">🧡</span><div><b>도움이 필요한 현장</b><div class="muted">위험성평가 기한이 지났어요. 함께 챙기면 됩니다.</div>${help.map(x=>{const ds=raDueAll(x.id).filter(d=>d.days!=null&&d.days<=-3);return `<div style="margin-top:6px"><b>${esc(x.n)}</b><div class="muted">${ds.map(d=>d.label+' · '+raDueLabel(d.days)).join(' · ')}</div></div>`}).join('')}</div></div></div>`:''})()}
+ <div class="card metal"><h3>현장별 안전 점수</h3><div class="list">${sites.map(({s,sc})=>{const col=sc.total<60?'var(--stop)':sc.total<80?'var(--accent)':'var(--gunmetal)';const badge=grow&&grow.id===s.id?'<span class="pill ok">🏅 이번 주 성장 현장</span>':'';const _rN=raOnTimeRate(s.id),_rP=s.raRatePrev;const raUp=_rP!=null&&_rN>_rP;return `<div class="li"><div class="t click" data-act="siteDetail" data-id="${s.id}"><div class="row"><b>${esc(s.n)}</b>${badge}${raUp?'<span class="pill ok">▲ 평가 적시</span>':''}<span class="sp" style="font-size:22px;font-weight:700;color:${col}">${sc.total}점</span></div><div class="bar"><span style="width:${sc.total}%;background:linear-gradient(90deg,var(--accent),${sc.total>=80?'var(--gunmetal)':'var(--accent-hi)'})"></span></div><div class="muted">TBM ${Math.round(sc.tbm*100)}% · 조치 ${Math.round(sc.act*100)}% · 문서 ${Math.round(sc.doc*100)}% · 위험성평가 적시 ${Math.round(sc.ra*100)}%${raUp?' <span style="color:var(--safe)">▲</span>':''}${s.scorePrev!=null?' · 지난주 '+s.scorePrev+'점':''}</div></div><button data-act="cheerOpen" data-id="${s.id}">👏 응원하기</button></div>`}).join('')}</div><div class="muted">점수 = TBM 30 + 조치 25 + 문서 25 + 위험성평가 적시 이행 20 · 가중치는 예시</div></div>
+ <div class="card"><h3>근로자 이번 달 점수</h3><div class="tbl"><table><thead><tr>${wth('name','이름')}${wth('site','현장')}${wth('score','점수')}<th>등급</th></tr></thead><tbody>${wrows.map(({w,ms})=>{const L=level(ms.total);return `<tr><td>${esc(w.name)}</td><td>${esc(siteName(w.site))}</td><td><b>${ms.total}</b>/100</td><td>${esc(L[0])}</td></tr>`}).join('')}</tbody></table></div></div>
  <div class="grid2"><button class="tile" data-act="go" data-p="missing"><span class="muted">현장별 미작성 현황</span><b>TBM·교육일지·계약서 ›</b></button><button class="tile" data-act="go" data-p="duty"><span class="muted">중처법 이행 점검</span><b>10개 의무 현황 ›</b></button></div>
  ${trendCard()}
   <div class="card"><h3>현장별 현황</h3><div class="tbl"><table><thead><tr><th>현장</th><th>공종</th><th>오늘 TBM</th><th>미처리 신고</th><th>기한 초과</th><th>작업중지</th></tr></thead><tbody>${Object.values(S.sites).filter(s=>s.open).map(s=>{const t=tbmOf(s.id);const it=items(s.id);return `<tr><td>${esc(s.n)}</td><td>${esc(s.g)}</td><td>${t?acksOf('tbm',t.id).length+'/'+workersOf(s.id).length:'미시작'}</td><td>${it.filter(i=>i.status==='new').length}</td><td>${it.filter(overdue).length}</td><td>${it.filter(stopOpen).length}</td></tr>`}).join('')}</tbody></table></div></div>`}
@@ -2109,14 +2287,18 @@ const PAGES={
    ${Object.values(S.teams).map(t=>`<tr><td>${esc(t.name)}</td><td>${esc(siteName(t.site))}</td><td>${esc(t.leader||'-')}</td><td>${esc(t.g)}</td><td>${teamCount(t.id)}</td><td><button data-act="editTeam" data-id="${t.id}">수정</button> <button class="ghost" data-act="delTeam" data-id="${t.id}">삭제</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">팀이 없습니다.</td></tr>'}
    </tbody></table></div><div class="muted">근로자 팀 배정은 ☰ 회원 → 근로자 목록에서 합니다.</div></div>`}`},
  members(){const f=pick.mf||'workers';const sid=pick.msite||(f==='bysite'?(sess.site||Object.keys(S.sites)[0]):'');
-  const W=Object.values(S.workers).filter(w=>!sid||w.site===sid);const pend=Object.values(S.managers).filter(m=>m.status==='가입대기');
+  const sk=pick.msort||'score';const so=pick.msord||'desc';
+  let W=Object.values(S.workers).filter(w=>!sid||w.site===sid).map(w=>({w,sc:monthScore(w.name).total}));
+  W.sort((a,b)=>{const d=sk==='score'?a.sc-b.sc:sk==='name'?a.w.name.localeCompare(b.w.name,'ko'):a.w.joined-b.w.joined;return so==='asc'?d:-d});
+  const pend=Object.values(S.managers).filter(m=>m.status==='가입대기');
+  const th=(k,n)=>`<th class="sortable" data-act="msort" data-k="${k}">${n}${sk===k?(so==='asc'?' ↑':' ↓'):''}</th>`;
   const bulk=`<div class="card"><div class="sec">업체별 일괄 등록</div><div class="muted">엑셀에서 '이름, 업체, 직책' 세 칸을 복사해 붙여 넣거나, 업체를 골라 현장에 한 번에 배정합니다.</div><textarea id="csvIn" placeholder="홍길동(예시)	협력업체 가(예시)	근로자"></textarea><label class="f">배정 현장<select id="csvSite">${Object.values(S.sites).filter(s=>s.open).map(s=>`<option value="${s.id}">${esc(s.n)}</option>`).join('')}</select></label><button class="pri" data-act="csvImport">가져오기</button><div class="row" style="margin-top:8px"><button data-act="csvWorkers">근로자 명단 엑셀(CSV) 내보내기</button>${inclPhoneUi()}</div>
    <div class="grid2" style="margin-top:10px"><label class="f">업체<select id="bkCo">${COMPANIES.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label><label class="f">현장<select id="bkSite">${Object.values(S.sites).filter(s=>s.open).map(s=>`<option value="${s.id}">${esc(s.n)}</option>`).join('')}</select></label></div><button class="pri" data-act="bulkAssign">일괄 등록</button></div>`;
   const accessL=Object.values(S.accessLog||{}).sort((a,b)=>b.ts-a.ts);
   return `${back()}<div class="card metal"><h2>회원관리</h2><div class="chips">${[['workers','근로자'],['bysite','현장별 근로자'],['pending','가입대기 매니저'+(pend.length?' '+pend.length:'')],['access','내보내기 기록']].map(([k,n])=>`<button class="chip ${f===k?'on':''}" data-act="mf" data-v="${k}">${n}</button>`).join('')}</div></div>
   ${f==='workers'||f==='bysite'?`<div class="card">${f==='bysite'?`<label class="f">현장<select data-act="msite">${Object.values(S.sites).map(s=>`<option value="${s.id}" ${s.id===sid?'selected':''}>${esc(s.n)}</option>`).join('')}</select></label>`:''}
    <div class="row" style="margin-bottom:8px"><button data-act="csvWorkers">엑셀(CSV) 내보내기</button>${inclPhoneUi()}</div>
-   <div class="tbl"><table><thead><tr><th>이름</th><th>휴대폰</th><th>업체</th><th>직책</th><th>현장</th><th>팀</th><th>가입</th><th>서명</th></tr></thead><tbody>${W.map(w=>`<tr><td>${esc(w.name)}${isNew(w)?' <span class="pill warn">신규</span>':''}${w.privacyReq&&w.privacyReq.status==='요청'?' <span class="pill warn">정리요청</span>':''}</td><td>${phoneCell(w)}</td><td>${esc(w.company)}</td><td>${esc(w.role)}</td><td>${esc(siteName(w.site))}</td><td>${teamIdSelect(w.site,w.team||'',`data-act="setTeam" data-id="${w.id}"`)}</td><td>${dstr(w.joined)}</td><td>${w.sig?'등록':'-'}</td></tr>`).join('')}</tbody></table></div>
+   <div class="tbl"><table><thead><tr>${th('name','이름')}<th>휴대폰</th><th>업체</th><th>직책</th><th>현장</th><th>팀</th>${th('joined','가입')}${th('score','이번 달')}<th>서명</th></tr></thead><tbody>${W.map(({w,sc})=>`<tr><td>${esc(w.name)}${isNew(w)?' <span class="pill warn">신규</span>':''}${w.privacyReq&&w.privacyReq.status==='요청'?' <span class="pill warn">정리요청</span>':''}</td><td>${phoneCell(w)}</td><td>${esc(w.company)}</td><td>${esc(w.role)}</td><td>${esc(siteName(w.site))}</td><td>${teamIdSelect(w.site,w.team||'',`data-act="setTeam" data-id="${w.id}"`)}</td><td>${dstr(w.joined)}</td><td><b>${sc}</b><span class="muted">/100</span></td><td>${w.sig?'등록':'-'}</td></tr>`).join('')}</tbody></table></div>
    <div class="sec">근로자 추가</div><div class="grid2"><label class="f">이름<input id="nwName"></label><label class="f">업체<select id="nwCo">${COMPANIES.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label><label class="f">현장<select id="nwSite" data-act="nwSite">${Object.values(S.sites).filter(s=>s.open).map(s=>`<option value="${s.id}">${esc(s.n)}</option>`).join('')}</select></label><label class="f">직책<select id="nwRole"><option>근로자</option><option>작업반장</option><option>근로자대표</option></select></label><label class="f">휴대폰<input id="nwPhone" placeholder="010-1234-5678"></label><label class="f">팀${teamIdSelect(null,'','id="nwTeam"')}</label></div><button class="pri" data-act="addWorker">추가</button>
    ${f==='workers'?`<button class="wide" data-act="toggleBulk" style="margin-top:10px">${pick.showBulk?'일괄 등록 닫기':'업체별 일괄 등록'}</button>${pick.showBulk?bulk:''}`:''}</div>`:''}
   ${f==='pending'?`<div class="card"><div class="muted">가입대기 매니저는 회원관리 안에서 승인합니다.</div><div class="list">${pend.map(m=>`<div class="li"><div class="t"><b>${esc(m.name)}</b><div class="muted">${esc(m.pos)} · 신청 ${dstr(m.ts)}</div></div><button class="safe" data-act="approveMgr" data-id="${m.id}">${CHECK_SVG}승인</button><button class="ghost" data-act="rejectMgr" data-id="${m.id}">반려</button></div>`).join('')||'<div class="muted">가입대기 매니저가 없습니다.</div>'}</div></div>`:''}
@@ -2305,7 +2487,7 @@ function vSheet(){const T=sheet.type;
  <div class="card" style="background:var(--platinum)"><div class="muted">급하진 않지만 고쳐야 할 위험인가요?</div><button class="pri" data-act="stopToReport">위험 신고로 알리기</button></div>
  <button class="ghost wide" data-act="closeSheet">닫기</button>`}
  if(T==='site'){const s=S.sites[sheet.id];const sc=score(s.id);const du=due(s.id);const it=items(s.id).filter(i=>i.status!=='done'&&i.status!=='resumed'&&i.status!=='cancelled');const t=tbmOf(s.id);
-  return `<div class="row"><h2>${esc(s.n)}</h2><button class="sp" data-act="closeSheet">닫기</button></div><div class="card metal"><b>안전 점수 ${sc.total}점</b><div class="muted">TBM ${Math.round(sc.tbm*100)}% · 조치 ${Math.round(sc.act*100)}% · 문서 ${Math.round(sc.doc*100)}%</div></div>
+  return `<div class="row"><h2>${esc(s.n)}</h2><button class="sp" data-act="closeSheet">닫기</button></div><div class="card metal"><b>안전 점수 ${sc.total}점</b><div class="muted">TBM ${Math.round(sc.tbm*100)}% · 조치 ${Math.round(sc.act*100)}% · 문서 ${Math.round(sc.doc*100)}% · 위험성평가 적시 ${Math.round(sc.ra*100)}%</div></div>
   <div class="card"><h3>미작성 문서</h3><div class="list">${du.filter(d=>!d.done).map(d=>`<div class="li"><span class="pill ${d.soon?'warn':'red'}">${d.soon?'곧 마감':'미작성'}</span><div class="t">${d.n}</div></div>`).join('')||'<div class="muted">없음</div>'}</div></div>
   <div class="card"><h3>미처리 조치</h3><div class="list">${it.map(i=>`<div class="li"><div class="t">${i.kind==='stop'?'작업중지 · ':''}${esc(i.text||'')}</div>${statusPill(i)}</div>`).join('')||'<div class="muted">없음</div>'}</div></div>
   <div class="card"><h3>Hold Point</h3><div class="muted">${t?(holdKeys(t.steps).length?'오늘 TBM에서 Hold Point 확인 완료':'오늘 작업에 Hold Point 대상 없음'):'오늘 TBM 시작 전'}</div></div>`}
@@ -2416,7 +2598,7 @@ function printDuty(){const end=halfEnd();printHTML('중대재해처벌법 이행
  <table><tr><th>No</th><th>의무</th><th>반기</th><th>상태</th><th>자동 증빙</th><th>점검일</th><th>담당자</th><th>메모</th></tr>
  ${DUTIES.map(d=>{const [st]=dutyStatus(d);const r=dutyOf(d.no);return `<tr><td>${d.no}</td><td>${esc(d.title)}</td><td>${d.half?'○':'-'}</td><td>${st}</td><td>${esc(dutyAuto(d))}</td><td>${r?esc(r.date||''):''}</td><td>${r?esc(r.who||''):''}</td><td>${r?esc(r.note||'')+(r.budget!=null?' / 집행률 '+r.budget+'%':'')+(r.fileName?' / 파일 '+esc(r.fileName):''):''}</td></tr>`}).join('')}
  </table>
- <table><tr><th>현장</th><th>안전 점수</th><th>TBM 참여</th><th>조치율</th><th>문서 작성률</th></tr>${Object.values(S.sites).filter(s=>s.open).map(s=>{const sc=score(s.id);return `<tr><td>${esc(s.n)}</td><td>${sc.total}</td><td>${Math.round(sc.tbm*100)}%</td><td>${Math.round(sc.act*100)}%</td><td>${Math.round(sc.doc*100)}%</td></tr>`}).join('')}</table>
+ <table><tr><th>현장</th><th>안전 점수</th><th>TBM</th><th>조치</th><th>문서</th><th>위험성평가 적시</th></tr>${Object.values(S.sites).filter(s=>s.open).map(s=>{const sc=score(s.id);return `<tr><td>${esc(s.n)}</td><td>${sc.total}</td><td>${Math.round(sc.tbm*100)}%</td><td>${Math.round(sc.act*100)}%</td><td>${Math.round(sc.doc*100)}%</td><td>${Math.round(sc.ra*100)}%</td></tr>`}).join('')}</table>
  <p style="font-size:10px;color:#666">법령 요약이며, 최종 적용은 법률 전문가 검토가 필요합니다. ${DUTY_LAW}</p>`)}
 function dutySheet(){const d=DUTIES.find(x=>x.no===sheet.no);if(!d)return '<div class="card">항목을 찾을 수 없습니다.</div>';
  const r=dutyOf(d.no)||{};const photo=pick.dutyPhoto!==undefined?pick.dutyPhoto:r.photo;const fileName=pick.dutyFile!==undefined?pick.dutyFile:r.fileName;
@@ -2464,6 +2646,7 @@ document.addEventListener('change',e=>{const t=e.target;const a=t.dataset.act;
  if(a==='tbHold'){pick.tb.hold[t.dataset.k][+t.dataset.i]=t.checked;render()}
  if(a==='raCk'){const r=cl(S.ra[sheet.id]);r.rows[+t.dataset.i][t.dataset.f]=t.checked;if(t.checked&&t.dataset.f==='b')r.rows[+t.dataset.i].chk=today();save('ra',r)}
  if(a==='raSet'){const r=cl(S.ra[sheet.id]);const f=t.dataset.f;r.rows[+t.dataset.i][f]=f==='note'?t.value:+t.value;save('ra',r)}
+ if(a==='raQuickSet'){const Q=pick.quickRa;if(!Q)return;const f=t.dataset.f;Q.rows[+t.dataset.i][f]=f==='ms'?t.value:+t.value;}
  if(a==='raPre'){const r=cl(S.ra[sheet.id]);r.pre=r.pre||[];r.pre[+t.dataset.i]=t.checked;save('ra',r)}
  if(a==='raOpinion'){const r=cl(S.ra[sheet.id]);r.opinion=t.value;save('ra',r)}
  if(a==='fbSet'){const r=cl(S.ra[sheet.id]);r.feedback[+t.dataset.i][t.dataset.f]=t.value;save('ra',r)}
@@ -2521,6 +2704,7 @@ document.addEventListener('click',e=>{
   pick.privacy=p==='privacy';page=p;sheet=null;render();try{window.scrollTo(0,0)}catch(x){}},
  goTab(){const p=el.dataset.p;if(el.dataset.cat)pick.cat2=el.dataset.cat;const R=ROLES[sess.role].tabs.map(x=>x[0]);if(R.includes(p)){tab=p;page=null}else if(PAGES[p]){page=p}else if(p==='check'&&sess.role==='exec'){tab='check';page=null}else{page=null}sheet=null;render()},
  back(){if(pick.cw){if(pick.cw.step>1){pick.cw.step--;render();return}pick.cw=null;render();return}
+  if(page==='raQuick'||page==='raNew'){pick.quickRa=null;pick.newra=null;page=null;tab='ra';render();return}
   if(page==='myContract'&&pick.csign&&pick.csign.step!=='view'){const st=pick.csign.step;if(st==='done'){pick.csign=null;page=null;tab='me';render();return}if(typeof st==='number'&&st>1){pick.csign.step=st-1;pick.csign.readOk=false;pick.csign.applied=false;render();try{window.scrollTo(0,0)}catch(x){};return}}
   if(page==='contractSet'){page='contracts';render();return}
   if(page==='privacy'){pick.privacy=false;page=sess?(sess.role==='worker'?null:'menu'):null;render();return}
@@ -2547,21 +2731,21 @@ document.addEventListener('click',e=>{
  sendReport(){const text=val('rpText');if(!text&&!pick.photo){toast('사진이나 내용 중 하나는 필요합니다');return}
   const w=me();let photo=pick.photo||null;if(photo&&w&&!w.photoConsent){photo=null;if(!text){toast('사진 저장에 동의하지 않아 내용이 필요합니다');return}toast('사진 저장 미동의 · 글만 접수합니다')}
   const i={id:uid('i'),kind:'hazard',site:sess.site,by:sess.name,cat:pick.cat||'기타',loc:val('rpLoc'),text:text||(pick.cat||'위험')+' 위험 (사진 참고)',photo,ts:now(),status:'new',log:[{ts:now(),m:'신고 접수'}]};
-  notify({site:sess.site,role:'mgr'},sess.name+' 위험 신고: '+i.text,'신고');pick={};S.items[i.id]=i;persist();thanks(null,'신고 고마워요! +20점');cheer('report',20);tab='me';render()},
+  notify({site:sess.site,role:'mgr'},sess.name+' 위험 신고: '+i.text,'신고');pick={};S.items[i.id]=i;persist();thanks(null,'신고 고마워요!');cheer('report');tab='me';render()},
  openStop,ackStopGuide,
  stopSit(){const sit=stopSitOf(el.dataset.k);if(!sit)return;if(sit.needText){pick.stopSit=sit.k;render();return}stopFireRequest(sit,'')},
  stopSend(){const sit=stopSitOf(pick.stopSit);if(!sit||!sit.needText){toast('기타 위험을 골라 주세요');return}
   const other=val('stopOther').trim();if(!other){toast('기타 위험을 한 줄로 적어 주세요');return}stopFireRequest(sit,other)},
  stopToReport(){sheet=null;tab='report';page=null;pick={};render();toast('위험 신고로 옮겼어요. 내용을 확인하고 보내 주세요')},
- signTbm(){if(ensureSigFlow({act:'tbm',id}))return;ack('tbm',id,sess.name,sess.site);persist();thanks(el,'확인 고마워요! +10점');cheer('tbm',10);setTimeout(render,650)},
- signPast(){if(ensureSigFlow({act:el.dataset.type,id}))return;const ty=el.dataset.type;ack(ty,id,sess.name,sess.site);persist();thanks(el,'서명 완료! +10점');cheer(ty==='edu'?'edu':ty==='tbm'?'tbm':'sign',10);setTimeout(render,650)},
+ signTbm(){if(ensureSigFlow({act:'tbm',id}))return;ack('tbm',id,sess.name,sess.site);persist();thanks(el,'확인 고마워요!');cheer('tbm');setTimeout(render,650)},
+ signPast(){if(ensureSigFlow({act:el.dataset.type,id}))return;const ty=el.dataset.type;ack(ty,id,sess.name,sess.site);persist();thanks(el,'서명 완료!');cheer(ty==='edu'?'edu':ty==='tbm'?'tbm':'sign');setTimeout(render,650)},
  sigOpen(){const w=me();if(w&&!w.sig&&!w.privacyAck){sheet={type:'privacyAck'};render();return}sheet={type:'sig'};render()},
  sigClear(){const c=document.getElementById('sigPad');sigCtx&&sigCtx.clearRect(0,0,c.width,c.height);sigDrawn=false},
  sigSave(){if(!sigDrawn){toast('서명을 그려 주세요');return}const w=me();if(!w){sheet=null;render();return}const d=document.getElementById('sigPad').toDataURL('image/png');S.workers[w.id]=Object.assign(cl(w),{sig:d});
-  const af=pick.after;pick.after=null;if(af){if(af.act==='contract'){finishContractSign(af.id).then(()=>{if(pick.csign)pick.csign.step='done';sheet=null;persist();toast('서명 완료! 고마워요',true);render();cheer('contract',0)});return}else ack(af.act,af.id,sess.name,sess.site)}
+  const af=pick.after;pick.after=null;if(af){if(af.act==='contract'){finishContractSign(af.id).then(()=>{if(pick.csign)pick.csign.step='done';sheet=null;persist();toast('서명 완료! 고마워요',true);render();cheer('contract')});return}else ack(af.act,af.id,sess.name,sess.site)}
   sheet=null;persist();toast(af?'서명 완료! 고마워요':'서명을 저장했습니다. 로그아웃해도 유지됩니다',true);render();
-  if(af){if(af.act==='edu')cheer('edu',10);else if(af.act==='tbm')cheer('tbm',10);else cheer('sign',0)}else cheer('sign',0)},
- ackDoc(){const d=S.docs[id];ack('doc',d.id+'@'+d.ver,sess.name,sess.site);persist();thanks(el,'확인 고마워요! +5점');cheer('doc',5);setTimeout(render,650)},
+  if(af){if(af.act==='edu')cheer('edu');else if(af.act==='tbm')cheer('tbm');else cheer('sign')}else cheer('sign')},
+ ackDoc(){const d=S.docs[id];ack('doc',d.id+'@'+d.ver,sess.name,sess.site);persist();thanks(el,'확인 고마워요!');cheer('doc');setTimeout(render,650)},
  cat2(){pick.cat2=el.dataset.c;render()},
  newDoc(){sheet={type:'newDoc'};render()},
  saveDoc(){const t=val('ndTitle');if(!t){toast('제목을 입력해 주세요');return}const c=pick.cat2||'NOTICE';const d={id:uid('d'),cat:c,title:t,body:val('ndBody'),link:val('ndLink')||null,required:chk('ndReq'),site:val('ndScope')||null,ts:now(),by:sess.name,ver:1};
@@ -2571,12 +2755,12 @@ document.addEventListener('click',e=>{
  tbStep(){const s=pick.tb.steps;const k=el.dataset.k;const i=s.indexOf(k);i>=0?s.splice(i,1):s.push(k);render()},
  tbDoc(){const s=pick.tb.docs;const i=s.indexOf(id);i>=0?s.splice(i,1):s.push(id);render()},
  copyPrev(){const y=S.tbm[id];pick.tb={g:(LIB[y.steps[0]]||{}).g||S.sites[sess.site].g,steps:[...y.steps],pre:[false,false,false,false],hold:{},docs:[...(y.docs||[])],team:y.team||''};toast('전일 작업을 복사했습니다. 안전 확인은 오늘 다시 체크하세요');render()},
- holdStop(){const P=pick.tb;const n=holdKeys(P.steps).map(k=>FORMS.holdPoints[k].n).join(', ');const i={id:uid('i'),kind:'stop',site:sess.site,by:sess.name,sit:'other',text:n+' 미확인 상태 작업',loc:'',ts:now(),status:'requested',log:[{ts:now(),m:'Hold Point 미확인으로 작업중지 요청'}]};S.items[i.id]=i;notify({site:sess.site,role:'mgr'},'⚠ 작업중지 요청 ('+sess.name+'): '+i.text,'작업중지');persist();watchStops();toast('작업중지 요청을 만들었습니다');cheer('stop',0);render()},
+ holdStop(){const P=pick.tb;const n=holdKeys(P.steps).map(k=>FORMS.holdPoints[k].n).join(', ');const i={id:uid('i'),kind:'stop',site:sess.site,by:sess.name,sit:'other',text:n+' 미확인 상태 작업',loc:'',ts:now(),status:'requested',log:[{ts:now(),m:'Hold Point 미확인으로 작업중지 요청'}]};S.items[i.id]=i;notify({site:sess.site,role:'mgr'},'⚠ 작업중지 요청 ('+sess.name+'): '+i.text,'작업중지');persist();watchStops();toast('작업중지 요청을 만들었습니다');cheer('stop');render()},
  startTbm(){const s=sess.site,P=pick.tb;const sh=items(s).filter(i=>i.kind==='hazard'&&i.status!=='done').map(i=>i.id);
   const apr=Object.values(S.managers).find(m=>m.role==='mgr'&&m.name!==sess.name&&m.status==='승인');
   const t={id:s+'_'+today()+'_'+Date.now().toString(36),site:s,date:today(),team:val('tbTeam')||P.team||'',steps:P.steps,pre:P.pre,hold:P.hold,items:tbmItems(P.steps),docs:P.docs,shared:sh,by:sess.name,approver:apr?apr.name:'',ts:now(),status:'진행중'};
   S.tbm[t.id]=t;notify({site:s,role:'worker'},'오늘 TBM이 시작되었습니다. ★★★ 위험을 확인하고 서명해 주세요','TBM');pick={tchip:'write'};persist();toast('TBM을 시작했습니다');render()},
- endTbm(){const t=cl(S.tbm[id]);t.status='종료';t.closedTs=now();S.tbm[id]=t;persist();thanks(el,'TBM을 완료했습니다');cheer('endtbm',0);setTimeout(render,650)},
+ endTbm(){const t=cl(S.tbm[id]);t.status='종료';t.closedTs=now();S.tbm[id]=t;persist();thanks(el,'TBM을 완료했습니다');cheer('endtbm');setTimeout(render,650)},
  delTbm(){if(!ask('이 TBM을 삭제할까요? 삭제 후 같은 날 다시 작성할 수 있습니다.'))return;Object.keys(S.acks).forEach(k=>{if(S.acks[k].type==='tbm'&&S.acks[k].target===id)delete S.acks[k]});delete S.tbm[id];persist();toast('삭제했습니다. 다시 작성할 수 있습니다');page=null;tab='tbm';pick.tchip='write';render()},
  qr(){sheet={type:'qr'};render()},
  tst(){pick.tst=el.dataset.v;pick.tchip=el.dataset.v==='종료'?'done':'run';render()},
@@ -2590,25 +2774,41 @@ document.addEventListener('click',e=>{
  saveTeam(){const name=val('tmName');if(!name){toast('팀명을 입력해 주세요');return}const o={id:el.dataset.id||uid('tm'),name,site:val('tmSite'),leader:val('tmLeader'),g:val('tmG'),ts:now()};S.teams[o.id]=o;pick.editTeam=null;persist();toast(el.dataset.id?'팀을 수정했습니다':'팀을 추가했습니다');render()},
  delTeam(){if(!ask('이 팀을 삭제할까요? 배정된 근로자의 팀은 미배정으로 바뀝니다.'))return;Object.values(S.workers).forEach(w=>{if(w.team===id){S.workers[w.id]=Object.assign(cl(w),{team:null})}});delete S.teams[id];persist();toast('삭제했습니다');render()},
  // 작업중지·신고 처리
- stopUrgent(){const it=S.items[sheet.id];upd(sheet.id,i=>{i.status='confirmed';i.verdict='urgent';i.confirmTs=now()},'급박한 위험 맞음 · 중지 유지');notify({name:it.by},'작업중지 요청이 급박한 위험으로 확인되었습니다 (+30점)','작업중지');persist();thanks(null,'급박 위험으로 확인했습니다')},
+ stopUrgent(){const it=S.items[sheet.id];upd(sheet.id,i=>{i.status='confirmed';i.verdict='urgent';i.confirmTs=now()},'급박한 위험 맞음 · 중지 유지');notify({name:it.by},'작업중지 요청이 급박한 위험으로 확인되었습니다','작업중지');persist();thanks(null,'급박 위험으로 확인했습니다')},
  stopDowngrade(){const why=val('shDownWhy');if(!why){toast('사유를 한 줄 적어 주세요');return}const src=S.items[sheet.id];
   upd(sheet.id,i=>{i.status='resumed';i.verdict='downgrade';i.convertReason=why;i.confirmTs=now();i.doneTs=now()},'급박하진 않음 · 위험 신고로 전환 후 재개');
   const hz={id:uid('i'),kind:'hazard',site:src.site,by:src.by,cat:(stopSitOf(src.sit)||{}).cat||'기타',loc:src.loc||'',text:src.text||why,photo:src.photo||null,fromStop:sheet.id,ts:now(),status:'new',log:[{ts:now(),m:'작업중지에서 위험 신고로 전환'}]};
-  S.items[hz.id]=hz;notify({name:src.by},'알려 주셔서 고마워요. 이 건은 위험 신고로 조치할게요 (+20점)','신고');notify({site:src.site,role:'mgr'},src.by+' 작업중지 → 위험 신고 전환: '+hz.text,'신고');persist();sheet={type:'item',id:hz.id};thanks(null,'위험 신고로 전환했습니다');render()},
+  S.items[hz.id]=hz;notify({name:src.by},'알려 주셔서 고마워요. 이 건은 위험 신고로 조치할게요','신고');notify({site:src.site,role:'mgr'},src.by+' 작업중지 → 위험 신고 전환: '+hz.text,'신고');persist();sheet={type:'item',id:hz.id};thanks(null,'위험 신고로 전환했습니다');render()},
  stopCancel(){const sid=id||sheet.id;const it=S.items[sid];if(!stopCanCancel(it)){toast('취소할 수 있는 시간이 지났어요');return}
   upd(sid,i=>{i.status='cancelled'},'실수로 요청 · 취소');notify({site:it.site,role:'mgr'},it.by+'님이 작업중지 요청을 취소했습니다','작업중지');persist();if(sheet&&sheet.id===sid)sheet=null;toast('요청을 취소했습니다');render()},
- stopResume(){const act=val('shAct');if(!act){toast('조치 내용을 적어 주세요');return}const p=shPhoto;upd(sheet.id,i=>{i.status='resumed';i.act=act;i.doneTs=now();i.doneBy=sess.name;if(p)i.donePhoto=p},'조치 완료 · 작업 재개 승인');notify({name:S.items[sheet.id].by},'작업 재개: '+act,'작업중지',null,{itemId:sheet.id});persist();shPhoto=null;thanks(null,'작업 재개를 승인했습니다');cheer('done',0)},
+ stopResume(){const act=val('shAct');if(!act){toast('조치 내용을 적어 주세요');return}const p=shPhoto;upd(sheet.id,i=>{i.status='resumed';i.act=act;i.doneTs=now();i.doneBy=sess.name;if(p)i.donePhoto=p},'조치 완료 · 작업 재개 승인');notify({name:S.items[sheet.id].by},'작업 재개: '+act,'작업중지',null,{itemId:sheet.id});persist();shPhoto=null;thanks(null,'작업 재개를 승인했습니다');cheer('done')},
  stopDetail(){const p=shPhoto;upd(sheet.id,i=>{i.text=val('shText');i.loc=val('shLoc');if(p)i.photo=p},'요청자 내용 추가');shPhoto=null;toast('보냈습니다')},
  assign(){const f=+val('shFreq'),s=+val('shSev');const g=gradeOf(f,s);upd(sheet.id,i=>{i.freq=f;i.sev=s;i.grade=g;i.assignee=val('shWho');i.due=now()+(+val('shDue'))*3600e3;i.status='assigned'},'수시 위험성평가 (등급 '+LV[g]+') · 조치 지시');adhocFromReport(S.items[sheet.id]);persist();render();toast('수시 위험성평가에 등록했습니다')},
  done(){const act=val('shAct');if(!act){toast('조치 내용을 적어 주세요');return}const p=shPhoto;upd(sheet.id,i=>{i.status='done';i.act=act;i.doneTs=now();i.doneBy=sess.name;if(p)i.donePhoto=p},'조치 완료 · 신고자에게 알림');
-  Object.values(S.ra).forEach(r=>{r.rows.forEach(x=>{if(x.src===sheet.id){x.a=true;x.ms=act}})});notify({name:S.items[sheet.id].by},'내 신고가 조치되었습니다: '+act,'신고',null,{itemId:sheet.id});persist();shPhoto=null;thanks(null,'조치 완료! 신고자에게 알렸습니다');cheer('done',0)},
+  Object.values(S.ra).forEach(r=>{r.rows.forEach(x=>{if(x.src===sheet.id){x.a=true;x.ms=act}})});notify({name:S.items[sheet.id].by},'내 신고가 조치되었습니다: '+act,'신고',null,{itemId:sheet.id});persist();shPhoto=null;thanks(null,'조치 완료! 신고자에게 알렸습니다');cheer('done')},
  reopen(){const why=val('shRe')||'조치 미흡';upd(sheet.id,i=>{i.status='reopened';i.due=now()+D},'재조치 요청: '+why);toast('재조치를 요청했습니다 (기한 1일)')},
  af(){pick.af=el.dataset.f;render()},
  // 위험성평가
- newRa(){const t=el.dataset.t;const s=sess.site;const prev=rasOf(s)[0];
+ newRa(){const t=el.dataset.t;const s=sess.site;const prev=rasOf(s).find(x=>x.step>=4&&x.rows&&x.rows.length)||rasOf(s)[0];
+  if(t==='수시'&&prev&&prev.rows&&prev.rows.length){
+    const since=prev.ts||now()-14*D;const neu=raNewHazards(s,since);
+    pick.quickRa={prevId:prev.id,g:prev.g||S.sites[s].g,part:prev.part||'',period:dstr(now())+'~'+dstr(now()+14*D),parts:['현장소장','근로자대표'],
+      rows:prev.rows.map(x=>Object.assign(cl(x),{a:false,b:false,chk:'',note:'',flag:'pending'})),neu};
+    page='raQuick';tab='ra';render();return}
   const r={id:uid('r'),site:s,type:t,g:S.sites[s].g,part:'',period:t==='수시'?dstr(now())+'~'+dstr(now()+14*D):dstr(now())+'~',parts:['현장소장'],rows:[],feedback:[],pre:[false,false,false,false],opinion:'',photos:{},by:sess.name,ts:now(),step:0,log:[{ts:now(),m:'작성 시작 ('+sess.name+')'}],draft:true};
   if(t==='수시'&&prev)r.feedback=prev.rows.filter(x=>gradeOf(x.f,x.s)===3).map(x=>({work:x.step,hz:x.hz,ms:x.ms,state:'',add:'',date:'',result:''}));
   pick.newra=r;page='raNew';render()},
+ raSame(){const Q=pick.quickRa;if(!Q)return;const i=+el.dataset.i;Q.rows[i].flag='same';Q.rows[i].a=true;Q.rows[i].b=true;Q.rows[i].chk=today();render()},
+ raEditFlag(){const Q=pick.quickRa;if(!Q)return;const i=+el.dataset.i;Q.rows[i].flag='edit';render()},
+ raAllSame(){const Q=pick.quickRa;if(!Q)return;Q.rows.forEach(x=>{x.flag='same';x.a=true;x.b=true;x.chk=today()});render();toast('모두 변경 없음으로 표시했습니다',true)},
+ raQuickSet(){const Q=pick.quickRa;if(!Q)return;const i=+el.dataset.i,f=el.dataset.f;Q.rows[i][f]=el.type==='checkbox'?el.checked:(el.tagName==='SELECT'?+el.value:el.value);render()},
+ raQuickGo(){const Q=pick.quickRa;if(!Q)return;if(Q.rows.some(x=>x.flag==='pending')){toast('항목마다 변경 없음 또는 수정을 골라 주세요');return}
+  const prev=S.ra[Q.prevId];const s=sess.site;
+  const feedback=(prev&&prev.rows||[]).filter(x=>gradeOf(x.f,x.s)===3).map(x=>({work:x.step,hz:x.hz,ms:x.ms,state:'',add:'',date:'',result:''}));
+  const rows=Q.rows.map(x=>{const y=cl(x);delete y.flag;return y});
+  (Q.neu||[]).filter(i=>i.kind==='hazard').forEach(i=>{rows.push({step:'수시 (근로자 신고)',hz:i.text,f:i.freq||2,s:i.sev||2,ms:i.act||'조치 확인',rf:1,rs:1,who:i.assignee||'',chk:'',a:false,b:false,note:'',src:i.id})});
+  const r={id:uid('r'),site:s,type:'수시',g:Q.g,part:Q.part||'5분 수시평가',period:Q.period,parts:Q.parts,pre:[true,true,true,true],rows,feedback,opinion:'',photos:{},by:sess.name,ts:now(),step:0,log:[{ts:now(),m:'5분 수시평가 (직전 평가 불러옴)'}]};
+  S.ra[r.id]=r;pick.quickRa=null;page=null;tab='ra';sheet={type:'ra',id:r.id};persist();toast('수시 평가표를 만들었습니다');render()},
  copyRa(){const p=rasOf(sess.site)[0];const r=cl(p);r.id=uid('r');r.ts=now();r.step=0;r.draft=false;r.log=[{ts:now(),m:'지난 평가 복사 ('+dstr(p.ts)+')'}];r.rows.forEach(x=>{x.a=false;x.b=false;x.chk='';x.note=''});r.photos={};r.opinion='';
   if(r.type==='수시')r.feedback=p.rows.filter(x=>gradeOf(x.f,x.s)===3).map(x=>({work:x.step,hz:x.hz,ms:x.ms,state:'',add:'',date:'',result:''}));S.ra[r.id]=r;persist();sheet={type:'ra',id:r.id};render();toast('지난 평가를 복사했습니다')},
  raG(){pick.newra.g=el.dataset.g;pick.newra.codes=[];render()},
@@ -2619,14 +2819,16 @@ document.addEventListener('click',e=>{
   r.rows=r.codes.flatMap(c=>LIB[c].h.map(h=>{const [f,s]=FS[h[1]];const [rf,rs]=FS[h[3]||1];return {step:LIB[c].n,code:c,hz:h[0],f,s,ms:h[2],rf,rs,who,chk:'',a:false,b:false,note:''}}));delete r.draft;delete r.codes;S.ra[r.id]=r;persist();page=null;tab='ra';sheet={type:'ra',id:r.id};toast(r.rows.length+'개 항목을 불러왔습니다');render()},
  raAllOk(){const r=cl(S.ra[sheet.id]);r.rows.forEach(x=>{x.a=true;x.b=true;x.chk=x.chk||today()});save('ra',r);thanks(null,'조치·확인을 모두 표시했습니다')},
  raSubmit(){const r=cl(S.ra[sheet.id]);const left=r.rows.filter(x=>!(x.a&&x.b)).length;if(left){toast('조치·확인 미완료 '+left+'건이 있습니다');return}if(r.type==='수시'&&(r.pre||[]).filter(Boolean).length<4){toast('작업 전 확인사항 4개를 체크해 주세요');return}r.step=1;r.log.push({ts:now(),m:'결재 상신 ('+sess.name+')'});notify({role:'exec'},siteName(r.site)+' '+r.type+' 위험성평가 결재 요청','결재');save('ra',r);toast('결재를 올렸습니다')},
- raNext(){const r=cl(S.ra[sheet.id]);r.log.push({ts:now(),m:raLine(r)[r.step-1]+' 결재 ('+sess.name+')'});r.step++;if(r.step>=4)notify({site:r.site,role:'mgr'},siteName(r.site)+' '+r.type+' 위험성평가 결재 완료','결재');save('ra',r);thanks(null,r.step>=4?'결재가 완료되었습니다':'결재했습니다');cheer('approve',0)},
+ raNext(){const r=cl(S.ra[sheet.id]);r.log.push({ts:now(),m:raLine(r)[r.step-1]+' 결재 ('+sess.name+')'});r.step++;if(r.step>=4){notify({site:r.site,role:'mgr'},siteName(r.site)+' '+r.type+' 위험성평가 결재 완료','결재');r.onTime=raWasOnTime(r)}
+  save('ra',r);thanks(null,r.step>=4?'결재가 완료되었습니다':'결재했습니다');
+  if(r.step>=4&&r.onTime!==false)cheer('raDone');else cheer('approve')},
  printRa(){const r=S.ra[sheet.id];const wp=wantPhone();logAccess('출력',r.type+' 위험성평가표 · '+siteName(r.site),wp);persist();printRa(r)},
  minutes(){const r=S.ra[sheet.id];const wp=wantPhone();logAccess('출력','위험성평가 회의록 · '+siteName(r.site),wp);persist();printMinutes(r)},
  // 점검
  ck(){pick.res=Object.assign({},pick.res,{[el.dataset.k]:el.dataset.v});pick.note=val('ckNote');render()},
  sendCheck(){const site=pick.csite||Object.keys(S.sites)[0],res=pick.res||{};const c={id:uid('c'),site,res,photos:pick.cph||{},note:val('ckNote'),by:sess.name,ts:now()};S.checks[c.id]=c;
   Object.entries(res).filter(([k,v])=>v==='불량').forEach(([k])=>{const [g,q]=k.split('_').map(Number);const i={id:uid('i'),kind:'hazard',src:'check',site,by:sess.name+' (경영진 점검)',cat:CHECK[g][0],loc:'',text:'[점검 지적] '+CHECK[g][1][q],photo:(pick.cph||{})[k]||null,ts:now(),status:'assigned',sev:2,freq:2,grade:2,assignee:'현장소장',due:now()+72*3600e3,log:[{ts:now(),m:'경영진 점검 지적 · 3일 이내 조치'}]};S.items[i.id]=i});
-  notify({site,role:'mgr'},'경영진 안전점검 결과가 등록되었습니다','점검');pick={};persist();thanks(null,'점검 결과를 등록했습니다');cheer('check',0);render()},
+  notify({site,role:'mgr'},'경영진 안전점검 결과가 등록되었습니다','점검');pick={};persist();thanks(null,'점검 결과를 등록했습니다');cheer('check');render()},
  printCheck(){const c=S.checks[id];const wp=wantPhone();logAccess('출력','경영진 안전점검 보고서 · '+siteName(c.site),wp);persist();printCheck(c)},
  // 메뉴 페이지
  tbmDateBtn(){},
@@ -2671,11 +2873,11 @@ document.addEventListener('click',e=>{
   let photo=pick.hDonePhoto||null;const w=me();if(photo&&w&&!w.photoConsent){photo=null;toast('사진 저장 미동의 · 수검일만 접수합니다')}
   h.doneDate=d;h.photo=photo;h.status='확인 대기';S.health[h.id]=h;
   notify({site:h.site,role:'mgr'},h.workerName+' 건강검진 수검 신고 · 확인 대기','건강검진');
-  persist();sheet=null;cheer('health',0);toast('제출했습니다. 관리자 확인을 기다려 주세요',true);render()},
+  persist();sheet=null;cheer('health');toast('제출했습니다. 관리자 확인을 기다려 주세요',true);render()},
  confirmHealth(){const h=cl(S.health[id]);if(!h)return;const method=pick.hMethod;if(!method){toast('확인 방법을 골라 주세요');return}
   h.status='완료';h.confirmMethod=method;h.confirmer=sess.name;h.confirmDate=today();S.health[h.id]=h;
   notify({name:h.workerName},'건강검진 수검이 확인되었습니다 ('+method+')','건강검진');
-  persist();sheet=null;pick.hfilter='완료';toast('확인 완료',true);cheer('healthOk',0);render()},
+  persist();sheet=null;pick.hfilter='완료';toast('확인 완료',true);cheer('healthOk');render()},
  askHealthPhoto(){const h=S.health[id];if(!h)return;notify({name:h.workerName},'수검 확인서 사진을 올려 주세요. 결과지는 올리지 마세요.','건강검진');persist();toast('근로자에게 확인서 요청 알림을 보냈습니다');render()},
  remindHealth(){const h=S.health[id];if(!h)return;const st=healthEff(h);notify({name:h.workerName},(st==='미수검'?'[재알림] ':'')+h.type+' 수검 요청 · 기한 '+h.due,'건강검진');
   const c=cl(h);c.lastRemindTs=now();S.health[c.id]=c;persist();toast(st==='미수검'?'재알림을 보냈습니다':'알림을 보냈습니다',true);render()},
@@ -2721,11 +2923,13 @@ document.addEventListener('click',e=>{
   if(!w.sig){const pad=document.getElementById('sigPad');if(pad&&sigDrawn){S.workers[w.id]=Object.assign(cl(w),{sig:pad.toDataURL('image/png')})}
    else if(page==='myContract'&&pick.csign&&pick.csign.step===4){toast('먼저 서명해 주세요');return}
    else{if(ensureSigFlow({act:'contract',id:kid}))return}}
-  finishContractSign(kid).then(()=>{pick.csign={step:'done',lang:(pick.csign&&pick.csign.lang)||'ko',id:kid};page='myContract';persist();thanks(el,'체결·교부 완료!');cheer('contract',0);setTimeout(render,650)})},
+  finishContractSign(kid).then(()=>{pick.csign={step:'done',lang:(pick.csign&&pick.csign.lang)||'ko',id:kid};page='myContract';persist();thanks(el,'체결·교부 완료!');cheer('contract');setTimeout(render,650)})},
  addSite(){const n=val('nsName');if(!n){toast('현장명을 입력해 주세요');return}const id2='S'+Date.now().toString(36);const co=val('nsCo');S.sites[id2]={id:id2,n,g:val('nsG'),opened:val('nsOpen')||today(),open:true,companies:[co],emergency:'010-0000-0000'};
   const L=Object.values(S.workers).filter(w=>w.company===co);let c=0;if(L.length&&ask(co+' 소속 근로자 '+L.length+'명을 새 현장으로 일괄 등록할까요?\n(취소하면 현장만 추가합니다)')){L.forEach(w=>{S.workers[w.id]=Object.assign(cl(w),{site:id2,joined:now()})});c=L.length}persist();toast(c?'현장을 추가하고 '+co+' 근로자 '+c+'명을 일괄 등록했습니다':'현장을 추가했습니다');render()},
  closeSite(){const s=cl(S.sites[id]);s.open=false;S.sites[id]=s;persist();render()},
  mf(){pick.mf=el.dataset.v;render()},
+ msort(){const k=el.dataset.k;if(pick.msort===k)pick.msord=pick.msord==='asc'?'desc':'asc';else{pick.msort=k;pick.msord=k==='name'?'asc':'desc'}render()},
+ wsort(){const k=el.dataset.k;if(pick.wsort===k)pick.word=pick.word==='asc'?'desc':'asc';else{pick.wsort=k;pick.word=k==='name'||k==='site'?'asc':'desc'}render()},
  addWorker(){const n=val('nwName');if(!n){toast('이름을 입력해 주세요');return}const phone=val('nwPhone')||'';const phone4=phone.replace(/\D/g,'').slice(-4);const w={id:uid('w'),name:n,site:val('nwSite'),company:val('nwCo'),role:val('nwRole'),joined:now(),phone:phone||undefined,phone4,sig:null,team:val('nwTeam')||null};if(!w.phone&&phone4)w.phone='010-1234-'+phone4;S.workers[w.id]=w;persist();toast('추가했습니다');render()},
  reqPrivacyClean(){const w=me();if(!w)return;if(w.privacyReq&&w.privacyReq.status==='요청'){toast('이미 요청했습니다');return}
   S.workers[w.id]=Object.assign(cl(w),{privacyReq:{status:'요청',ts:now()}});notify({site:w.site,role:'mgr'},w.name+'님이 내 정보 정리를 요청했습니다','개인정보');persist();toast('관리자에게 정리 요청을 보냈습니다',true);render()},
@@ -2751,6 +2955,19 @@ document.addEventListener('click',e=>{
  if(H[a])H[a]();
 });
 /* 위험성평가 새로 작성 화면 */
+PAGES.raQuick=function(){const Q=pick.quickRa;if(!Q)return '';const left=Q.rows.filter(x=>x.flag==='pending').length;
+ const sel=(v,attr)=>`<select ${attr}>${[3,2,1].map(x=>`<option value="${x}" ${x===v?'selected':''}>${LV[x]}</option>`).join('')}</select>`;
+ return `${back('취소')}<div class="card metal"><h2>5분 수시평가</h2><div class="muted">직전 평가 항목을 불러왔어요. 바뀐 것만 고치면 됩니다.</div>
+ <button class="safe wide" data-act="raAllSame">모두 변경 없음</button></div>
+ ${(Q.neu&&Q.neu.length)?`<div class="card" style="border-color:var(--accent)"><h3>새로 들어온 위험 ${Q.neu.length}건</h3><div class="muted">이번 기간 근로자 신고·작업중지</div><div class="list">${Q.neu.map(i=>`<div class="li"><span class="pill ${i.kind==='stop'?'red':'org'}">${i.kind==='stop'?'중지':'신고'}</span><div class="t">${esc(i.text||'(사유 미입력)')}<div class="muted">${esc(i.loc||'')} · ${ago(i.ts)}</div></div></div>`).join('')}</div></div>`:''}
+ <div class="card"><h3>직전 평가 항목 ${Q.rows.length}개${left?` · 남은 ${left}개`:''}</h3>
+ <div class="list">${Q.rows.map((x,i)=>{const g=gradeOf(x.f,x.s);return `<div class="li" style="flex-wrap:wrap;align-items:flex-start"><div class="t"><div>${stars(g)} ${esc(x.hz)}</div><div class="muted">${esc(x.step)} · ${esc(x.ms)}</div>
+  ${x.flag==='edit'?`<div class="grid2" style="margin-top:6px"><label class="f">빈도${sel(x.f,`data-act="raQuickSet" data-i="${i}" data-f="f"`)}</label><label class="f">강도${sel(x.s,`data-act="raQuickSet" data-i="${i}" data-f="s"`)}</label></div>
+  <label class="f">대책<input data-act="raQuickSet" data-i="${i}" data-f="ms" value="${esc(x.ms||'')}"></label>`:''}
+  ${x.flag==='same'?'<span class="pill ok">변경 없음</span>':x.flag==='edit'?'<span class="pill org">수정 중</span>':''}</div>
+  <div class="row">${x.flag!=='same'?`<button data-act="raSame" data-i="${i}">변경 없음</button>`:''}${x.flag!=='edit'?`<button data-act="raEditFlag" data-i="${i}">수정</button>`:''}</div></div>`}).join('')}</div></div>
+ <button class="pri wide" data-act="raQuickGo" ${left?'disabled':''}>평가표 만들고 확인하기</button>`};
+
 PAGES.raNew=function(){const r=pick.newra;if(!r)return '';r.codes=r.codes||[];const n=r.codes.reduce((a,c)=>a+LIB[c].h.length,0);
  return `${back('취소')}<div class="card metal"><h2>${r.type} 위험성평가 작성</h2><div class="muted">공종과 작업을 고르면 회사 최초 위험성평가표 항목이 자동으로 들어갑니다. 등급은 미리 채워지고, 빈도·강도만 현장에 맞게 고치면 됩니다.</div></div>
  <div class="card"><div class="sec">공종</div><div class="chips">${GROUPS.map(g=>`<button class="chip ${r.g===g?'on':''}" data-act="raG" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>
@@ -2798,7 +3015,7 @@ function stopEnd(e){
 function stopFireRequest(sit,other){const text=(sit.emoji+' '+sit.n)+(sit.needText&&other?' · '+other:'');
  const i={id:uid('i'),kind:'stop',site:sess.site,by:sess.name,sit:sit.k,text,loc:'',photo:null,ts:now(),status:'requested',log:[{ts:now(),m:'작업중지 요청 · 현장소장 알림'}]};
  S.items[i.id]=i;notify({site:sess.site,role:'mgr'},'⚠ 작업중지 요청 ('+sess.name+'): '+text,'작업중지');pick={};persist();watchStops();
- toast('현장소장에게 작업중지 알림을 보냈습니다');cheer('stop',0);sheet={type:'item',id:i.id};render()}
+ toast('현장소장에게 작업중지 알림을 보냈습니다');cheer('stop');sheet={type:'item',id:i.id};render()}
 document.addEventListener('pointerdown',stopStart,{passive:false});
 document.addEventListener('pointerup',stopEnd,{passive:false});
 document.addEventListener('pointercancel',stopEnd,{passive:false});
