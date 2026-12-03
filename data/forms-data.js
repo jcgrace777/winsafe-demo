@@ -13,9 +13,9 @@ window.WIN_FORMS = {
   types: ['최초', '정기', '수시'],
   approvalLines: {
     initial: ['공사PM', '안전보건실장', '대표이사(CSO)'], // 작성(현장소장) 후 · 참고용 (실제는 S.approvalLines)
-    adhoc: ['근로자대표', '현장소장', '현장PM']          // 수시 평가표 (현장별)
+    adhoc: ['근로자', '현장소장', '현장PM']          // 수시 평가표 (현장별)
   },
-  participants: ['현장PM', '현장소장', '안전관리자', '작업반장', '근로자대표'],
+  participants: ['현장PM', '현장소장', '안전관리자', '작업반장', '근로자'],
   // 작업 전 확인사항 (수시 평가표 Rev.4)
   preWorkChecks: [
     { item: '추락 방호망', kind: '설치 여부' },

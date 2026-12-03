@@ -1172,9 +1172,9 @@ window.WIN_FORMS = {
   types: ['최초', '정기', '수시'],
   approvalLines: {
     initial: ['공사PM', '안전보건실장', '대표이사(CSO)'], // 작성(현장소장) 후 · 참고용 기본값 (실제는 S.approvalLines)
-    adhoc: ['근로자대표', '현장소장', '현장PM']          // 수시 평가표 (현장별)
+    adhoc: ['근로자', '현장소장', '현장PM']          // 수시 평가표 (현장별)
   },
-  participants: ['현장PM', '현장소장', '안전관리자', '작업반장', '근로자대표'],
+  participants: ['현장PM', '현장소장', '안전관리자', '작업반장', '근로자'],
   // 작업 전 확인사항 (수시 평가표 Rev.4)
   preWorkChecks: [
     { item: '추락 방호망', kind: '설치 여부' },
@@ -1356,7 +1356,7 @@ const REQ123=[['메뉴 재정렬','☰ 전체 메뉴를 큰 타일·검색으로
 const CHEER_PRESETS=['수고 많으십니다','빠른 조치 감사합니다','현장 안전 최고입니다'];
 
 /* ================= 저장소 ================= */
-const APP_VERSION='v10.13';
+const APP_VERSION='v10.14';
 (()=>{const el=document.getElementById('appVer');if(el)el.textContent='시연판 '+APP_VERSION})();
 const HEALTH_TYPES=['일반 건강진단','특수 건강진단','배치 전 건강진단'];
 const HEALTH_METHODS=[['photo','📷 앱 사진 확인'],['paper','📄 종이 확인서 받음'],['list','🏥 검진기관 명단 대조']];
@@ -1434,8 +1434,8 @@ function seed(){
  site('A','송도 ○○ 신축공사 (예시)','데크플레이트 공사','2026-09-01','㈜윈하이텍');
  site('B','평택 공장 증축 (예시)','철골공사','2026-10-12','협력업체 A(예시)');
  S.contractSettings=buildContractSettings();
- [['t0','데크팀(예시)','A','정반장(예시)','데크플레이트 공사'],['t1','철골팀(예시)','B','배반장(예시)','철골공사'],['t2','설비팀(예시)','A','오대표(예시)','데크플레이트 공사']].forEach(([id,name,site,leader,g])=>{S.teams[id]={id,name,site,leader,g,ts:t}});
- const W=[['박근로','A','㈜윈하이텍','근로자',90,'t0'],['이근로','A','㈜윈하이텍','근로자',90,'t0'],['최근로','A','㈜윈하이텍','근로자',60,'t0'],['한근로','A','㈜윈하이텍','근로자',40,'t2'],['윤근로','A','협력업체 B(예시)','근로자',3,'t2'],['정반장','A','㈜윈하이텍','작업반장',90,'t0'],['오대표','A','㈜윈하이텍','근로자대표',90,'t2'],['강근로','B','협력업체 A(예시)','근로자',40,'t1'],['조근로','B','협력업체 A(예시)','근로자',40,'t1'],['신근로','B','협력업체 A(예시)','근로자',2,'t1'],['배반장','B','협력업체 A(예시)','작업반장',40,'t1']];
+ [['t0','데크팀(예시)','A','정반장(예시)','데크플레이트 공사'],['t1','철골팀(예시)','B','배반장(예시)','철골공사'],['t2','설비팀(예시)','A','오근로(예시)','데크플레이트 공사']].forEach(([id,name,site,leader,g])=>{S.teams[id]={id,name,site,leader,g,ts:t}});
+ const W=[['박근로','A','㈜윈하이텍','근로자',90,'t0'],['이근로','A','㈜윈하이텍','근로자',90,'t0'],['최근로','A','㈜윈하이텍','근로자',60,'t0'],['한근로','A','㈜윈하이텍','근로자',40,'t2'],['윤근로','A','협력업체 B(예시)','근로자',3,'t2'],['정반장','A','㈜윈하이텍','작업반장',90,'t0'],['오근로','A','㈜윈하이텍','근로자',90,'t2'],['강근로','B','협력업체 A(예시)','근로자',40,'t1'],['조근로','B','협력업체 A(예시)','근로자',40,'t1'],['신근로','B','협력업체 A(예시)','근로자',2,'t1'],['배반장','B','협력업체 A(예시)','작업반장',40,'t1']];
  const DEMO_SIG='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="140" height="48"><text x="8" y="32" font-family="sans-serif" font-size="22" fill="#1E2226">서명(예시)</text></svg>');
  W.forEach(([n,s,c,r,d,team],i)=>{const id='w'+i;const p4=String(1001+i);S.workers[id]={id,name:n+'(예시)',site:s,company:c,role:r,joined:t-d*D,phone4:p4,phone:'010-1234-'+p4,sig:DEMO_SIG,team,stopGuide:d>7}});
  [['김소장(예시)','mgr','현장소장','A','승인'],['문PM(예시)','mgr','공사PM','B','승인'],['이대표(예시)','exec','대표이사(CSO)','','승인'],['박실장(예시)','exec','안전보건실장','','승인'],['대기매니저(예시)','mgr','현장소장','B','가입대기']].forEach(([n,r,p,s,st],i)=>{const id='m'+i;S.managers[id]={id,name:n,role:r,pos:p,site:s,status:st,ts:t-(i+1)*D}});
@@ -1459,17 +1459,17 @@ function seed(){
  const adhocRows=mkRows(['d05'],'정반장(예시)').slice(0,6);
  // 송도 수시: 14일 주기 연속 준수 → 다음 마감 D-1 (내일)
  [[41,28],[27,14],[13,0]].forEach(([ago,chkAgo],idx)=>{const rows=mkRows(['d05'],'정반장(예시)').slice(0,6);rows.forEach(r=>{r.chk=dstr(t-chkAgo*D)});
-  ra({site:'A',type:'수시',g:'데크플레이트 공사',part:'데크플레이트 설치 (S조)',period:dstr(t-ago*D)+'~'+dstr(t-(ago-14)*D),parts:['현장소장','안전관리자','작업반장','근로자대표'],pre:[true,true,true,true],rows,opinion:idx===2?'작업 중 개구부 발생하지 않도록 추가 교육 예정.':'이행 양호 (예시).',by:'김소장(예시)',ts:t-ago*D,step:4,onTime:true,log:[{ts:t-ago*D,m:'작성'},{ts:t-ago*D+D,m:'결재 완료'}]})});
+  ra({site:'A',type:'수시',g:'데크플레이트 공사',part:'데크플레이트 설치 (S조)',period:dstr(t-ago*D)+'~'+dstr(t-(ago-14)*D),parts:['현장소장','안전관리자','작업반장','근로자'],pre:[true,true,true,true],rows,opinion:idx===2?'작업 중 개구부 발생하지 않도록 추가 교육 예정.':'이행 양호 (예시).',by:'김소장(예시)',ts:t-ago*D,step:4,onTime:true,log:[{ts:t-ago*D,m:'작성'},{ts:t-ago*D+D,m:'결재 완료'}]})});
  ra({site:'B',type:'최초',g:'철골공사',part:'철골 세우기',period:'2026.10.12~',parts:['현장PM','현장소장','작업반장'],rows:mkRows(['s01','s02','s03','s04','s05'],'배반장(예시)'),by:'문PM(예시)',ts:t-50*D,step:4,log:[{ts:t-50*D,m:'작성 완료'},{ts:t-49*D,m:'결재 완료'}]});
- const ex=FORMS.adhocExample;if(ex)ra({site:'B',type:'수시',g:'철골공사',part:'철골 설치작업 (양식 ④ 예시)',period:dstr(t-16*D)+'~'+dstr(t-2*D),parts:['현장소장','작업반장','근로자대표'],pre:[true,true,true,true],rows:ex.rows.map(x=>({step:x.step+(x.hold?' [Hold Point]':''),hz:x.hazard,f:x.f,s:x.s,ms:x.measure,rf:x.rf,rs:x.rs,who:'배반장(예시)',chk:dstr(t-16*D),a:true,b:true,note:''})),feedback:[{work:'자재 양중',hz:'크레인 아웃트리거 미확장',ms:'아웃트리거 4개소 최대 확장 확인',state:'이행',add:'',date:dstr(t-18*D),result:'양호'}],opinion:'양중 신호수 교육 이수자로 교체 완료.',by:'문PM(예시)',ts:t-16*D,step:4,onTime:true,log:[{ts:t-16*D,m:'작성'},{ts:t-16*D+D,m:'결재 완료'}]});
+ const ex=FORMS.adhocExample;if(ex)ra({site:'B',type:'수시',g:'철골공사',part:'철골 설치작업 (양식 ④ 예시)',period:dstr(t-16*D)+'~'+dstr(t-2*D),parts:['현장소장','작업반장','근로자'],pre:[true,true,true,true],rows:ex.rows.map(x=>({step:x.step+(x.hold?' [Hold Point]':''),hz:x.hazard,f:x.f,s:x.s,ms:x.measure,rf:x.rf,rs:x.rs,who:'배반장(예시)',chk:dstr(t-16*D),a:true,b:true,note:''})),feedback:[{work:'자재 양중',hz:'크레인 아웃트리거 미확장',ms:'아웃트리거 4개소 최대 확장 확인',state:'이행',add:'',date:dstr(t-18*D),result:'양호'}],opinion:'양중 신호수 교육 이수자로 교체 완료.',by:'문PM(예시)',ts:t-16*D,step:4,onTime:true,log:[{ts:t-16*D,m:'작성'},{ts:t-16*D+D,m:'결재 완료'}]});
  // 평택: 다음 수시 마감은 t-2*D → 기한 초과 2일 (D+2). 공사PM 홈에 '도움이 필요한 현장' 표시
  // TBM: 이번 달·지난달 고르게 (월간 점수 시연)
  const mkTbm=(site,daysAgo,steps,signers,team)=>{const d=dstr(t-daysAgo*D);const id=site+'_'+d+'_';S.tbm[id]={id,site,date:d,team:team||'',steps,pre:[true,true,true,true],hold:{},items:tbmItems(steps),docs:[],shared:[],by:site==='A'?'김소장(예시)':'문PM(예시)',approver:site==='A'?'문PM(예시)':'김소장(예시)',ts:t-daysAgo*D,status:'종료',closedTs:t-daysAgo*D+3600e3};signers.forEach(n=>ack('tbm',id,n+'(예시)',site,t-daysAgo*D+1200e3,true));return id};
- mkTbm('A',1,['d05','d06'],['박근로','이근로','최근로','정반장','오대표','윤근로'],'데크팀(예시)');
- mkTbm('A',2,['d05'],['박근로','이근로','최근로','한근로','정반장','오대표','윤근로'],'데크팀(예시)');
- mkTbm('A',3,['d02','d05'],['박근로','이근로','정반장','오대표','한근로'],'데크팀(예시)');
- mkTbm('A',35,['d06'],['박근로','이근로','정반장','오대표'],'데크팀(예시)');
- mkTbm('A',65,['d02'],['박근로','정반장','오대표'],'데크팀(예시)');
+ mkTbm('A',1,['d05','d06'],['박근로','이근로','최근로','정반장','오근로','윤근로'],'데크팀(예시)');
+ mkTbm('A',2,['d05'],['박근로','이근로','최근로','한근로','정반장','오근로','윤근로'],'데크팀(예시)');
+ mkTbm('A',3,['d02','d05'],['박근로','이근로','정반장','오근로','한근로'],'데크팀(예시)');
+ mkTbm('A',35,['d06'],['박근로','이근로','정반장','오근로'],'데크팀(예시)');
+ mkTbm('A',65,['d02'],['박근로','정반장','오근로'],'데크팀(예시)');
  mkTbm('B',1,['s02','s03'],['강근로','조근로','배반장','신근로'],'철골팀(예시)');
  mkTbm('B',2,['s01'],['강근로','배반장','조근로','신근로'],'철골팀(예시)');
  mkTbm('B',0,['s01','s02'],['배반장','강근로','신근로'],'철골팀(예시)');{const tb=Object.values(S.tbm).find(x=>x.site==='B'&&x.date===dstr(t));tb.status='진행중';delete tb.closedTs;tb.hold={forklift:[true],crane:[true,true,true,true]}}
@@ -1496,16 +1496,16 @@ function seed(){
  const ck={id:uid('c'),site:'A',res:{'0_0':'양호','1_0':'불량','4_1':'우수'},photos:{},note:'단부 안전난간 일부 해체 상태',by:'이대표(예시)',ts:t-8*D};S.checks[ck.id]=ck;
  const eduDocs=Object.values(S.docs).filter(d=>d.cat==='EDUCATION').map(d=>d.id);
  const e1={id:uid('e'),site:'A',type:'정기 안전보건교육',date:dstr(t-2*D),hours:2,team:'데크팀(예시)',teacher:'박실장(예시)',content:'추락재해 예방, 동절기 안전',docs:[eduDocs[0]],by:'김소장(예시)',approver:'문PM(예시)',status:'종료',appr:3,ts:t-2*D};S.edu[e1.id]=e1;
- ['박근로','이근로','최근로','정반장','오대표','한근로','윤근로'].forEach(n=>ack('edu',e1.id,n+'(예시)','A',t-2*D+1e6,true));
+ ['박근로','이근로','최근로','정반장','오근로','한근로','윤근로'].forEach(n=>ack('edu',e1.id,n+'(예시)','A',t-2*D+1e6,true));
  const eB={id:uid('e'),site:'B',type:'정기 안전보건교육',date:dstr(t-D),hours:2,team:'철골팀(예시)',teacher:'박실장(예시)',content:'양중·신호체계',docs:[eduDocs[1]],by:'문PM(예시)',approver:'김소장(예시)',status:'종료',appr:3,ts:t-D};S.edu[eB.id]=eB;
  ['강근로','조근로','배반장','신근로'].forEach(n=>ack('edu',eB.id,n+'(예시)','B',t-D+1e6,true));
  const e2={id:uid('e'),site:'B',type:'점검일지',date:dstr(t-3*D),hours:1,team:'철골팀(예시)',teacher:'문PM(예시)',content:'양중장비 일일 점검 및 신호체계 교육',docs:[eduDocs[1]],by:'문PM(예시)',approver:'김소장(예시)',status:'진행중',appr:0,ts:t-3*D};S.edu[e2.id]=e2;
  ['강근로','배반장'].forEach(n=>ack('edu',e2.id,n+'(예시)','B',t-3*D+1e6,true));
- Object.values(S.workers).forEach((w,i)=>{if(w.role==='근로자대표')return;let status=w.site==='A'?(i<4||w.role==='작업반장'?'체결':i===4?'서명대기':'미발송'):(i<9?'체결':i===10?'체결':'미발송');if(w.name==='한근로(예시)')status='변경중';if(w.name==='신근로(예시)')status='서명대기';if(status==='미발송')return;const id=uid('k');const base=fillFromSettings(w,'기간제');const wage=w.role==='작업반장'?250000:(w.name==='최근로(예시)'?180000:200000);const signed=(status==='체결'||status==='변경중')?w.joined+D:null;const draft=Object.assign({id,worker:w.id,site:w.site,status,ver:1,signedTs:signed,deliveredTs:signed,ts:status==='서명대기'?t-2*D:w.joined,keepUntil:w.name==='박근로(예시)'?dstr(t+20*D):dstr(t+3*365*D),qs:[]},base,{wage,start:S.sites[w.site].opened,end:'2027-06-30',hours:base.hours});if(signed)draft.sign=makeDemoSign(draft,signed,w.phone4);S.contracts[id]=draft;});
+ Object.values(S.workers).forEach((w,i)=>{let status=w.site==='A'?(i<4||w.role==='작업반장'?'체결':i===4?'서명대기':'미발송'):(i<9?'체결':i===10?'체결':'미발송');if(w.name==='한근로(예시)')status='변경중';if(w.name==='신근로(예시)')status='서명대기';if(status==='미발송')return;const id=uid('k');const base=fillFromSettings(w,'기간제');const wage=w.role==='작업반장'?250000:(w.name==='최근로(예시)'?180000:200000);const signed=(status==='체결'||status==='변경중')?w.joined+D:null;const draft=Object.assign({id,worker:w.id,site:w.site,status,ver:1,signedTs:signed,deliveredTs:signed,ts:status==='서명대기'?t-2*D:w.joined,keepUntil:w.name==='박근로(예시)'?dstr(t+20*D):dstr(t+3*365*D),qs:[]},base,{wage,start:S.sites[w.site].opened,end:'2027-06-30',hours:base.hours});if(signed)draft.sign=makeDemoSign(draft,signed,w.phone4);S.contracts[id]=draft;});
  {const pw=Object.values(S.workers).find(w=>w.name==='박근로(예시)');const cur=pw&&Object.values(S.contracts).find(k=>k.worker===pw.id);if(cur){const id=uid('k');const endDate=dstr(t-40*D);const signedTs=pw.joined-80*D;const prev=Object.assign(cl(cur),{id,status:'종료',ver:1,endDate,end:endDate,ts:pw.joined-90*D,signedTs,deliveredTs:signedTs,wage:190000,keepUntil:dstr(t-10*D),qs:[]});prev.sign=makeDemoSign(prev,signedTs,pw.phone4,'Safari · iOS');S.contracts[id]=prev;cur.ver=2;cur.sign=makeDemoSign(cur,cur.signedTs,pw.phone4);S.contracts[cur.id]=cur}
   const al=uid('al');S.accessLog[al]={id:al,who:'김소장(예시)',role:'mgr',what:'CSV 내보내기',detail:'근로자 명단',phones:false,ts:t-3*D}}
  // 필독 확인 (월간 점수용)
- const docN={'박근로(예시)':3,'이근로(예시)':2,'최근로(예시)':2,'한근로(예시)':1,'윤근로(예시)':2,'정반장(예시)':3,'오대표(예시)':3,'강근로(예시)':2,'조근로(예시)':1,'배반장(예시)':3,'신근로(예시)':1};
+ const docN={'박근로(예시)':3,'이근로(예시)':2,'최근로(예시)':2,'한근로(예시)':1,'윤근로(예시)':2,'정반장(예시)':3,'오근로(예시)':3,'강근로(예시)':2,'조근로(예시)':1,'배반장(예시)':3,'신근로(예시)':1};
  Object.values(S.workers).forEach(w=>{const docs=Object.values(S.docs).filter(d=>d.required&&(!d.site||d.site===w.site));(docs.slice(0,docN[w.name]||0)).forEach(d=>ack('doc',d.id+'@'+d.ver,w.name,w.site,t-D,true))});
  notify({site:'A',role:'mgr'},'이근로(예시)님이 위험을 신고했습니다: 통로 자재 적치','신고',t-5400e3);
  notify({all:true},'[필독] 작업중지 요청 절차가 게시되었습니다','공지',t-D);
@@ -1550,8 +1550,8 @@ function ensureContracts(){if(!S.contractSettings||!S.contractSettings.wages)S.c
   if(!k.ver)k.ver=1;if(k.status==='종료'&&k.endDate)k.keepUntil=k.keepUntil||keepUntilFromEnd(k.endDate);else if(!k.keepUntil)k.keepUntil=dstr((k.signedTs||k.ts||now())+3*365*D);
   if(k.signedTs&&!k.deliveredTs&&(k.status==='체결'||k.status==='변경중'||k.status==='이전 판'||k.status==='종료'))k.deliveredTs=k.signedTs;
   if(k.signedTs&&!k.sign&&k.status!=='서명대기')k.sign=makeDemoSign(k,k.signedTs,w&&w.phone4)})}
-function defaultApprovalLines(){return{initial:['공사PM','안전보건실장','대표이사(CSO)'],adhoc:['근로자대표','현장소장','현장PM'],edu:['안전보건실장','대표이사(CSO)'],duty:['안전보건실장','대표이사(CSO)']}}
-function defaultTitles(){return['현장소장','공사PM','현장PM','안전관리자','근로자대표','안전보건실장','대표이사(CSO)','안전팀장','안전보건사원']}
+function defaultApprovalLines(){return{initial:['공사PM','안전보건실장','대표이사(CSO)'],adhoc:['근로자','현장소장','현장PM'],edu:['안전보건실장','대표이사(CSO)'],duty:['안전보건실장','대표이사(CSO)']}}
+function defaultTitles(){return['현장소장','공사PM','현장PM','안전관리자','안전보건실장','대표이사(CSO)','안전팀장','안전보건사원']}
 function ensureApprovalConfig(){const d=defaultApprovalLines();if(!S.approvalLines)S.approvalLines=d;else['initial','adhoc','edu','duty'].forEach(k=>{if(!S.approvalLines[k]||!S.approvalLines[k].length)S.approvalLines[k]=d[k]});if(!S.titles||!S.titles.length)S.titles=defaultTitles()}
 function alines(){ensureApprovalConfig();return S.approvalLines}
 function myPos(){return(sess&&sess.pos)||((Object.values(S.managers||{}).find(m=>m&&m.name===sess.name)||{}).pos)||''}
@@ -1969,7 +1969,7 @@ function mgrTodos(s){const it=items(s),t=tbmOf(s),ws=workersOf(s),todo=[];
  it.filter(i=>i.status==='new').forEach(i=>todo.push({pri:3,tag:'새 신고',label:'신고 평가·조치 지시 · '+i.text,act:'open',id:i.id,kind:'new'}));
  if(!t)todo.push({pri:4,tag:'TBM',label:'오늘 TBM 시작하기',act:'tab',p:'tbm',kind:'tbm'});
  const unsigned=ws.filter(w=>unsignedFor(w.name,s).length);if(unsigned.length)todo.push({pri:5,tag:'미서명',label:'미서명 근로자 '+unsigned.length+'명 (전체 기간)',act:'page',p:'unsigned',kind:'unsigned',n:unsigned.length});
- const noK=ws.filter(w=>{const k=contractOf(w.id);return w.role!=='근로자대표'&&(!k||k.status!=='체결')});if(noK.length)todo.push({pri:5,tag:'계약',label:'근로계약 미체결 '+noK.length+'명',act:'page',p:'contracts',kind:'contract'});
+ const noK=ws.filter(w=>{const k=contractOf(w.id);return (!k||k.status!=='체결')});if(noK.length)todo.push({pri:5,tag:'계약',label:'근로계약 미체결 '+noK.length+'명',act:'page',p:'contracts',kind:'contract'});
  const newbies=ws.filter(w=>isNew(w)&&t&&!acked('tbm',t.id,w.name));if(newbies.length)todo.push({pri:6,tag:'안내',label:'신규 근로자 TBM 미확인: '+newbies.map(w=>w.name).join(', '),act:'tab',p:'tbm',kind:'other'});
  const reqDocs=docsFor(s).filter(d=>d.required);const notRead=ws.filter(w=>reqDocs.some(d=>!acked('doc',d.id+'@'+d.ver,w.name))).length;if(notRead)todo.push({pri:6,tag:'안내',label:'필독 미확인 근로자 '+notRead+'명',act:'tab',p:'lib',kind:'other'});
  rasOf(s).filter(r=>r.step===0).forEach(r=>todo.push({pri:6,tag:'평가',label:r.type+' 위험성평가 조치·확인 후 결재 상신',act:'openRa',id:r.id,kind:'other'}));
@@ -2054,7 +2054,7 @@ function mTbm(){const s=sess.site;const chip=pick.tchip||'write';
   ${!preOk?'<div class="note">작업 전 확인사항 4개를 모두 체크해야 TBM을 시작할 수 있습니다.</div>':''}
   <button class="pri wide" data-act="startTbm" ${ok?'':'disabled'}>TBM 시작하고 근로자에게 공유</button>`}
  const cs=acksOf('tbm',t.id);const ws=workersOf(s);const missing=ws.filter(w=>!acked('tbm',t.id,w.name));
- const noK=ws.filter(w=>{const k=contractOf(w.id);return w.role!=='근로자대표'&&(!k||k.status!=='체결')});
+ const noK=ws.filter(w=>{const k=contractOf(w.id);return (!k||k.status!=='체결')});
  return head+`<div class="card metal"><div class="row"><h3>${esc(t.date)}</h3><span class="sp pill ${t.status==='종료'?'dark':'org'}">${t.status}</span></div><div class="muted">팀 ${esc(t.team||'-')} · 작업: ${t.steps.map(c=>esc((LIB[c]||{}).n)).join(', ')} · 작성 ${esc(t.by)} · 승인 ${esc(t.approver||'-')}</div>
  <div class="row"><span class="tile" style="padding:8px 12px"><span class="v">${cs.length}/${ws.length}</span></span><span class="muted">명 확인</span></div>
  <div class="muted">미확인: ${missing.map(w=>esc(w.name)+(isNew(w)?' <span class="pill warn">신규</span>':'')).join(', ')||'없음'}</div>
@@ -2140,7 +2140,7 @@ function menuBadges(){const isExec=sess.role==='exec';const sites=isExec?Object.
  const tbm=!isExec&&!tbmOf(sess.site)?1:0;
  const ra=Object.values(S.ra||{}).filter(r=>sites.includes(r.site)&&!raIsDone(r)).length;
  let unsigned=0;sites.forEach(sid=>workersOf(sid).forEach(w=>{if(unsignedFor(w.name,sid).length)unsigned++}));
- let contracts=0;sites.forEach(sid=>workersOf(sid).filter(w=>w.role!=='근로자대표').forEach(w=>{const k=contractOf(w.id);if(!k||k.status==='서명대기')contracts++}));
+ let contracts=0;sites.forEach(sid=>workersOf(sid).forEach(w=>{const k=contractOf(w.id);if(!k||k.status==='서명대기')contracts++}));
  const health=Object.values(S.health||{}).filter(h=>sites.includes(h.site)&&['확인 대기','기한 임박'].includes(healthEff(h))).length;
  const members=Object.values(S.managers||{}).filter(m=>m.status==='가입대기').length;
  const duty=DUTIES.filter(d=>d.half&&!(dutyOf(d.no)&&dutyOf(d.no).done)).length;
@@ -2197,13 +2197,13 @@ const PAGES={
   <label class="f">조회 시작일<input type="date" id="uFrom" value="${from}" data-act="uFrom"></label></div>
   <div class="card"><div class="row"><h3>미서명 근로자 ${rows.length}명</h3>${rows.length?`<button class="sp ghost" data-act="remindAll">전체 재알림</button>`:''}</div><div class="list">${rows.map(({w,u})=>`<div class="li"><div class="t"><b>${esc(w.name)}</b> <span class="muted">${esc(w.company)}</span>${u.map(x=>`<div class="muted">· ${x.date} ${esc(x.label)}</div>`).join('')}</div><button data-act="remind" data-n="${esc(w.name)}">알림 보내기</button></div>`).join('')||'<div class="muted">미서명 건이 없습니다.</div>'}</div></div>`},
  missing(){const rows=Object.values(S.sites).filter(s=>s.open).map(s=>{const days=Math.min(14,daysBetween(s.opened,today()));let noTbm=0;for(let i=1;i<=days;i++){const d=dstr(now()-i*D);if(!tbmOf(s.id,d))noTbm++}
-   const ws=workersOf(s.id).filter(w=>w.role!=='근로자대표');const ks=ws.map(w=>contractOf(w.id));const signed=ks.filter(k=>k&&k.status==='체결').length;
+   const ws=workersOf(s.id);const ks=ws.map(w=>contractOf(w.id));const signed=ks.filter(k=>k&&k.status==='체결').length;
    const eduMiss=due(s.id).find(x=>x.n==='정기 안전보건교육').done?0:1;return {s,noTbm,eduMiss,kAll:ws.length,kDone:signed,kMiss:ws.length-signed}});
   const sel=pick.mis;
   return `${back()}<div class="card metal"><h2>현장별 미작성 현황</h2><div class="muted">숫자를 누르면 해당 현장의 미작성 내역이 열립니다. TBM은 최근 14일 기준.</div></div>
   <div class="grid3"><div class="tile"><span class="muted">TBM 미작성</span><span class="v">${rows.reduce((a,r)=>a+r.noTbm,0)}</span></div><div class="tile"><span class="muted">교육일지 미작성</span><span class="v">${rows.reduce((a,r)=>a+r.eduMiss,0)}</span></div><div class="tile"><span class="muted">계약서 미작성</span><span class="v">${rows.reduce((a,r)=>a+r.kMiss,0)}</span></div></div>
   <div class="card"><div class="tbl"><table><thead><tr><th>현장</th><th>TBM 미작성(일)</th><th>안전보건교육일지</th><th>근로계약서 전체·작성·미작성</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.noTbm+r.kMiss>3?'hot':''}"><td>${esc(r.s.n)}</td><td><button data-act="mis" data-id="${r.s.id}">${r.noTbm}</button></td><td>${r.eduMiss?'<span class="pill red">분기 정기교육 미작성</span>':'<span class="pill ok">작성</span>'}</td><td>${r.kAll} · ${r.kDone} · <b style="color:var(--stop)">${r.kMiss}</b></td></tr>`).join('')}</tbody></table></div></div>
-  ${sel?(()=>{const s=S.sites[sel];const days=Math.min(14,daysBetween(s.opened,today()));const L=[];for(let i=1;i<=days;i++){const d=dstr(now()-i*D);if(!tbmOf(sel,d))L.push(d)}return `<div class="card"><h3>${esc(s.n)} · TBM 미작성일</h3><div class="muted">${L.join(', ')||'없음'}</div><h3>근로계약 미체결</h3><div class="muted">${workersOf(sel).filter(w=>w.role!=='근로자대표'&&(!contractOf(w.id)||contractOf(w.id).status!=='체결')).map(w=>esc(w.name)).join(', ')||'없음'}</div></div>`})():''}`},
+  ${sel?(()=>{const s=S.sites[sel];const days=Math.min(14,daysBetween(s.opened,today()));const L=[];for(let i=1;i<=days;i++){const d=dstr(now()-i*D);if(!tbmOf(sel,d))L.push(d)}return `<div class="card"><h3>${esc(s.n)} · TBM 미작성일</h3><div class="muted">${L.join(', ')||'없음'}</div><h3>근로계약 미체결</h3><div class="muted">${workersOf(sel).filter(w=>(!contractOf(w.id)||contractOf(w.id).status!=='체결')).map(w=>esc(w.name)).join(', ')||'없음'}</div></div>`})():''}`},
  edu(){const s=sess.role==='exec'?(pick.esite||Object.keys(S.sites)[0]):sess.site;const chip=pick.echip||'점검일지';
   const L=Object.values(S.edu).filter(e=>{if(e.site!==s)return false;if(chip==='종료')return e.status==='종료';return e.status!=='종료'&&e.type===chip}).sort((a,b)=>a.date<b.date?1:-1);
   return `${back()}<div class="card metal"><h2>안전보건교육일지</h2><div class="muted">${esc(siteName(s))} · 현재 현장 건만 표시 · 교육자료는 안전보건 자료실과 연동</div>
@@ -2213,7 +2213,7 @@ const PAGES={
   <div class="card"><div class="tbl"><table><thead><tr><th>상태</th><th>교육 일자</th><th>구분</th><th>팀명</th><th>작성자</th><th>승인자</th><th>교육 시간</th><th>자료수</th><th>근로자 서명</th><th></th></tr></thead><tbody>${L.map(e=>`<tr><td><span class="pill ${e.status==='종료'?'dark':'org'}">${e.status}</span></td><td>${e.date}</td><td>${esc(e.type)}</td><td>${esc(e.team||'-')}</td><td>${esc(e.by)}</td><td>${esc(e.approver||'-')}</td><td>${e.hours}시간</td><td>${e.docs.length}</td><td>${acksOf('edu',e.id).length}/${workersOf(e.site).length}</td><td><button data-act="openEdu" data-id="${e.id}">열기</button>${e.status==='종료'?` <button data-act="printEdu" data-id="${e.id}">출력</button>`:''}</td></tr>`).join('')||'<tr><td colspan="10" class="muted">조회된 데이터가 없습니다.</td></tr>'}</tbody></table></div></div>`},
  contracts(){if(pick.cw)return contractWizard();
   const s=sess.role==='exec'?(pick.ksite||Object.keys(S.sites)[0]):sess.site;const fil=pick.kfilter||'all';
-  const ws=workersOf(s).filter(w=>w.role!=='근로자대표');const ks=ws.map(w=>({w,k:contractOf(w.id)}));
+  const ws=workersOf(s);const ks=ws.map(w=>({w,k:contractOf(w.id)}));
   const siteEnded=Object.values(S.contracts).filter(k=>k.site===s&&(k.status==='종료'||k.status==='이전 판'));
   const destroyL=siteEnded.filter(isPastKeep);
   const cnt={all:ws.length,none:ks.filter(x=>!x.k).length,wait:ks.filter(x=>x.k&&x.k.status==='서명대기').length,done:ks.filter(x=>x.k&&x.k.status==='체결').length,chg:ks.filter(x=>x.k&&x.k.status==='변경중').length,keep:ks.filter(x=>x.k&&x.k.keepUntil&&daysBetween(today(),x.k.keepUntil)<=30&&x.k.keepUntil>=today()&&contractActive(x.k)).length,destroy:destroyL.length};
@@ -2331,7 +2331,7 @@ const PAGES={
   ${f==='workers'||f==='bysite'?`<div class="card">${f==='bysite'?`<label class="f">현장<select data-act="msite">${Object.values(S.sites).map(s=>`<option value="${s.id}" ${s.id===sid?'selected':''}>${esc(s.n)}</option>`).join('')}</select></label>`:''}
    <div class="row" style="margin-bottom:8px"><button data-act="csvWorkers">엑셀(CSV) 내보내기</button>${inclPhoneUi()}</div>
    <div class="tbl"><table><thead><tr>${th('name','이름')}<th>휴대폰</th><th>업체</th><th>직책</th><th>현장</th><th>팀</th>${th('joined','가입')}${th('score','이번 달')}<th>서명</th></tr></thead><tbody>${W.map(({w,sc})=>`<tr><td>${esc(w.name)}${isNew(w)?' <span class="pill warn">신규</span>':''}${w.privacyReq&&w.privacyReq.status==='요청'?' <span class="pill warn">정리요청</span>':''}</td><td>${phoneCell(w)}</td><td>${esc(w.company)}</td><td>${esc(w.role)}</td><td>${esc(siteName(w.site))}</td><td>${teamIdSelect(w.site,w.team||'',`data-act="setTeam" data-id="${w.id}"`)}</td><td>${dstr(w.joined)}</td><td><b>${sc}</b><span class="muted">/100</span></td><td>${w.sig?'등록':'-'}</td></tr>`).join('')}</tbody></table></div>
-   <div class="sec">근로자 추가</div><div class="grid2"><label class="f">이름<input id="nwName"></label><label class="f">업체<select id="nwCo">${COMPANIES.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label><label class="f">현장<select id="nwSite" data-act="nwSite">${Object.values(S.sites).filter(s=>s.open).map(s=>`<option value="${s.id}">${esc(s.n)}</option>`).join('')}</select></label><label class="f">직책<select id="nwRole"><option>근로자</option><option>작업반장</option><option>근로자대표</option></select></label><label class="f">휴대폰<input id="nwPhone" placeholder="010-1234-5678"></label><label class="f">팀${teamIdSelect(null,'','id="nwTeam"')}</label></div><button class="pri" data-act="addWorker">추가</button>
+   <div class="sec">근로자 추가</div><div class="grid2"><label class="f">이름<input id="nwName"></label><label class="f">업체<select id="nwCo">${COMPANIES.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label><label class="f">현장<select id="nwSite" data-act="nwSite">${Object.values(S.sites).filter(s=>s.open).map(s=>`<option value="${s.id}">${esc(s.n)}</option>`).join('')}</select></label><label class="f">직책<select id="nwRole"><option>근로자</option><option>작업반장</option></select></label><label class="f">휴대폰<input id="nwPhone" placeholder="010-1234-5678"></label><label class="f">팀${teamIdSelect(null,'','id="nwTeam"')}</label></div><button class="pri" data-act="addWorker">추가</button>
    ${f==='workers'?`<button class="wide" data-act="toggleBulk" style="margin-top:10px">${pick.showBulk?'일괄 등록 닫기':'업체별 일괄 등록'}</button>${pick.showBulk?bulk:''}`:''}</div>`:''}
   ${f==='pending'?`<div class="card"><div class="muted">가입대기 매니저는 회원관리 안에서 승인합니다.</div><div class="list">${pend.map(m=>`<div class="li"><div class="t"><b>${esc(m.name)}</b><div class="muted">${esc(m.pos)} · 신청 ${dstr(m.ts)}</div></div><button class="safe" data-act="approveMgr" data-id="${m.id}">${CHECK_SVG}승인</button><button class="ghost" data-act="rejectMgr" data-id="${m.id}">반려</button></div>`).join('')||'<div class="muted">가입대기 매니저가 없습니다.</div>'}</div></div>`:''}
   ${f==='access'?`<div class="card"><div class="muted">엑셀(CSV) 내보내기·출력(PDF)만 기록합니다. 화면 열람은 남기지 않습니다.</div><div class="tbl"><table><thead><tr><th>시각</th><th>누가</th><th>무엇</th><th>내용</th><th>번호 포함</th></tr></thead><tbody>${accessL.map(a=>`<tr><td>${dstr(a.ts)} ${hm(a.ts)}</td><td>${esc(a.who)} <span class="muted">${esc(a.role||'')}</span></td><td>${esc(a.what)}</td><td>${esc(a.detail||'')}</td><td>${a.phones?'포함':'가림'}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">내보내기 기록이 없습니다.</td></tr>'}</tbody></table></div></div>`:''}`},
@@ -2387,7 +2387,7 @@ const PAGES={
  privacy(){const top=sess?back():`<button class="ghost" data-act="hidePrivacy">← 뒤로</button>`;return `${top}${privacyBody()}`}
 };
 function contractWizard(){const W=pick.cw;const step=W.step||1;const s=W.site;const teams=teamsOf(s);
- const ws=workersOf(s).filter(w=>w.role!=='근로자대표'&&(!W.team||w.team===W.team));
+ const ws=workersOf(s).filter(w=>(!W.team||w.team===W.team));
  const steps=`<div class="steps"><div class="st ${step>1?'done':step===1?'on':''}">1 대상</div><div class="st ${step>2?'done':step===2?'on':''}">2 양식</div><div class="st ${step===3?'on':''}">3 확인·발송</div></div>`;
  if(step===1){const none=ws.filter(w=>!contractOf(w.id));
   return `${back()}<div class="card metal"><h2>일괄 작성 마법사</h2>${steps}<div class="muted">현장 → 팀 → 근로자를 고릅니다. 계약 없는 사람은 자동으로 체크됩니다.</div>
@@ -2465,7 +2465,7 @@ function vSheet(){const T=sheet.type;
   <div class="muted">종류·주기는 예시 · 회사 보건관리자 기준으로 변경</div>
   <div class="card"><div class="sec">종류</div><div class="chips">${HEALTH_TYPES.map(x=>`<button class="chip ${ty===x?'on':''}" data-act="hType" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>
   <label class="f">기한<input type="date" id="hDue" value="${due}" data-act="hDue"></label></div>
-  <div class="card"><div class="sec">근로자 (여러 명 선택)</div><div class="list">${workersOf(s).filter(w=>w.role!=='근로자대표').map(w=>`<label class="ck"><input type="checkbox" data-hw="${w.id}"><span>${esc(w.name)} <span class="muted">${esc(w.company)}</span></span></label>`).join('')}</div>
+  <div class="card"><div class="sec">근로자 (여러 명 선택)</div><div class="list">${workersOf(s).map(w=>`<label class="ck"><input type="checkbox" data-hw="${w.id}"><span>${esc(w.name)} <span class="muted">${esc(w.company)}</span></span></label>`).join('')}</div>
   <button class="pri wide" data-act="sendHealthReq" data-s="${s}">요청 보내고 알림</button></div>`}
  if(T==='healthDone'){const h=S.health[sheet.id];if(!h)return'<div class="card">항목이 없습니다.</div>';
   return `<div class="row"><h2>수검 완료 알리기</h2><button class="sp" data-act="closeSheet">닫기</button></div>
@@ -2679,7 +2679,7 @@ const chk=id=>{const e=document.getElementById(id);return !!(e&&e.checked)};
 function upd(id,fn,msg){const i=cl(S.items[id]);fn(i);i.log=(i.log||[]).concat([{ts:now(),m:msg+' ('+sess.name+')'}]);save('items',i)}
 function adhocFromReport(i){ // 신고 평가 → 이번 달 수시 위험성평가에 자동 등록
  const m=dstr(now()).slice(0,7);let r=Object.values(S.ra).find(x=>x.site===i.site&&x.type==='수시'&&x.auto===m);
- if(!r){r={id:uid('r'),site:i.site,type:'수시',auto:m,g:S.sites[i.site].g,part:'근로자 신고 반영 ('+m+')',period:m,parts:['현장소장','근로자대표'],rows:[],feedback:[],opinion:'',photos:{},by:sess.name,ts:now(),step:0,log:[{ts:now(),m:'신고 반영으로 자동 생성'}]}}
+ if(!r){r={id:uid('r'),site:i.site,type:'수시',auto:m,g:S.sites[i.site].g,part:'근로자 신고 반영 ('+m+')',period:m,parts:['현장소장','근로자'],rows:[],feedback:[],opinion:'',photos:{},by:sess.name,ts:now(),step:0,log:[{ts:now(),m:'신고 반영으로 자동 생성'}]}}
  r=cl(r);const [rf,rs]=[1,1];r.rows.push({step:'수시 (근로자 신고)',hz:i.text,f:i.freq,s:i.sev,ms:'담당 '+(i.assignee||'')+' 조치',rf,rs,who:i.assignee||'',chk:'',a:false,b:false,note:'',src:i.id});S.ra[r.id]=r}
 let shPhoto=null;let printView=null;let deferredPrompt=null;
 document.addEventListener('change',e=>{const t=e.target;const a=t.dataset.act;
@@ -2710,8 +2710,8 @@ document.addEventListener('change',e=>{const t=e.target;const a=t.dataset.act;
  if(a==='setTeam'){const w=cl(S.workers[t.dataset.id]);w.team=t.value||null;S.workers[w.id]=w;persist()}
  if(a==='devPush'){const d=cl(S.devices[t.dataset.id]);d.push=t.checked;S.devices[d.id]=d;persist();render()}
  if(a==='nwSite'){const sel=document.getElementById('nwTeam');if(sel){const v=sel.value;sel.innerHTML=`<option value="">미배정</option>${teamsOf(t.value).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}`;sel.value=v}}
- if(a==='cwSite'){const sid=t.value;const ids=workersOf(sid).filter(w=>w.role!=='근로자대표'&&!contractOf(w.id)).map(w=>w.id);pick.cw={step:1,site:sid,team:'',ids,type:(pick.cw&&pick.cw.type)||'기간제',rows:{}};ids.forEach(id=>{pick.cw.rows[id]=fillFromSettings(S.workers[id],pick.cw.type)});render()}
- if(a==='cwTeam'){pick.cw.team=t.value;const ws=workersOf(pick.cw.site).filter(w=>w.role!=='근로자대표'&&(!pick.cw.team||w.team===pick.cw.team));pick.cw.ids=ws.filter(w=>!contractOf(w.id)).map(w=>w.id);pick.cw.rows={};pick.cw.ids.forEach(id=>{pick.cw.rows[id]=fillFromSettings(S.workers[id],pick.cw.type)});render()}
+ if(a==='cwSite'){const sid=t.value;const ids=workersOf(sid).filter(w=>!contractOf(w.id)).map(w=>w.id);pick.cw={step:1,site:sid,team:'',ids,type:(pick.cw&&pick.cw.type)||'기간제',rows:{}};ids.forEach(id=>{pick.cw.rows[id]=fillFromSettings(S.workers[id],pick.cw.type)});render()}
+ if(a==='cwTeam'){pick.cw.team=t.value;const ws=workersOf(pick.cw.site).filter(w=>(!pick.cw.team||w.team===pick.cw.team));pick.cw.ids=ws.filter(w=>!contractOf(w.id)).map(w=>w.id);pick.cw.rows={};pick.cw.ids.forEach(id=>{pick.cw.rows[id]=fillFromSettings(S.workers[id],pick.cw.type)});render()}
  if(a==='cwToggle'){const wid=t.dataset.w;if(t.checked){if(!pick.cw.ids.includes(wid))pick.cw.ids.push(wid);pick.cw.rows[wid]=pick.cw.rows[wid]||fillFromSettings(S.workers[wid],pick.cw.type)}else{pick.cw.ids=pick.cw.ids.filter(x=>x!==wid)}render()}
  if(a==='cwRow'){const wid=t.dataset.w,f=t.dataset.f;pick.cw.rows[wid]=pick.cw.rows[wid]||{};pick.cw.rows[wid][f]=f==='wage'?Number(t.value||0):t.value;render()}
  if(a==='inclPhone'){pick.inclPhone=!!t.checked}
@@ -2845,7 +2845,7 @@ document.addEventListener('click',e=>{
  newRa(){const t=el.dataset.t;const s=sess.site;const prev=rasOf(s).find(x=>raIsDone(x)&&x.rows&&x.rows.length)||rasOf(s)[0];
   if(t==='수시'&&prev&&prev.rows&&prev.rows.length){
     const since=prev.ts||now()-14*D;const neu=raNewHazards(s,since);
-    pick.quickRa={prevId:prev.id,g:prev.g||S.sites[s].g,part:prev.part||'',period:dstr(now())+'~'+dstr(now()+14*D),parts:['현장소장','근로자대표'],
+    pick.quickRa={prevId:prev.id,g:prev.g||S.sites[s].g,part:prev.part||'',period:dstr(now())+'~'+dstr(now()+14*D),parts:['현장소장','근로자'],
       rows:prev.rows.map(x=>Object.assign(cl(x),{a:false,b:false,chk:'',note:'',flag:'pending'})),neu};
     page='raQuick';tab='ra';render();return}
   const r={id:uid('r'),site:s,type:t,g:S.sites[s].g,part:'',period:t==='수시'?dstr(now())+'~'+dstr(now()+14*D):dstr(now())+'~',parts:['현장소장'],rows:[],feedback:[],pre:[false,false,false,false],opinion:'',photos:{},by:sess.name,ts:now(),step:0,log:[{ts:now(),m:'작성 시작 ('+sess.name+')'}],draft:true};
@@ -2959,12 +2959,12 @@ document.addEventListener('click',e=>{
  askHealthPhoto(){const h=S.health[id];if(!h)return;notify({name:h.workerName},'수검 확인서 사진을 올려 주세요. 결과지는 올리지 마세요.','건강검진');persist();toast('근로자에게 확인서 요청 알림을 보냈습니다');render()},
  remindHealth(){const h=S.health[id];if(!h)return;const st=healthEff(h);notify({name:h.workerName},(st==='미수검'?'[재알림] ':'')+h.type+' 수검 요청 · 기한 '+h.due,'건강검진');
   const c=cl(h);c.lastRemindTs=now();S.health[c.id]=c;persist();toast(st==='미수검'?'재알림을 보냈습니다':'알림을 보냈습니다',true);render()},
- startContractWizard(){const s=el.dataset.s||(sess.role==='exec'?(pick.ksite||Object.keys(S.sites)[0]):sess.site);const one=el.dataset.w;const ids=one?[one]:workersOf(s).filter(w=>w.role!=='근로자대표'&&!contractOf(w.id)).map(w=>w.id);
+ startContractWizard(){const s=el.dataset.s||(sess.role==='exec'?(pick.ksite||Object.keys(S.sites)[0]):sess.site);const one=el.dataset.w;const ids=one?[one]:workersOf(s).filter(w=>!contractOf(w.id)).map(w=>w.id);
   pick.cw={step:1,site:s,team:'',ids,type:'기간제',rows:{}};ids.forEach(id=>{pick.cw.rows[id]=fillFromSettings(S.workers[id],'기간제')});page='contracts';sheet=null;render()},
- cwSelectAll(){const W=pick.cw;const ws=workersOf(W.site).filter(w=>w.role!=='근로자대표'&&(!W.team||w.team===W.team));W.ids=ws.map(w=>w.id);W.ids.forEach(id=>{W.rows[id]=W.rows[id]||fillFromSettings(S.workers[id],W.type)});render()},
+ cwSelectAll(){const W=pick.cw;const ws=workersOf(W.site).filter(w=>(!W.team||w.team===W.team));W.ids=ws.map(w=>w.id);W.ids.forEach(id=>{W.rows[id]=W.rows[id]||fillFromSettings(S.workers[id],W.type)});render()},
  cwSelectNone(){pick.cw.ids=[];render()},
  cwType(){pick.cw.type=el.dataset.v;pick.cw.ids.forEach(id=>{const prev=pick.cw.rows[id]||{};const d=fillFromSettings(S.workers[id],pick.cw.type);pick.cw.rows[id]=Object.assign(d,{wage:prev.wage!=null?prev.wage:d.wage,start:prev.start||d.start,end:pick.cw.type==='일용직'?d.end:(prev.end||d.end)})});render()},
- cwNext(){const W=pick.cw;if(W.step===1){if(!W.ids.length){W.ids=workersOf(W.site).filter(w=>w.role!=='근로자대표'&&(!W.team||w.team===W.team)&&!contractOf(w.id)).map(w=>w.id);W.ids.forEach(id=>{W.rows[id]=fillFromSettings(S.workers[id],W.type)})}if(!W.ids.length){toast('대상 근로자를 선택해 주세요');return}W.ids.forEach(id=>{W.rows[id]=Object.assign(fillFromSettings(S.workers[id],W.type),W.rows[id]||{})});W.step=2;render();return}
+ cwNext(){const W=pick.cw;if(W.step===1){if(!W.ids.length){W.ids=workersOf(W.site).filter(w=>(!W.team||w.team===W.team)&&!contractOf(w.id)).map(w=>w.id);W.ids.forEach(id=>{W.rows[id]=fillFromSettings(S.workers[id],W.type)})}if(!W.ids.length){toast('대상 근로자를 선택해 주세요');return}W.ids.forEach(id=>{W.rows[id]=Object.assign(fillFromSettings(S.workers[id],W.type),W.rows[id]||{})});W.step=2;render();return}
   if(W.step===2){W.step=3;render()}},
  cwPrev(){if(pick.cw.step>1){pick.cw.step--;render()}},
  cwSend(){const W=pick.cw;let n=0;W.ids.forEach(id=>{const w=S.workers[id];if(!w)return;const draft=Object.assign({},fillFromSettings(w,W.type),W.rows[id]||{});if(!contractReq(draft).ok)return;
@@ -2976,7 +2976,7 @@ document.addEventListener('click',e=>{
   S.contractSettings[s]={place:val('csPlace'),work:val('csWork'),hours:val('csHours'),breakHours:val('csBreak'),weeklyHoliday:val('csWh'),holidays:val('csHol'),payDay:val('csPay'),payMethod:val('csMethod'),insurance:val('csIns'),annualLeave:val('csLeave'),safety:val('csSafe')};
   persist();toast('기준을 저장했습니다');page='contracts';render()},
  makeContract(){const w=S.workers[el.dataset.w];pick.cw={step:1,site:w.site,team:'',ids:[w.id],type:'기간제',rows:{[w.id]:fillFromSettings(w,'기간제')}};page='contracts';sheet=null;render()},
- bulkContract(){const s=el.dataset.s;const ids=workersOf(s).filter(w=>w.role!=='근로자대표'&&!contractOf(w.id)).map(w=>w.id);pick.cw={step:1,site:s,team:'',ids,type:'기간제',rows:{}};ids.forEach(id=>{pick.cw.rows[id]=fillFromSettings(S.workers[id],'기간제')});page='contracts';render()},
+ bulkContract(){const s=el.dataset.s;const ids=workersOf(s).filter(w=>!contractOf(w.id)).map(w=>w.id);pick.cw={step:1,site:s,team:'',ids,type:'기간제',rows:{}};ids.forEach(id=>{pick.cw.rows[id]=fillFromSettings(S.workers[id],'기간제')});page='contracts';render()},
  viewContract(){sheet={type:'contract',id};render()},
  resendContract(){const k=cl(S.contracts[id]);k.lastRemindTs=now();S.contracts[id]=k;notify({name:S.workers[k.worker].name},'근로계약서 서명을 요청합니다','계약');persist();toast('서명 요청을 다시 보냈습니다');render()},
  changeContract(){const k=cl(S.contracts[id]);if(contractLocked(k)&&k.status!=='체결'&&k.status!=='변경중'){toast('이 판은 수정할 수 없습니다');return}const w=S.workers[k.worker];k.status='변경중';S.contracts[k.id]=k;pick.cw={step:2,site:k.site,team:'',ids:[w.id],type:k.type||'기간제',rows:{[w.id]:Object.assign({},fillFromSettings(w,k.type||'기간제'),{wage:k.wage,start:k.start,end:k.end,place:k.place,work:k.work,hours:k.hours,breakHours:k.breakHours})},editId:k.id};persist();page='contracts';sheet=null;toast('변경 계약 · 새 판(v'+((k.ver||1)+1)+')을 만들어 다시 서명받습니다');render()},
@@ -2985,7 +2985,7 @@ document.addEventListener('click',e=>{
   if(!S.destroyLog)S.destroyLog={};const did=uid('dg');const w=S.workers[k.worker];S.destroyLog[did]={id:did,worker:k.worker,workerName:w?w.name:'-',docNo:(k.sign&&k.sign.docNo)||'',ver:k.ver||1,endDate:k.endDate||k.end||'',keepUntil:k.keepUntil||'',by:sess.name,ts:now()};
   delete S.contracts[id];persist();toast('파기 기록을 남겼습니다');sheet=null;pick.kfilter='destroy';render()},
  printContract(){const k=S.contracts[id];const wp=wantPhone();const w=S.workers[k.worker];logAccess('출력','근로계약서 · '+(w?w.name:'-')+' v'+(k.ver||1),wp);persist();printContract(k,wp)},
- csvContracts(){const s=el.dataset.s;const ws=workersOf(s).filter(w=>w.role!=='근로자대표');const wp=wantPhone();
+ csvContracts(){const s=el.dataset.s;const ws=workersOf(s);const wp=wantPhone();
   logAccess('CSV 내보내기',siteName(s)+' 근로계약서',wp);persist();
   downloadCSV('근로계약서_'+siteName(s)+'_'+today()+'.csv',[['이름','휴대폰','업체','직책','상태','판','문서번호','교부','보존기한','유형','시작','종료','근무장소','업무','근로시간','휴게','주휴일','공휴일','일당','지급일','지급방법','연차','사회보험'],...ws.map(w=>{const k=contractOf(w.id);const ph=phoneOut(w,wp);return k?[w.name,ph,w.company,w.role,k.status==='체결'?'체결·교부':k.status,'v'+(k.ver||1),(k.sign&&k.sign.docNo)||'',k.deliveredTs?dstr(k.deliveredTs)+' '+hm(k.deliveredTs):'',k.keepUntil||'',k.type||'',k.start,k.end,k.place||'',k.work||'',k.hours||'',k.breakHours||'',k.weeklyHoliday||'',k.holidays||'',k.wage,k.payDay||'',k.payMethod||'',k.annualLeave||'',k.insurance||'']:[w.name,ph,w.company,w.role,'미작성','','','','','','','','','','','','','','','','','','']})])},
  csignLang(){if(!pick.csign)return;pick.csign.lang=el.dataset.v;render()},
