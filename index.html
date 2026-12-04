@@ -1579,7 +1579,7 @@ const REQ10 = [["위험성평가 (근로자 참여 레벨업)", "회사 평가�
 const LEGACY = [["게시판", "☰ 게시판 → 안전보건 공지사항", "lib"], ["TBM (작성/진행중/종료)", "☰ TBM → TBM 탭 안 3칸", "tbm"], ["안전보건교육일지 (점검일지/정기교육/종료)", "☰ 안전보건교육일지", "edu"], ["근로계약서 (관리/일괄등록/노임기준 비교)", "☰ 근로계약서", "contracts"], ["작업관리 (팀/현장)", "☰ 작업관리", "work"], ["회원 (근로자/현장별/가입대기)", "☰ 회원", "members"], ["알림관리 (기기/푸시/알림톡)", "☰ 알림 관리", "notiflog"]];
 const REQ123 = [["메뉴 재정렬", "☰ 전체 메뉴를 큰 타일·검색으로 재정렬", "menu"], ["팀 관리", "작업관리에서 팀 추가·수정·근로자 배정", "work"], ["알림 3종", "회원별 기기 · 앱 푸시 · 알림톡 내역", "notiflog"], ["중처법 10개 항목", "시행령 제4·5조 10개 의무 점검·증빙", "duty"], ["위험성평가 사진", "평가표에 실시·TBM 전파 사진 첨부", "ra"], ["칭찬 화면", "완료 시 축하 카드·포인트·등급 표시", "home"], ["전자근로계약(필수 9항목·교부·본인 확인·판 관리·3년 보관)", "서명 기록·문서번호·교부·판(v2…)·종료 후 3년 보관·파기 검토·열람 기록", "contracts"], ["작업중지 오남용 방지·실명 신고(익명 삭제·상황 선택·관리자 판정·점수 조정)", "익명 삭제, 홈 1.5초 꾹 → 상황 칩 즉시 요청, 관리자 급박 판정, 요청 0점·판정 시 점수", "home"], ["건강검진 수검 관리", "수검 요청·확인서(결과 제외)·현황 타일·근로자 알림", "health"], ["중간관리자 동기부여(업무 부담 완화·성취감·인정)", "근로자 고마워요 · 대표 응원 · 성장 현장 배지 · 관리자 칭찬(누적 건수)", "home"], ["최고관리자 구성(대표이사=CSO, 안전보건실장)·결재 라인 설정", "최고관리자 2명·역할별 탭·결재 라인 끝 통일·☰ 설정에서 단계·직책 편집", "settings"]];
 const CHEER_PRESETS = ["수고 많으십니다", "빠른 조치 감사합니다", "현장 안전 최고입니다"];
-const APP_VERSION = "v12.3.2";
+const APP_VERSION = "v12.4.1";
 (() => {
   const el = document.getElementById("appVer");
   if (el) el.textContent = "시연판 " + APP_VERSION;
@@ -4476,6 +4476,7 @@ function doPrint() {
     document.body.appendChild(r);
   }
   r.innerHTML = src.innerHTML;
+  r.querySelectorAll(".pvfill").forEach((x) => x.remove());
   r.querySelectorAll("table.stk").forEach((t) => t.classList.remove("stk"));
   document.body.classList.add("printing");
   const done = () => {
@@ -4492,22 +4493,81 @@ function doPrint() {
     if (!window.matchMedia || !window.matchMedia("print").matches) done();
   }, 6e4);
 }
+function raTbmOf(r) {
+  return r.tbmId && S.tbm[r.tbmId] || Object.values(S.tbm).find((x) => x.adhoc && x.adhoc.raId === r.id) || null;
+}
+function raAuto(r) {
+  const t = raTbmOf(r);
+  const ph = r.photos || {};
+  const appr = {};
+  (r.log || []).forEach((l) => {
+    const m = /^(.+?) 결재 \((.+)\)(?: · .*)?$/.exec(l.m || "");
+    if (m) appr[posNorm(m[1])] = { name: m[2], ts: l.ts };
+  });
+  const wn = [...new Set(Object.keys(r.wOk || {}).concat(r.partWorkers || []))].filter((n) => !t || n !== t.by);
+  const workers = wn.map((n) => {
+    const w = Object.values(S.workers).find((x) => x.name === n);
+    const o = (r.wOk || {})[n] || {};
+    return { name: n, sig: w && w.sig || "", ts: o.ts || 0, note: o.note || "" };
+  });
+  const ncL = t && t.chk && t.chk.nc ? Object.entries(t.chk.nc).filter(([k, v]) => v) : [];
+  const rowPh = (r.rows || []).map((x) => x.ph).find(Boolean);
+  const ncPh = ncL.map(([k, v]) => v.ph).find(Boolean);
+  const holdPh = t && t.holdPhotos ? Object.values(t.holdPhotos).find(Boolean) : null;
+  const p0 = ph[0] ? { img: ph[0], src: "직접 등록" } : rowPh ? { img: rowPh, src: "평가 항목 현장 확인 사진" } : ncPh ? { img: ncPh, src: "TBM 부적합 사진" } : holdPh ? { img: holdPh, src: "TBM Hold Point 사진" } : null;
+  const p1 = ph[1] ? { img: ph[1], src: "직접 등록" } : t && t.photo ? { img: t.photo, src: "TBM 일지 사진" } : null;
+  const ops = String(r.opinion || "").split("\n").map((x) => x.trim()).filter(Boolean);
+  workers.filter((w) => w.note.trim()).forEach((w) => ops.push(w.name + ": " + w.note.trim()));
+  if (t && t.adhoc) {
+    const RW = t.adhoc.rows || [];
+    ncL.forEach(([k, v]) => {
+      const x = RW.find((y) => y.key === k);
+      ops.push("TBM 부적합" + (x ? " · " + x.hz : "") + (v.note ? " → " + v.note : "") + (v.by ? " (" + v.by + ")" : ""));
+    });
+  }
+  const loc = t && t.loc ? t.loc : "";
+  return { t, appr, workers, p0, p1, ops, loc };
+}
 function printRa(r) {
   const line = raLine(r);
-  printHTML(r.type + " 위험성평가표", '<table class="hd"><tr><td>'.concat(FORMS.types.map((x) => (x === r.type ? "■" : "□") + " " + x).join("  "), '</td><td rowspan="2" style="text-align:center;font-size:18px"><b>위험성 평가표</b></td>').concat(line.map((x) => '<td style="width:70px;text-align:center">'.concat(x, "</td>")).join(""), "</tr><tr><td>작성일: ").concat(dstr(r.ts), "</td>").concat(line.map((x, i) => '<td class="sig">'.concat(i < r.step - 1 ? "승인" : "", "</td>")).join(""), "</tr></table>\n <table><tr><th>공종명</th><td>").concat(esc(r.g), "</td><th>작업부위</th><td>").concat(esc(r.part || ""), "</td><th>작업기간</th><td>").concat(esc(r.period || ""), '</td></tr><tr><th>작성 참여</th><td colspan="5">').concat(r.parts.map(esc).join(", "), "</td></tr></table>\n <div>위험성 = 강도 × 빈도. 강도: ").concat(Object.values(FORMS.grade.severity).join(", "), " / 빈도: ").concat(Object.values(FORMS.grade.frequency).join(", "), " / 상★★★ 6~9, 중★★ 3~4, 하★ 1~2</div>\n ").concat(r.type === "수시" ? '<table><tr><th colspan="4">작업 전 확인사항</th></tr><tr>'.concat(FORMS.preWorkChecks.map((c, i) => "<td>".concat(esc(c.item), ": ").concat((r.pre || [])[i] ? "○" : "×", "</td>")).join(""), "</tr></table>") : "", "\n ").concat(r.feedback && r.feedback.length ? '<table><tr><th colspan="7">전회차 FEEDBACK · 이행 상태</th></tr><tr>'.concat(FORMS.feedback.fields.map((f) => "<th>".concat(f, "</th>")).join(""), "</tr>").concat(r.feedback.map((f) => "<tr><td>".concat(esc(f.work), "</td><td>").concat(esc(f.hz), "</td><td>").concat(esc(f.ms), "</td><td>").concat(esc(f.state || ""), "</td><td>").concat(esc(f.add || ""), "</td><td>").concat(esc(f.date || ""), "</td><td>").concat(esc(f.result || ""), "</td></tr>")).join(""), "</table>") : "", "\n <table><tr><th>작업단계</th><th>유해·위험요인</th><th>빈도</th><th>강도</th><th>위험성</th><th>위험성 감소대책</th><th>잔여 위험성</th><th>조치자</th><th>조치</th><th>확인</th><th>점검 의견</th></tr>").concat(r.rows.map((x) => "<tr><td>".concat(esc(x.step), "</td><td>").concat(esc(x.hz), "</td><td>").concat(LV[x.f], "</td><td>").concat(LV[x.s], "</td><td>").concat("★".repeat(gradeOf(x.f, x.s)), "</td><td>").concat(esc(x.ms), "</td><td>").concat("★".repeat(gradeOf(x.rf, x.rs)), "</td><td>").concat(esc(x.who || ""), "</td><td>").concat(x.a ? "○" : "", "</td><td>").concat(x.b ? "○" : "", "</td><td>").concat(esc(x.note || ""), "</td></tr>")).join(""), '</table>\n <table><tr><th style="width:160px">').concat(FORMS.siteOpinion, "</th><td>").concat(esc(r.opinion || ""), "</td></tr></table>\n <table><tr>").concat(FORMS.photos.map((p) => "<th>".concat(esc(p), "</th>")).join(""), "</tr><tr>").concat(FORMS.photos.map((p, i) => '<td style="height:120px">'.concat((r.photos || {})[i] ? '<img src="'.concat((r.photos || {})[i], '">') : "", "</td>")).join(""), "</tr></table>"));
+  const A = raAuto(r);
+  pick.pvRa = r.id;
+  const sigCell = (x, i) => {
+    if (posNorm(x) === posNorm("근로자")) {
+      return A.workers.length ? '<div style="display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center">'.concat(A.workers.map((w) => '<span style="display:inline-flex;align-items:center;gap:3px;font-size:11px">'.concat(w.sig ? '<img src="'.concat(w.sig, '" style="height:24px;max-width:80px">') : "전자 확인", " ").concat(esc(w.name), "</span>")).join(""), '</div><div style="font-size:10px;color:#555">TBM 단계식 확인 ').concat(A.workers.length, "명 (휴대폰 인증)</div>") : i < r.step - 1 ? "승인" : "";
+    }
+    const a = A.appr[posNorm(x)];
+    return a ? '<div style="font-size:11px;line-height:1.4;white-space:nowrap"><b style="color:#C24100">✓ 승인</b><br>'.concat(esc(a.name), "<br>").concat(dstr(a.ts).slice(2), "</div>") : i < r.step - 1 ? "승인" : "";
+  };
+  const part = A.loc && !(r.part || "").includes(A.loc) ? (r.part || "") + " · " + A.loc : r.part || "";
+  const partNames = [...r.parts.map((p) => {
+    if (posNorm(p) === posNorm("근로자")) return A.workers.length ? "근로자 " + A.workers.map((w) => w.name).join(", ") : "근로자";
+    const a = A.appr[posNorm(p)];
+    return p + (a ? " " + a.name : p === "현장소장" && r.by ? " " + r.by : "");
+  })];
+  const miss = [];
+  if (!A.p0) miss.push(0);
+  if (!A.p1) miss.push(1);
+  const canFill = sess && sess.role !== "worker";
+  const fill = canFill ? '<div class="pvfill card metal" style="margin:0 0 12px;font-size:14px;border-left:4px solid var(--accent)">\n <b>자동으로 채운 내용</b><div>근로자 서명 '.concat(A.workers.length, "명(TBM 확인) · 결재 ").concat(Object.keys(A.appr).length, "건 · 사진 ").concat(2 - miss.length, "/2").concat(A.ops.length ? " · 의견 " + A.ops.length + "건" : "").concat(A.loc ? " · 작업위치" : "", '</div>\n <div class="muted" style="font-size:13px;margin-top:2px">현장소장·PM 칸은 앱에서 결재 버튼을 누르면 자동으로 \'승인\'과 이름·날짜가 들어가요 (따로 서명·도장 불필요). TBM·결재·사진 기록에서 그대로 가져와요. 빈 칸만 여기서 바로 채우면 됩니다 (인쇄·PDF에는 이 안내가 나오지 않아요).</div>\n ').concat(miss.length ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">'.concat(miss.map((i) => '<label class="btn pri" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;cursor:pointer;background:var(--accent-grad);color:#fff">📷 '.concat(esc(FORMS.photos[i].replace(/ \(.*\)/, "")), ' 찍기<input type="file" accept="image/*" capture="environment" data-pvph="').concat(i, '" style="display:none"></label>')).join(""), "</div>") : "", '\n <div style="display:flex;gap:8px;margin-top:8px"><input id="pvOp" placeholder="현장소장·작업반장 의견 추가 (선택)" style="flex:1"><button data-act="pvOpSave">의견 넣기</button></div></div>') : "";
+  printHTML(r.type + " 위험성평가표", "".concat(fill, '<table class="hd"><tr><td>').concat(FORMS.types.map((x) => (x === r.type ? "■" : "□") + " " + x).join("  "), '</td><td rowspan="2" style="text-align:center;font-size:18px"><b>위험성 평가표</b></td>').concat(line.map((x) => '<td style="'.concat(posNorm(x) === posNorm("근로자") ? "" : "width:92px;", 'text-align:center;white-space:nowrap">').concat(x, "</td>")).join(""), "</tr><tr><td>작성일: ").concat(dstr(r.ts), "</td>").concat(line.map((x, i) => '<td class="sig" style="text-align:center;vertical-align:middle">'.concat(sigCell(x, i), "</td>")).join(""), "</tr></table>\n <table><tr><th>공종명</th><td>").concat(esc(r.g), "</td><th>작업부위</th><td>").concat(esc(part), "</td><th>작업기간</th><td>").concat(esc(r.period || ""), '</td></tr><tr><th>작성 참여</th><td colspan="5">').concat(partNames.map(esc).join(" / "), "</td></tr></table>\n <div>위험성 = 강도 × 빈도. 강도: ").concat(Object.values(FORMS.grade.severity).join(", "), " / 빈도: ").concat(Object.values(FORMS.grade.frequency).join(", "), " / 상★★★ 6~9, 중★★ 3~4, 하★ 1~2</div>\n ").concat(r.type === "수시" ? '<table><tr><th colspan="4">작업 전 확인사항</th></tr><tr>'.concat(FORMS.preWorkChecks.map((c, i) => "<td>".concat(esc(c.item), ": ").concat(((r.pre && r.pre.length ? r.pre : A.t && A.t.pre) || [])[i] ? "○" : "×", "</td>")).join(""), "</tr></table>") : "", "\n ").concat(r.feedback && r.feedback.length ? '<table><tr><th colspan="7">전회차 FEEDBACK · 이행 상태</th></tr><tr>'.concat(FORMS.feedback.fields.map((f) => "<th>".concat(f, "</th>")).join(""), "</tr>").concat(r.feedback.map((f) => "<tr><td>".concat(esc(f.work), "</td><td>").concat(esc(f.hz), "</td><td>").concat(esc(f.ms), "</td><td>").concat(esc(f.state || ""), "</td><td>").concat(esc(f.add || ""), "</td><td>").concat(esc(f.date || ""), "</td><td>").concat(esc(f.result || ""), "</td></tr>")).join(""), "</table>") : "", "\n <table><tr><th>작업단계</th><th>유해·위험요인</th><th>빈도</th><th>강도</th><th>위험성</th><th>위험성 감소대책</th><th>잔여 위험성</th><th>조치자</th><th>조치</th><th>확인</th><th>점검 의견</th></tr>").concat(r.rows.map((x) => "<tr><td>".concat(esc(x.step), "</td><td>").concat(esc(x.hz), "</td><td>").concat(LV[x.f], "</td><td>").concat(LV[x.s], "</td><td>").concat("★".repeat(gradeOf(x.f, x.s)), "</td><td>").concat(esc(x.ms), "</td><td>").concat("★".repeat(gradeOf(x.rf, x.rs)), "</td><td>").concat(esc(x.who || x.aBy || ""), "</td><td>").concat(x.a ? "○" : "", "</td><td>").concat(x.b ? "○" : "", "</td><td>").concat(esc(x.note || ""), "</td></tr>")).join(""), '</table>\n <table class="nostk" style="table-layout:fixed;width:100%"><colgroup><col style="width:180px"><col></colgroup><tr><th style="white-space:normal;word-break:keep-all">').concat(FORMS.siteOpinion, "</th><td>").concat(A.ops.length ? A.ops.map(esc).join("<br>") : A.workers.length ? "특이 의견 없음 (근로자 " + A.workers.length + "명 TBM 확인)" : "", "</td></tr></table>\n <table><tr>").concat(FORMS.photos.map((p) => "<th>".concat(esc(p), "</th>")).join(""), "</tr><tr>").concat([A.p0, A.p1].map((x) => '<td style="height:120px;text-align:center">'.concat(x ? '<img src="'.concat(x.img, '" style="max-height:160px;max-width:100%"><div style="font-size:10px;color:#555">').concat(esc(x.src), "</div>") : "", "</td>")).join(""), "</tr></table>"));
 }
 function minutesOf(r) {
   const prev = rasOf(r.site).find((x) => x.ts < r.ts);
   const fb = (r.feedback || []).map((f) => "".concat(f.hz, " → ").concat(f.state || "이행 상태 미입력").concat(f.result ? " (" + f.result + ")" : ""));
   const hot = r.rows.filter((x) => gradeOf(x.f, x.s) === 3);
   const sugg = items(r.site).filter((i) => i.kind === "hazard" && now() - i.ts < 30 * D);
-  const t = tbmsOf(r.site)[0];
+  const t = raTbmOf(r) || tbmsOf(r.site)[0];
   const att = [...r.parts.map((p) => p + " (작성 참여)"), ...t ? acksOf("tbm", t.id).map((a) => a.name) : []].slice(0, 10);
-  return { prev, fb, hot, sugg, att };
+  const sigOf = (n) => {
+    const w = Object.values(S.workers).find((x) => x.name === n);
+    return t && w && w.sig && acked("tbm", t.id, n) ? '<img src="'.concat(w.sig, '" style="height:26px;max-width:90px">') : "";
+  };
+  return { prev, fb, hot, sugg, att, sigOf };
 }
 function printMinutes(r) {
   const m = minutesOf(r);
-  printHTML("위험성평가 회의록", '<h1>위험성평가 회의록<br><small>(의사소통 회의록)</small></h1><table><tr><th style="width:110px">회의 일시</th><td>'.concat(dstr(now()), " ").concat(hm(now()), "</td><th>현장</th><td>").concat(esc(siteName(r.site)), '</td></tr></table>\n <table><tr><th rowspan="2" style="width:90px">전회차<br>Feed-Back</th><td><b>1) 위험성평가 전회차 피드백</b><br>').concat(m.fb.map(esc).join("<br>") || (m.prev ? esc(m.prev.type) + " 평가(" + dstr(m.prev.ts) + ") 이행 확인" : "-"), "</td></tr><tr><td><b>2) 건의사항에 대한 전회차 피드백</b><br>").concat(m.sugg.filter((i) => i.status === "done").map((i) => esc(i.text) + " → " + esc(i.act || "조치 완료")).join("<br>") || "-", '</td></tr>\n <tr><th rowspan="2">금회차<br>회의 내용</th><td><b>1) 금회차 위험성평가 결정 내용 (★★★, 위험등급 조정 등)</b><br>').concat(m.hot.map((x) => "★★★ " + esc(x.hz) + "<br>&nbsp;&nbsp;→ " + esc(x.ms)).join("<br>") || "상등급 없음", "</td></tr><tr><td><b>2) 건의사항</b><br>").concat(m.sugg.filter((i) => i.status !== "done").map((i) => "· " + esc(i.text) + " (" + esc(i.loc || "") + ")").join("<br>") || "-", '</td></tr></table>\n <table><tr><th colspan="8">참석자 명단</th></tr><tr><th>NO</th><th>직책·성명</th><th>서명</th><th>NO</th><th>직책·성명</th><th>서명</th></tr>').concat([0, 1, 2, 3, 4].map((i) => "<tr><td>".concat(i + 1, "</td><td>").concat(esc(m.att[i] || ""), '</td><td class="sig"></td><td>').concat(i + 6, "</td><td>").concat(esc(m.att[i + 5] || ""), '</td><td class="sig"></td></tr>')).join(""), "</table>"));
+  printHTML("위험성평가 회의록", '<h1>위험성평가 회의록<br><small>(의사소통 회의록)</small></h1><table><tr><th style="width:110px">회의 일시</th><td>'.concat(dstr(now()), " ").concat(hm(now()), "</td><th>현장</th><td>").concat(esc(siteName(r.site)), '</td></tr></table>\n <table><tr><th rowspan="2" style="width:90px">전회차<br>Feed-Back</th><td><b>1) 위험성평가 전회차 피드백</b><br>').concat(m.fb.map(esc).join("<br>") || (m.prev ? esc(m.prev.type) + " 평가(" + dstr(m.prev.ts) + ") 이행 확인" : "-"), "</td></tr><tr><td><b>2) 건의사항에 대한 전회차 피드백</b><br>").concat(m.sugg.filter((i) => i.status === "done").map((i) => esc(i.text) + " → " + esc(i.act || "조치 완료")).join("<br>") || "-", '</td></tr>\n <tr><th rowspan="2">금회차<br>회의 내용</th><td><b>1) 금회차 위험성평가 결정 내용 (★★★, 위험등급 조정 등)</b><br>').concat(m.hot.map((x) => "★★★ " + esc(x.hz) + "<br>&nbsp;&nbsp;→ " + esc(x.ms)).join("<br>") || "상등급 없음", "</td></tr><tr><td><b>2) 건의사항</b><br>").concat(m.sugg.filter((i) => i.status !== "done").map((i) => "· " + esc(i.text) + " (" + esc(i.loc || "") + ")").join("<br>") || "-", '</td></tr></table>\n <table><tr><th colspan="8">참석자 명단</th></tr><tr><th>NO</th><th>직책·성명</th><th>서명</th><th>NO</th><th>직책·성명</th><th>서명</th></tr>').concat([0, 1, 2, 3, 4].map((i) => "<tr><td>".concat(i + 1, "</td><td>").concat(esc(m.att[i] || ""), '</td><td class="sig">').concat(m.sigOf(m.att[i] || ""), "</td><td>").concat(i + 6, "</td><td>").concat(esc(m.att[i + 5] || ""), '</td><td class="sig">').concat(m.sigOf(m.att[i + 5] || ""), "</td></tr>")).join(""), "</table>"));
 }
 function printCheck(c) {
   printHTML("경영진 안전점검 보고서", "<h1>경영진·임원 안전점검 보고서</h1><table><tr><th>현장</th><td>".concat(esc(siteName(c.site)), "</td><th>일시</th><td>").concat(dstr(c.ts), " ").concat(hm(c.ts), "</td><th>점검자</th><td>").concat(esc(c.by), "</td></tr></table>\n <table><tr><th>구분</th><th>점검 항목</th><th>결과</th><th>불량 사진</th><th>조치 기한</th></tr>").concat(CHECK.flatMap(([g, l], gi) => l.map((q, qi) => {
@@ -4535,7 +4595,7 @@ function printTbm(t, withPhone) {
       const n = (c.nc || {})[x.key];
       return "<tr><td>".concat("★".repeat(x.g)).concat(RW.focus.includes(x) ? " (중점)" : "", "</td><td>").concat(esc(x.hz), "</td><td>").concat(esc(x.ms), "</td><td>").concat((c.am || {})[x.key] ? "○" : "", "</td><td>").concat((c.pm || {})[x.key] ? "○" : "", "</td><td>").concat(n ? "부적합" + (n.ph ? ' <img src="'.concat(n.ph, '" style="width:60px;height:45px;object-fit:cover">') : "") : "", "</td></tr>");
     }).join(""), "</table>");
-  })(), "\n <table><tr><th>NO</th><th>성명</th><th>휴대폰</th><th>확인</th></tr>").concat(workersOf(t.site).map((w, i) => "<tr><td>".concat(i + 1, "</td><td>").concat(esc(w.name), "</td><td>").concat(esc(phoneOut(w, wp)), "</td><td>").concat(acked("tbm", t.id, w.name) ? (S.acks["tbm:" + t.id + ":" + w.name].late ? "○ (사후 서명)" : "○") + (S.acks["tbm:" + t.id + ":" + w.name].session === "오후" ? " (오후 TBM)" : "") : "", "</td></tr>")).join(""), "</table>").concat((t.stopAcks || []).length ? '<p style="font-size:11px">작업 중지로 무효 처리된 서명: '.concat(t.stopAcks.map((a) => esc(a.name) + " (" + esc(a.voidWhy || "") + ")").join(", "), "</p>") : ""));
+  })(), "\n <table><tr><th>NO</th><th>성명</th><th>휴대폰</th><th>확인</th></tr>").concat(workersOf(t.site).map((w, i) => "<tr><td>".concat(i + 1, "</td><td>").concat(esc(w.name), "</td><td>").concat(esc(phoneOut(w, wp)), "</td><td>").concat(acked("tbm", t.id, w.name) ? (w.sig ? '<img src="'.concat(w.sig, '" style="height:24px;max-width:80px;vertical-align:middle"> ') : "") + (S.acks["tbm:" + t.id + ":" + w.name].late ? "○ (사후 서명)" : "○") + (S.acks["tbm:" + t.id + ":" + w.name].session === "오후" ? " (오후 TBM)" : "") : "", "</td></tr>")).join(""), "</table>").concat(t.photo ? '<table><tr><th>TBM 전파 사진</th></tr><tr><td style="text-align:center"><img src="'.concat(t.photo, '" style="max-height:180px;max-width:100%"></td></tr></table>') : "").concat((t.stopAcks || []).length ? '<p style="font-size:11px">작업 중지로 무효 처리된 서명: '.concat(t.stopAcks.map((a) => esc(a.name) + " (" + esc(a.voidWhy || "") + ")").join(", "), "</p>") : ""));
 }
 function printDuty() {
   const end = halfEnd();
@@ -4946,6 +5006,22 @@ document.addEventListener("change", (e) => {
       r.rows[i].ph = d2;
       save("ra", r);
       toast("현장 사진을 올렸어요. 이제 조치 완료를 체크할 수 있어요", true);
+    }));
+    return;
+  }
+  if (t.dataset.pvph !== void 0) {
+    const rid = pick.pvRa;
+    const i = +t.dataset.pvph;
+    if (!rid || !S.ra[rid]) return;
+    readPhoto(t, (d) => stampPhoto(d, FORMS.photos[i].replace(/ \(.*\)/, ""), (d2) => {
+      const r = cl(S.ra[rid]);
+      r.photos = r.photos || {};
+      r.photos[i] = d2;
+      r.log.push({ ts: now(), m: FORMS.photos[i].replace(/ \(.*\)/, "") + " 등록 · 출력 화면 (" + sess.name + ")" });
+      S.ra[rid] = r;
+      persist();
+      toast("사진을 넣었어요", true);
+      printRa(S.ra[rid]);
     }));
     return;
   }
@@ -8884,6 +8960,23 @@ document.addEventListener("click", (e) => {
     closePrint() {
       printView = null;
       render();
+    },
+    pvOpSave() {
+      const rid = pick.pvRa;
+      if (!rid || !S.ra[rid] || sess.role === "worker") return;
+      const v = (val("pvOp") || "").trim();
+      if (!v) {
+        toast("의견을 적어 주세요");
+        return;
+      }
+      const r = cl(S.ra[rid]);
+      const line = sess.name + ": " + v;
+      r.opinion = (r.opinion ? r.opinion + "\n" : "") + line;
+      r.log.push({ ts: now(), m: "현장관계자 의견 추가 (" + sess.name + ")" });
+      S.ra[rid] = r;
+      persist();
+      toast("의견을 넣었어요", true);
+      printRa(S.ra[rid]);
     },
     doPrint() {
       doPrint();
@@ -13009,7 +13102,19 @@ window.addEventListener("beforeinstallprompt", (e) => {
 });
 try {
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
-    navigator.serviceWorker.register("./sw.js");
+    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then((reg) => {
+      const chk2 = () => {
+        try {
+          reg.update();
+        } catch (e) {
+        }
+      };
+      chk2();
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") chk2();
+      });
+    }).catch(() => {
+    });
     let refreshing = false;
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       if (refreshing) return;
@@ -13017,6 +13122,12 @@ try {
       location.reload();
     });
   }
+} catch (e) {
+}
+try {
+  const pv = localStorage.getItem("ws_lastVer");
+  if (pv && pv !== APP_VERSION) setTimeout(() => toast("새 버전 " + APP_VERSION + "으로 업데이트됐어요", true), 800);
+  localStorage.setItem("ws_lastVer", APP_VERSION);
 } catch (e) {
 }
 </script>

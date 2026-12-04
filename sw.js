@@ -1,5 +1,5 @@
-// WIN SAFE v12.3.2 서비스 워커 (기능을 바꾸면 APP_VERSION과 이 캐시 이름을 함께 올립니다)
-const CACHE = 'winsafe-v66';
+// WIN SAFE v12.4.1 서비스 워커 (기능을 바꾸면 APP_VERSION과 이 캐시 이름을 함께 올립니다)
+const CACHE = 'winsafe-v69';
 const ASSETS = [
   './',
   './index.html',
@@ -42,7 +42,8 @@ self.addEventListener('fetch', event => {
 
   if (isIndex(req)) {
     event.respondWith(
-      fetch(req).then(res => {
+      fetch(req.url, { cache: 'no-store', credentials: 'same-origin' }).then(res => {
+        if (!res || !res.ok) throw new Error('bad');
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(req, copy));
         return res;
