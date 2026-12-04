@@ -206,6 +206,17 @@ body.big #app,body.big #sheet{zoom:1.18}
 .rccard.hot{border:2px solid var(--accent)}
 .mic{min-height:38px;padding:4px 12px;margin:4px 0 0;font-size:15px}
 .vcon{outline:4px solid var(--accent);animation:vcp 1s infinite}@keyframes vcp{50%{outline-color:transparent}}
+#vcBar{position:fixed;left:8px;right:8px;bottom:calc(76px + 0px);bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:80;display:flex;flex-direction:column;gap:6px;max-width:560px;margin:0 auto}
+#vcBar[hidden]{display:none}
+.vcbar{background:#fff;border:2px solid #9AA3AB;border-radius:14px;padding:10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:6px}
+.vcbar.on{border-color:#C62828;background:#FFF5F5}.vcbar.off{border-color:#9AA3AB;background:#F3F4F6}.vcbar.draft,.vcbar.done{border-color:var(--safe)}.vcbar.err{border-color:#E65100;background:#FFF8F0}
+.vcbar .row{display:flex;align-items:center;gap:8px}.vcbar .sp{margin-left:auto}.vcoff{background:#C62828;color:#fff;border-color:#C62828;font-weight:800}
+.vcint{font-size:17px;font-weight:700;color:#111;background:#FFFDE7;border-radius:8px;padding:4px 8px}
+.vcdot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#E53935;box-shadow:0 0 0 0 rgba(229,57,53,.6);animation:vcdot 1.2s infinite;flex:none}@keyframes vcdot{70%{box-shadow:0 0 0 10px rgba(229,57,53,0)}}
+#micBtn.micon{background:#FFEBEE;border-color:#C62828}button.mic.micon{background:#C62828;color:#fff;border-color:#C62828}
+.vctarget{outline:3px solid var(--accent)!important;outline-offset:2px;background:#FFFBF0!important}
+@media (prefers-reduced-motion:reduce){.vcdot{animation:none}}
+@media (min-width:1024px){#vcBar{left:calc(var(--rail,220px) + 16px);right:16px;bottom:16px}}
 @media (max-width:480px){header .in{flex-wrap:wrap;row-gap:2px;column-gap:6px;padding:8px 10px}header .who{order:10;margin-left:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}header .in::after{content:'';order:9;flex-basis:100%;height:0}header .icon{min-width:38px;min-height:38px;padding:2px 6px;font-size:15px}#appVer{font-size:10px;order:11;align-self:center}header .who{flex:1 1 0!important;min-width:0}#bigBtn{white-space:nowrap;margin-left:auto}}
 .quick2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;grid-gap:8px}.quick2 button{min-height:56px;font-size:17px;font-weight:700}
 
@@ -255,7 +266,7 @@ body.big #app,body.big #sheet{zoom:1.18}
 @media screen and (min-width:1440px){:root{--rail:248px;--col:820px}}
 
 /* 구형 브라우저: flex gap 대체 */
-.nogap header .in>*{margin:0 10px 10px 0}.nogap .wrap>*+*{margin-top:14px}.nogap .card>*+*{margin-top:10px}.nogap .row>*{margin:0 8px 8px 0}.nogap button.safe>*+*{margin-left:8px}.nogap label.f>*+*{margin-top:4px}.nogap label.ck>*+*{margin-left:10px}.nogap .tile>*+*{margin-top:2px}.nogap .menutile>*+*{margin-left:4px}.nogap .menutile.sm>*+*{margin-left:2px}.nogap .li>*+*{margin-left:10px}.nogap .chips>*{margin:0 8px 8px 0}.nogap .stopbox>*+*{margin-top:8px}.nogap .banner>*+*{margin-top:6px}.nogap .sheet .pane>*+*{margin-top:12px}.nogap .log>*+*{margin-top:2px}.nogap .role>*+*{margin-top:2px}.nogap .score-rows>*+*{margin-top:8px}.nogap .pvbar>*{margin:0 8px 8px 0}.nogap .steps>*+*{margin-left:6px}.nogap .sumcard>*+*{margin-left:14px}.nogap .evid-sign>*{margin:0 12px 12px 0}.nogap .consent-box>*+*{margin-top:10px}.nogap .mgr-prog>*+*{margin-left:14px}.nogap .todo-big>*+*{margin-left:12px}.nogap table.stk td>*+*{margin-left:10px}.nogap table.stk th>*+*{margin-left:10px}.nogap nav.tabs .in>*+*{margin-top:4px}</style>
+.nogap header .in>*{margin:0 10px 10px 0}.nogap .wrap>*+*{margin-top:14px}.nogap .card>*+*{margin-top:10px}.nogap .row>*{margin:0 8px 8px 0}.nogap button.safe>*+*{margin-left:8px}.nogap label.f>*+*{margin-top:4px}.nogap label.ck>*+*{margin-left:10px}.nogap .tile>*+*{margin-top:2px}.nogap .menutile>*+*{margin-left:4px}.nogap .menutile.sm>*+*{margin-left:2px}.nogap .li>*+*{margin-left:10px}.nogap .chips>*{margin:0 8px 8px 0}.nogap .stopbox>*+*{margin-top:8px}.nogap .banner>*+*{margin-top:6px}.nogap .sheet .pane>*+*{margin-top:12px}.nogap .log>*+*{margin-top:2px}.nogap .role>*+*{margin-top:2px}.nogap .score-rows>*+*{margin-top:8px}.nogap .pvbar>*{margin:0 8px 8px 0}.nogap .steps>*+*{margin-left:6px}.nogap .sumcard>*+*{margin-left:14px}.nogap .evid-sign>*{margin:0 12px 12px 0}.nogap .consent-box>*+*{margin-top:10px}.nogap .mgr-prog>*+*{margin-left:14px}.nogap .todo-big>*+*{margin-left:12px}.nogap #vcBar>*+*{margin-top:6px}.nogap .vcbar>*+*{margin-top:6px}.nogap .vcbar .row>*+*{margin-left:8px}.nogap table.stk td>*+*{margin-left:10px}.nogap table.stk th>*+*{margin-left:10px}.nogap nav.tabs .in>*+*{margin-top:4px}</style>
 <script>(function(){var ok=true;try{new Function('"use strict";let a=1;const f=(x)=>x;class C{};return `${f(a)}`')()}catch(e){ok=false}
 if(!window.Promise||!Object.assign||!Array.prototype.includes||!Object.values||!window.localStorage)ok=false;window.__wsOld=!ok;
 try{var d=document.createElement('div');d.style.display='flex';d.style.flexDirection='column';d.style.rowGap='1px';d.appendChild(document.createElement('div'));d.appendChild(document.createElement('div'));document.documentElement.appendChild(d);if(d.scrollHeight!==1)document.documentElement.className+=' nogap';d.parentNode.removeChild(d)}catch(e){}
@@ -272,7 +283,7 @@ else window.addEventListener('load',function(){setTimeout(function(){var a=docum
 <div class="who" id="who"></div><button class="icon" id="bigBtn" data-act="bigToggle" aria-label="큰 글씨" hidden style="font-weight:800">가+</button><button class="icon" id="micBtn" data-act="voice" aria-label="음성 비서" hidden>🎤</button><button class="icon" id="bell" data-act="notifs" aria-label="알림" hidden>🔔<span class="badge" id="bellN" hidden></span></button><button class="icon" id="burger" data-act="menu" aria-label="전체 메뉴" hidden>☰</button></div></header>
 <main class="wrap" id="app"></main>
 <nav class="tabs" id="tabs" hidden><div class="in" id="tabsIn"></div></nav>
-<div id="sheet"></div>
+<div id="sheet"></div><div id="vcBar" aria-live="polite" hidden></div>
 <div id="toast" class="toast" hidden></div>
 <div id="cheer" class="cheer" hidden></div>
 <script>window.WIN_LIB = {
@@ -1549,7 +1560,7 @@ const REQ10 = [["위험성평가 (근로자 참여 레벨업)", "회사 평가�
 const LEGACY = [["게시판", "☰ 게시판 → 안전보건 공지사항", "lib"], ["TBM (작성/진행중/종료)", "☰ TBM → TBM 탭 안 3칸", "tbm"], ["안전보건교육일지 (점검일지/정기교육/종료)", "☰ 안전보건교육일지", "edu"], ["근로계약서 (관리/일괄등록/노임기준 비교)", "☰ 근로계약서", "contracts"], ["작업관리 (팀/현장)", "☰ 작업관리", "work"], ["회원 (근로자/현장별/가입대기)", "☰ 회원", "members"], ["알림관리 (기기/푸시/알림톡)", "☰ 알림 관리", "notiflog"]];
 const REQ123 = [["메뉴 재정렬", "☰ 전체 메뉴를 큰 타일·검색으로 재정렬", "menu"], ["팀 관리", "작업관리에서 팀 추가·수정·근로자 배정", "work"], ["알림 3종", "회원별 기기 · 앱 푸시 · 알림톡 내역", "notiflog"], ["중처법 10개 항목", "시행령 제4·5조 10개 의무 점검·증빙", "duty"], ["위험성평가 사진", "평가표에 실시·TBM 전파 사진 첨부", "ra"], ["칭찬 화면", "완료 시 축하 카드·포인트·등급 표시", "home"], ["전자근로계약(필수 9항목·교부·본인 확인·판 관리·3년 보관)", "서명 기록·문서번호·교부·판(v2…)·종료 후 3년 보관·파기 검토·열람 기록", "contracts"], ["작업중지 오남용 방지·실명 신고(익명 삭제·상황 선택·관리자 판정·점수 조정)", "익명 삭제, 홈 1.5초 꾹 → 상황 칩 즉시 요청, 관리자 급박 판정, 요청 0점·판정 시 점수", "home"], ["건강검진 수검 관리", "수검 요청·확인서(결과 제외)·현황 타일·근로자 알림", "health"], ["중간관리자 동기부여(업무 부담 완화·성취감·인정)", "근로자 고마워요 · 대표 응원 · 성장 현장 배지 · 관리자 칭찬(누적 건수)", "home"], ["최고관리자 구성(대표이사=CSO, 안전보건실장)·결재 라인 설정", "최고관리자 2명·역할별 탭·결재 라인 끝 통일·☰ 설정에서 단계·직책 편집", "settings"]];
 const CHEER_PRESETS = ["수고 많으십니다", "빠른 조치 감사합니다", "현장 안전 최고입니다"];
-const APP_VERSION = "v12.0.0";
+const APP_VERSION = "v12.1.0";
 (() => {
   const el = document.getElementById("appVer");
   if (el) el.textContent = "시연판 " + APP_VERSION;
@@ -2918,6 +2929,10 @@ function render(bg) {
   }
   if (sheet && sheet.type === "qr") drawQR();
   if (sheet && sheet.type === "sig") initSig();
+  try {
+    vcBarRender();
+  } catch (x) {
+  }
   if (page === "myContract") {
     initCSign();
     if ($("#sigPad") && !(sheet && sheet.type === "sig")) initSig();
@@ -5934,6 +5949,10 @@ document.addEventListener("click", (e) => {
       toast(on ? "큰 글씨로 바꿨어요" : "보통 글씨로 바꿨어요", true);
     },
     voice() {
+      if (VO.on) {
+        vcStop("user");
+        return;
+      }
       VO.out = "";
       VO.last = "";
       VO.ctx = sheet && (sheet.type === "ra" || sheet.type === "raCard") ? sheet.id : null;
@@ -5941,8 +5960,73 @@ document.addEventListener("click", (e) => {
       render();
     },
     vcListen() {
-      el.classList.add("vcon");
-      listen((t) => vcRunText(t));
+      if (VO.on) {
+        vcStop("user");
+        return;
+      }
+      VO.undo = null;
+      VO.res = null;
+      listen((t) => vcDraft(t));
+    },
+    vcOff() {
+      vcStop("user");
+    },
+    vcModeT() {
+      try {
+        localStorage.setItem("winsafe_vcmode", vcMode() === "cont" ? "auto" : "cont");
+      } catch (e2) {
+      }
+      toast(vcMode() === "cont" ? "계속 듣기: 끄기를 눌러야 꺼져요" : "한 번만 듣기: 말이 끝나면 자동으로 꺼져요", true);
+      if (VO.rec) {
+        try {
+          VO.rec.continuous = vcMode() === "cont";
+        } catch (e2) {
+        }
+      }
+      vcBarRender();
+    },
+    vcDraftGo() {
+      const t = (val("vcDraftIn") || "").trim();
+      VO.draft = null;
+      if (!t) {
+        vcBarRender();
+        return;
+      }
+      vcRunText(t);
+    },
+    vcDraftNo() {
+      VO.draft = null;
+      vcBarRender();
+      toast("실행하지 않았어요", true);
+    },
+    vcDraftAgain() {
+      VO.draft = null;
+      listen((t) => vcDraft(t));
+    },
+    vcUndo() {
+      const u = VO.undo;
+      if (!u) return;
+      const e2 = document.getElementById(u.id);
+      if (e2) {
+        e2.value = u.before;
+        e2.dispatchEvent(new Event("input", { bubbles: true }));
+        e2.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      VO.undo = null;
+      vcBarRender();
+      toast("받아쓰기 전으로 되돌렸어요", true);
+    },
+    vcUndoOk() {
+      VO.undo = null;
+      vcBarRender();
+    },
+    vcResClose() {
+      VO.res = null;
+      vcBarRender();
+    },
+    vcErrClose() {
+      VO.errShow = null;
+      vcBarRender();
     },
     vcRun() {
       const t = (val("vcText") || "").trim();
@@ -5956,8 +6040,11 @@ document.addEventListener("click", (e) => {
       vcRunText(el.dataset.t);
     },
     vcAns() {
-      el.classList.add("vcon");
-      listen((t) => vcRunText(t));
+      if (VO.on) {
+        vcStop("user");
+        return;
+      }
+      listen((t) => vcDraft(t));
     },
     vcYes() {
       setVoice(true);
@@ -5966,7 +6053,7 @@ document.addEventListener("click", (e) => {
       VO.cb = null;
       render();
       toast("음성 입력에 동의했어요. 이제 말씀하세요", true);
-      if (cb) listen(cb);
+      if (cb) listen(cb, VO.cbOpt);
     },
     vcNo() {
       sheet = VO.back;
@@ -5993,16 +6080,47 @@ document.addEventListener("click", (e) => {
     },
     dict() {
       const id2 = el.dataset.for;
-      el.classList.add("vcon");
+      if (VO.on) {
+        const same = VO.target && VO.target.id === id2;
+        vcStop("user");
+        if (same) return;
+      }
+      const e0 = document.getElementById(id2);
+      if (!e0) return;
+      const label = vcLabelOf(e0);
+      const before = e0.value;
+      VO.undo = null;
+      VO.draft = null;
+      VO.res = null;
+      VO.base = before;
+      try {
+        e0.scrollIntoView({ block: "center", behavior: "smooth" });
+      } catch (x) {
+      }
+      try {
+        e0.focus({ preventScroll: true });
+      } catch (x) {
+      }
       listen((t) => {
         const e2 = document.getElementById(id2);
-        if (e2) {
-          e2.value = (e2.value ? e2.value + " " : "") + t;
-          e2.dispatchEvent(new Event("change", { bubbles: true }));
-          e2.dispatchEvent(new Event("input", { bubbles: true }));
-          toast("받아썼어요: " + t, true);
-        }
-      });
+        if (!e2) return;
+        e2.value = (VO.base ? VO.base + " " : "") + t;
+        VO.base = e2.value;
+        e2.dispatchEvent(new Event("change", { bubbles: true }));
+        e2.dispatchEvent(new Event("input", { bubbles: true }));
+        const prev = VO.undoAcc && VO.undoAcc.id === id2 ? VO.undoAcc.text + " " : "";
+        VO.undoAcc = { id: id2, text: prev + t };
+        VO.undo = { id: id2, before, text: VO.undoAcc.text, label };
+        if (vcMode() !== "cont") toast("받아썼어요: " + t, true);
+      }, { target: { id: id2, label }, onInterim: (int) => {
+        const e2 = document.getElementById(id2);
+        if (e2) e2.value = (VO.base ? VO.base + " " : "") + int;
+      }, onEnd: () => {
+        const e2 = document.getElementById(id2);
+        if (e2 && VO.base != null) e2.value = VO.base;
+        VO.base = null;
+        VO.undoAcc = null;
+      } });
     },
     sayTbm() {
       const t = el.dataset.id ? S.tbm[el.dataset.id] : tbmOf(sess.site);
@@ -11209,7 +11327,7 @@ function shortTxt(t, n) {
   t = String(t || "");
   return t.length > (n || 22) ? t.slice(0, n || 22) + "…" : t;
 }
-const VO = { rec: null, on: false, last: "", out: "", pending: null };
+const VO = { rec: null, on: false, last: "", out: "", pending: null, target: null, interim: "", draft: null, undo: null, res: null, endInfo: null, errShow: null };
 function micBtn(id) {
   return '<button class="mic" type="button" data-act="dict" data-for="'.concat(id, '" aria-label="말로 입력">🎤 말로 입력</button>');
 }
@@ -11258,9 +11376,38 @@ function setVoice(on) {
   logAccess(on ? "음성 입력 동의" : "음성 입력 동의 철회", sess.name, false);
   persist();
 }
-function listen(cb) {
+const VERR = { "not-allowed": "마이크 권한이 꺼져 있어요", "service-not-allowed": "이 브라우저에서 음성 인식이 막혀 있어요", "no-speech": "소리가 들리지 않았어요. 다시 눌러 말씀해 주세요", "audio-capture": "마이크를 찾을 수 없어요. 이어폰·마이크 연결을 확인해 주세요", "network": "인터넷 연결이 불안정해 음성 인식이 끊겼어요", "aborted": "음성 인식이 중단됐어요", "unsupported": "이 브라우저는 음성 인식을 지원하지 않아요", "start": "음성 인식을 시작하지 못했어요" };
+function vcMode() {
+  try {
+    return localStorage.getItem("winsafe_vcmode") === "cont" ? "cont" : "auto";
+  } catch (e) {
+    return "auto";
+  }
+}
+function vcLabelOf(e) {
+  if (!e) return "입력란";
+  const lab = e.closest && e.closest("label");
+  let t = "";
+  if (lab) {
+    for (const n of lab.childNodes) {
+      if (n.nodeType === 3 && n.textContent.trim()) {
+        t = n.textContent.trim();
+        break;
+      }
+    }
+  }
+  t = t || e.getAttribute("placeholder") || e.getAttribute("aria-label") || "입력란";
+  return String(t).replace(/\s+/g, " ").slice(0, 30);
+}
+function vcErr(code) {
+  VO.errShow = { code, ts: now() };
+  vcBarRender();
+}
+function listen(cb, opt) {
+  opt = opt || {};
   if (!voiceOk()) {
     VO.cb = cb;
+    VO.cbOpt = opt;
     VO.back = sheet ? cl(sheet) : null;
     sheet = { type: "voiceConsent" };
     render();
@@ -11268,7 +11415,12 @@ function listen(cb) {
   }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) {
+    vcErr("unsupported");
     toast("이 브라우저는 음성 인식이 안 돼요. 입력칸을 누르고 키보드의 🎤(받아쓰기)로 말해도 돼요", true);
+    return false;
+  }
+  if (VO.on) {
+    vcStop("user");
     return false;
   }
   try {
@@ -11278,26 +11430,182 @@ function listen(cb) {
     }
     const r = new SR();
     r.lang = "ko-KR";
-    r.interimResults = false;
+    r.interimResults = true;
+    r.continuous = vcMode() === "cont";
     r.maxAlternatives = 1;
+    VO.target = opt.target || null;
+    VO.interim = "";
+    VO.endInfo = null;
+    VO.errShow = null;
+    VO.err = null;
+    VO.startTs = now();
+    VO.lastHeard = now();
+    VO.stopReq = 0;
+    VO.opt = opt;
     r.onresult = (e) => {
-      cb(e.results[0][0].transcript);
+      let fin = "", int = "";
+      for (let k = e.resultIndex; k < e.results.length; k++) {
+        const x = e.results[k];
+        if (x.isFinal) fin += x[0].transcript;
+        else int += x[0].transcript;
+      }
+      VO.interim = int;
+      VO.lastHeard = now();
+      if (opt.onInterim) opt.onInterim(int);
+      if (fin.trim()) {
+        VO.heard = true;
+        cb(fin.trim());
+        if (!r.continuous) {
+          VO.stopReq = "auto";
+          try {
+            r.stop();
+          } catch (x) {
+          }
+        }
+      }
+      vcBarRender();
     };
-    r.onerror = (e) => toast(e.error === "not-allowed" ? "마이크 사용을 허용해 주세요" : "잘 못 들었어요. 다시 말해 주세요");
+    r.onerror = (e) => {
+      VO.err = e.error || "start";
+      if (e.error !== "aborted" || !VO.stopReq) vcErr(VO.err);
+    };
     r.onend = () => {
+      if (VO.rec && VO.rec !== r) return;
+      clearInterval(VO.tick);
       VO.on = false;
+      VO.rec = null;
+      VO.interim = "";
+      VO.endInfo = { ts: now(), why: VO.err || VO.stopReq || "auto" };
+      VO.err = null;
+      VO.stopReq = 0;
+      if (opt.onEnd) opt.onEnd();
       document.querySelectorAll(".vcon").forEach((b) => b.classList.remove("vcon"));
+      vcBarRender();
+      const st = VO.endInfo;
+      setTimeout(() => {
+        if (!VO.on && VO.endInfo === st) {
+          VO.endInfo = null;
+          vcBarRender();
+        }
+      }, 7e3);
     };
     r.start();
     VO.rec = r;
     VO.on = true;
-    toast("🎤 듣고 있어요… 말씀하세요", true);
+    VO.heard = false;
+    clearInterval(VO.tick);
+    VO.tick = setInterval(() => {
+      if (!VO.on) {
+        clearInterval(VO.tick);
+        return;
+      }
+      if (now() - VO.startTs > 18e4) vcStop("max");
+      else if (now() - VO.lastHeard > 4e4) vcStop("idle");
+      else vcBarRender();
+    }, 1e3);
+    vcBarRender();
     return true;
   } catch (e) {
-    toast("음성 인식을 시작할 수 없어요");
+    vcErr("start");
     return false;
   }
 }
+function vcStop(why) {
+  const r = VO.rec;
+  if (!r) {
+    VO.on = false;
+    vcBarRender();
+    return;
+  }
+  VO.stopReq = why || "user";
+  try {
+    r.stop();
+  } catch (e) {
+  }
+  setTimeout(() => {
+    if (VO.rec === r) {
+      try {
+        r.abort();
+      } catch (e) {
+      }
+      clearInterval(VO.tick);
+      VO.on = false;
+      VO.rec = null;
+      VO.interim = "";
+      VO.endInfo = { ts: now(), why: "forced" };
+      if (VO.opt && VO.opt.onEnd) VO.opt.onEnd();
+      vcBarRender();
+    }
+  }, 2e3);
+}
+const VSCR = { raQuick: "5분 수시평가", sangsi: "상시평가", raNew: "최초평가 작성", sups: "관리감독자 지정", reward: "안전 점수·포상", payroll: "출역·임금 집계", evidence: "증빙 문서함" };
+const VSHT = { raWorker: "위험성평가 확인", doc: "공지·자료", raCard: "평가표 (현장 확인)", ra: "위험성평가표", item: "신고·조치", voice: "음성 비서", pin: "본인 확인(인증번호)" };
+function vcWhere() {
+  if (sheet && sheet.type && sheet.type !== "voice") return VSHT[sheet.type] || sheet.type;
+  if (page) return VSCR[page] || page;
+  const t = (roleTabs().find((x) => x[0] === tab) || [])[1];
+  return t || "";
+}
+function vcBarRender() {
+  const b = document.getElementById("vcBar");
+  if (!b) return;
+  const ck = [sess && sess.name, sess && sess.role, tab, page, sheet && sheet.type].join("|");
+  if (VO.ctxKey !== ck) {
+    if (VO.ctxKey !== void 0 && !VO.on) {
+      VO.undo = null;
+      VO.draft = null;
+      if (!(sheet && sheet.type === "voice") && VO.resKey !== ck) VO.res = null;
+      VO.endInfo = null;
+    }
+    VO.ctxKey = ck;
+  }
+  const hb = document.getElementById("micBtn");
+  if (hb) {
+    hb.classList.toggle("micon", !!VO.on);
+    hb.innerHTML = VO.on ? '<span class="vcdot"></span>' : "🎤";
+    hb.setAttribute("aria-label", VO.on ? "마이크 켜짐 · 눌러서 끄기" : "마이크 꺼짐 · 음성 비서 열기");
+    hb.title = VO.on ? "마이크 켜짐 (누르면 꺼짐)" : "마이크 꺼짐";
+  }
+  document.querySelectorAll("button.mic").forEach((x) => {
+    const act = VO.on && VO.target && VO.target.id === x.dataset.for;
+    x.classList.toggle("micon", !!act);
+    x.innerHTML = act ? '<span class="vcdot"></span> 받아쓰기 끄기' : "🎤 말로 입력";
+    x.setAttribute("aria-pressed", act ? "true" : "false");
+  });
+  document.querySelectorAll(".vctarget").forEach((e) => e.classList.remove("vctarget"));
+  if (VO.on && VO.target) {
+    const e = document.getElementById(VO.target.id);
+    if (e) e.classList.add("vctarget");
+  }
+  const tm = (t) => {
+    const d = new Date(t);
+    return [d.getHours(), d.getMinutes(), d.getSeconds()].map((v) => String(v).padStart(2, "0")).join(":");
+  };
+  let h = "";
+  if (VO.on) {
+    const sec = Math.max(0, Math.round((now() - VO.startTs) / 1e3));
+    h += '<div class="vcbar on" role="status"><div class="row"><span class="vcdot"></span><b>마이크 켜짐 · 듣는 중</b><span class="muted small">'.concat(sec, '초</span><button class="sp vcoff" data-act="vcOff">■ 끄기</button></div><div class="small">').concat(VO.target ? "📝 받아쓰는 곳: <b>" + esc(VO.target.label) + "</b> (주황 테두리)" : "🗣 음성 명령 · 말이 끝나면 확인 후 실행", '</div><div class="small muted">').concat(vcMode() === "cont" ? "계속 듣기: ■ 끄기를 눌러야 꺼져요 (40초 조용하면 자동 꺼짐)" : "한 번 말하면 자동으로 꺼져요", ' · <a data-act="vcModeT">').concat(vcMode() === "cont" ? "한 번만 듣기로" : "계속 듣기로", "</a></div>").concat(VO.interim ? '<div class="vcint">“'.concat(esc(VO.interim), "…”</div>") : '<div class="muted small">말씀하세요…</div>', "</div>");
+  } else if (VO.endInfo) {
+    const w = VO.endInfo.why;
+    h += '<div class="vcbar off" role="status"><b>⏹ 마이크 꺼짐</b> <span class="small">음성 수집이 중단됐어요 · '.concat(tm(VO.endInfo.ts)).concat(w === "idle" ? " · 40초 동안 말이 없어 자동 종료" : w === "max" ? " · 3분이 지나 자동 종료" : w === "forced" ? " · 강제 종료" : w === "hidden" ? " · 화면을 벗어나 종료" : w === "user" ? " · 직접 끔" : "", "</span></div>");
+  }
+  if (VO.draft && !VO.on) h += '<div class="vcbar draft"><div class="row"><b>🗣 들은 말 확인</b><button class="sp ghost" data-act="vcDraftNo">취소</button></div><input id="vcDraftIn" value="'.concat(esc(VO.draft.text), '" aria-label="들은 말 (고칠 수 있어요)"><div class="grid2"><button class="pri" data-act="vcDraftGo">▶ 이대로 실행</button><button data-act="vcDraftAgain">🎤 다시 말하기</button></div><div class="muted small">잘못 들었으면 글자를 고친 뒤 실행하세요.').concat(VO.draft.where ? " · 실행할 곳: " + esc(VO.draft.where) : "", "</div></div>");
+  if (VO.undo && !VO.on) h += '<div class="vcbar done"><div class="row"><b>✓ 받아썼어요</b><span class="small">→ '.concat(esc(VO.undo.label), '</span></div><div class="vcint">“').concat(esc(VO.undo.text), '”</div><div class="grid2"><button data-act="vcUndo">↺ 되돌리기</button><button class="pri" data-act="vcUndoOk">확인</button></div><div class="muted small">입력란에서 바로 고칠 수 있어요. 저장·상신은 화면의 버튼으로 해요.</div></div>');
+  if (VO.res && !VO.on && !(sheet && sheet.type === "voice")) h += '<div class="vcbar done"><div class="row"><b>✓ 실행했어요</b><button class="sp ghost" data-act="vcResClose">닫기</button></div><div class="small">🗣 “'.concat(esc(VO.res.text), "”</div>").concat(VO.res.where ? '<div class="small">📂 화면: <b>'.concat(esc(VO.res.where), "</b></div>") : "").concat(VO.res.say ? '<div class="small">🔊 '.concat(esc(VO.res.say), "</div>") : "", "</div>");
+  if (VO.errShow) {
+    const c = VO.errShow.code;
+    h += '<div class="vcbar err" role="alert"><div class="row"><b>⚠ '.concat(esc(VERR[c] || "음성 인식 오류: " + c), '</b><button class="sp ghost" data-act="vcErrClose">닫기</button></div>').concat(c === "not-allowed" || c === "service-not-allowed" ? '<div class="small">· PC 크롬: 주소창 왼쪽 자물쇠(🔒) → 마이크 → 허용 → 새로고침<br>· 안드로이드 크롬: ⋮ → 설정 → 사이트 설정 → 마이크 → 허용<br>· 아이폰: 설정 → Safari(또는 크롬) → 마이크 → 허용</div>' : c === "unsupported" ? '<div class="small">입력칸을 누르고 키보드의 🎤(받아쓰기)를 쓰거나, 손으로 입력해 주세요. 크롬·사파리 최신 버전에서 음성 인식이 돼요.</div>' : "", '<div class="muted small">마이크 없이도 모든 기능을 손으로 똑같이 쓸 수 있어요.</div></div>');
+  }
+  b.innerHTML = h;
+  b.hidden = !h;
+  try {
+    document.body.style.paddingBottom = h ? b.offsetHeight + 24 + "px" : "";
+  } catch (x) {
+  }
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && VO.on) vcStop("hidden");
+});
 function txtRa(r, max) {
   const rows = r.rows.slice().sort((a, b) => gradeOf(b.f, b.s) - gradeOf(a.f, a.s));
   const hot = rows.filter((x) => gradeOf(x.f, x.s) === 3);
@@ -11316,7 +11624,7 @@ const VEX = {
 };
 function voiceSheet() {
   const ex = VEX[sess.role] || VEX.worker;
-  return '<div class="row"><h2>🎤 음성 비서</h2><button class="sp" data-act="closeSheet">닫기</button></div>\n <button class="pri rcbig '.concat(VO.on ? "vcon" : "", '" style="text-align:center;font-size:22px" data-act="vcListen">🎤 눌러서 말하기</button>\n <div class="muted small">').concat(srAvail() ? "버튼을 누르고 또박또박 말씀하세요. 시끄러운 곳에서는 휴대폰을 입 가까이 대 주세요." : "이 브라우저는 음성 인식이 안 돼요. 아래 칸을 누르고 키보드의 🎤(받아쓰기)로 말해도 돼요.", '</div>\n <div class="row"><input id="vcText" placeholder="말 대신 글로 입력해도 돼요"><button data-act="vcRun">실행</button></div>\n <div class="muted small">').concat(voiceOk() ? '음성 입력 동의함 · <a class="small" data-act="vcWithdraw">동의 철회</a> · 목소리는 저장하지 않아요' : "음성 입력은 처음 🎤를 누를 때 안내·동의 후 사용해요 (동의 안 해도 글로 모두 가능)", "</div>\n ").concat(VO.last ? '<div class="card"><div class="muted">들은 말</div><b>“'.concat(esc(VO.last), "”</b></div>") : "").concat(VO.out ? '<div class="card">'.concat(VO.out, "</div>") : "", '\n <div class="card"><h3>이렇게 말해 보세요</h3><div class="list">').concat(ex.map((e) => '<button class="li click" style="text-align:left" data-act="vcEx" data-t="'.concat(esc(e), '">🗣 ').concat(esc(e), "</button>")).join(""), '</div><div class="muted small">보내기·저장 같은 일은 화면에서 한 번 더 눌러야 실행돼요 (잘못 알아들어도 안전).</div></div>');
+  return '<div class="row"><h2>🎤 음성 비서</h2><button class="sp" data-act="closeSheet">닫기</button></div>\n <button class="pri rcbig '.concat(VO.on ? "vcon" : "", '" style="text-align:center;font-size:22px" data-act="vcListen" aria-pressed="').concat(VO.on ? "true" : "false", '">').concat(VO.on ? "■ 듣는 중 · 눌러서 끄기" : "🎤 눌러서 말하기", '</button><div class="muted small">마이크는 기본으로 꺼져 있고, 누를 때만 켜져요. 말이 끝나면 들은 말을 보여 드리고, <b>▶ 이대로 실행</b>을 눌러야 실행돼요.</div>\n <div class="muted small">').concat(srAvail() ? "버튼을 누르고 또박또박 말씀하세요. 시끄러운 곳에서는 휴대폰을 입 가까이 대 주세요." : "이 브라우저는 음성 인식이 안 돼요. 아래 칸을 누르고 키보드의 🎤(받아쓰기)로 말해도 돼요.", '</div>\n <div class="row"><input id="vcText" placeholder="말 대신 글로 입력해도 돼요"><button data-act="vcRun">실행</button></div>\n <div class="muted small">').concat(voiceOk() ? '음성 입력 동의함 · <a class="small" data-act="vcWithdraw">동의 철회</a> · 목소리는 저장하지 않아요' : "음성 입력은 처음 🎤를 누를 때 안내·동의 후 사용해요 (동의 안 해도 글로 모두 가능)", "</div>\n ").concat(VO.last ? '<div class="card"><div class="muted">들은 말</div><b>“'.concat(esc(VO.last), "”</b></div>") : "").concat(VO.out ? '<div class="card">'.concat(VO.out, "</div>") : "", '\n <div class="card"><h3>이렇게 말해 보세요</h3><div class="list">').concat(ex.map((e) => '<button class="li click" style="text-align:left" data-act="vcEx" data-t="'.concat(esc(e), '">🗣 ').concat(esc(e), "</button>")).join(""), '</div><div class="muted small">보내기·저장 같은 일은 화면에서 한 번 더 눌러야 실행돼요 (잘못 알아들어도 안전).</div></div>');
 }
 function actClick(act, ds) {
   const b = document.createElement("button");
@@ -11625,16 +11933,38 @@ function vcmd(text) {
   if (R1(/도움|뭐\s*할\s*수|사용법|어떻게/)) return { say: "이렇게 말해 보세요. " + (VEX[role] || VEX.worker).slice(0, 4).join(". ") + "." };
   return { say: "잘 못 알아들었어요. 예를 들면, " + (VEX[role] || VEX.worker).slice(0, 2).join(", ") + " 처럼 말씀해 주세요." };
 }
+function vcDraft(t) {
+  VO.draft = { text: t, where: vcWhere() };
+  VO.last = t;
+  const vt = document.getElementById("vcText");
+  if (vt) vt.value = t;
+  vcBarRender();
+}
 function vcRunText(t) {
   VO.last = t;
   VO.via = true;
+  VO.draft = null;
+  const w0 = vcWhere();
   let res;
   try {
     res = vcmd(t) || {};
   } finally {
     VO.via = false;
   }
-  VO.out = (res.html || "") + (res.say ? '<div class="muted small">🔊 '.concat(esc(res.say), "</div>") : "");
+  const w1 = vcWhere();
+  const where = w1 && w1 !== w0 ? w1 : "";
+  VO.out = (res.html || "") + (where ? '<div class="small">📂 열린 화면: <b>'.concat(esc(where), "</b></div>") : "") + (res.say ? '<div class="muted small">🔊 '.concat(esc(res.say), "</div>") : "");
+  VO.res = { text: t, where: where || (res.close ? w1 : ""), say: res.say || "" };
+  {
+    const rr = VO.res;
+    setTimeout(() => {
+      if (VO.res === rr) {
+        VO.res = null;
+        vcBarRender();
+      }
+    }, 1e4);
+  }
+  VO.resKey = [sess && sess.name, sess && sess.role, tab, page, res.close && sheet && sheet.type === "voice" && !res.keep ? null : sheet && sheet.type].join("|");
   if (res.say) say(res.say);
   if (res.close) {
     if (!res.keep && sheet && sheet.type === "voice") sheet = null;
