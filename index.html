@@ -1567,7 +1567,7 @@ const REQ10 = [["위험성평가 (근로자 참여 레벨업)", "회사 평가�
 const LEGACY = [["게시판", "☰ 게시판 → 안전보건 공지사항", "lib"], ["TBM (작성/진행중/종료)", "☰ TBM → TBM 탭 안 3칸", "tbm"], ["안전보건교육일지 (점검일지/정기교육/종료)", "☰ 안전보건교육일지", "edu"], ["근로계약서 (관리/일괄등록/노임기준 비교)", "☰ 근로계약서", "contracts"], ["작업관리 (팀/현장)", "☰ 작업관리", "work"], ["회원 (근로자/현장별/가입대기)", "☰ 회원", "members"], ["알림관리 (기기/푸시/알림톡)", "☰ 알림 관리", "notiflog"]];
 const REQ123 = [["메뉴 재정렬", "☰ 전체 메뉴를 큰 타일·검색으로 재정렬", "menu"], ["팀 관리", "작업관리에서 팀 추가·수정·근로자 배정", "work"], ["알림 3종", "회원별 기기 · 앱 푸시 · 알림톡 내역", "notiflog"], ["중처법 10개 항목", "시행령 제4·5조 10개 의무 점검·증빙", "duty"], ["위험성평가 사진", "평가표에 실시·TBM 전파 사진 첨부", "ra"], ["칭찬 화면", "완료 시 축하 카드·포인트·등급 표시", "home"], ["전자근로계약(필수 9항목·교부·본인 확인·판 관리·3년 보관)", "서명 기록·문서번호·교부·판(v2…)·종료 후 3년 보관·파기 검토·열람 기록", "contracts"], ["작업중지 오남용 방지·실명 신고(익명 삭제·상황 선택·관리자 판정·점수 조정)", "익명 삭제, 홈 1.5초 꾹 → 상황 칩 즉시 요청, 관리자 급박 판정, 요청 0점·판정 시 점수", "home"], ["건강검진 수검 관리", "수검 요청·확인서(결과 제외)·현황 타일·근로자 알림", "health"], ["중간관리자 동기부여(업무 부담 완화·성취감·인정)", "근로자 고마워요 · 대표 응원 · 성장 현장 배지 · 관리자 칭찬(누적 건수)", "home"], ["최고관리자 구성(대표이사=CSO, 안전보건실장)·결재 라인 설정", "최고관리자 2명·역할별 탭·결재 라인 끝 통일·☰ 설정에서 단계·직책 편집", "settings"]];
 const CHEER_PRESETS = ["수고 많으십니다", "빠른 조치 감사합니다", "현장 안전 최고입니다"];
-const APP_VERSION = "v12.3.0";
+const APP_VERSION = "v12.3.1";
 (() => {
   const el = document.getElementById("appVer");
   if (el) el.textContent = "시연판 " + APP_VERSION;
@@ -5057,6 +5057,13 @@ document.addEventListener("change", (e) => {
   if (a === "hDue") {
     pick.hDue = t.value;
     render();
+  }
+  if (a === "sgStepSel") {
+    if (t.value) {
+      pick.sgStep = t.value;
+      render();
+    }
+    return;
   }
   if (a === "swSite") {
     sess.site = t.value;
@@ -9126,10 +9133,58 @@ document.addEventListener("click", (e) => {
         return;
       }
       g.zones = val("sgZones") || g.zones;
-      const it = { id: uid("i"), kind: "hazard", site: g.site, by: sess.name, cat: "기타", loc: g.zones || "", text: hz, ts: now(), status: "assigned", sev: gr === 3 ? 3 : 2, freq: gr === 1 ? 1 : 2, grade: gr, assignee: "", due: now() + 3 * D, act: ms, src: "상시평가", raDone: true, log: [{ ts: now(), m: "상시평가에서 발굴 · 조치 지시" }] };
-      S.items[it.id] = it;
-      g.rows.push({ hz, ms, grade: gr, itemId: it.id });
-      g.log.push({ ts: now(), m: "위험 발굴: " + hz });
+      if (g.rows.some((r) => r.hz === hz)) {
+        toast("이미 추가된 위험이에요");
+        return;
+      }
+      sgPush(g, hz, ms, gr, "직접");
+      pick.sgFree = false;
+      S.sangsi[g.id] = g;
+      persist();
+      render();
+    },
+    sgPick() {
+      const g = cl(S.sangsi[pick.sg]);
+      if (!g || g.step !== 0) return;
+      const c = sgCands(g, pick.sgStep || "rec").find((x) => x.key === el.dataset.k);
+      if (!c) return;
+      if (g.rows.some((r) => r.hz === c.hz)) {
+        toast("이미 추가된 위험이에요");
+        return;
+      }
+      g.zones = val("sgZones") || g.zones;
+      sgPush(g, c.hz, c.ms, +c.g || 2, "목록");
+      S.sangsi[g.id] = g;
+      persist();
+      toast("추가했어요 · 조치 추적에 등록", true);
+      render();
+    },
+    sgStep() {
+      pick.sgStep = el.dataset.v || "rec";
+      render();
+    },
+    sgFreeT() {
+      pick.sgFree = !pick.sgFree;
+      const b = document.getElementById("sgFreeBox");
+      if (b) {
+        b.style.display = pick.sgFree ? "" : "none";
+        el.textContent = (pick.sgFree ? "▼" : "▶") + " 목록에 없는 위험 직접 적기";
+        if (pick.sgFree) {
+          const h = document.getElementById("sgHz");
+          h && h.focus();
+        }
+      }
+    },
+    sgDelRow() {
+      const g = cl(S.sangsi[pick.sg]);
+      if (!g || g.step !== 0) return;
+      const i = g.rows.findIndex((r2) => hh(r2.hz) === el.dataset.k);
+      if (i < 0) return;
+      const r = g.rows[i];
+      const it = S.items[r.itemId];
+      if (it && it.status === "assigned" && it.src === "상시평가") delete S.items[r.itemId];
+      g.rows.splice(i, 1);
+      g.log.push({ ts: now(), m: "발굴 위험 빼기: " + r.hz });
       S.sangsi[g.id] = g;
       persist();
       render();
@@ -11019,9 +11074,62 @@ PAGES.sangsi = function() {
     return '<div class="sec">오늘 작업 근로자 (TBM 서명)</div><div class="chips">'.concat(A.map((w) => chip(w, 0)).join("") || '<span class="muted">오늘 TBM 서명자가 없어요</span>', "</div>").concat(edit || B.some((w) => g.parts.includes(w.name)) ? "<details ".concat(B.some((w) => g.parts.includes(w.name)) ? "open" : "", '><summary class="muted small">다른 근로자 (사유 필요)</summary><div class="chips">').concat(B.map((w) => chip(w, 1)).join(""), "</div></details>") : "").concat(Object.entries(g.pwReason || {}).filter(([n]) => g.parts.includes(n)).map(([n, x]) => '<div class="muted small">※ '.concat(esc(n), ": ").concat(esc(x), "</div>")).join(""));
   })(), '\n <div class="muted">참여 확인 ').concat(confN, "/").concat(g.parts.length, "명").concat(g.parts.filter((n) => g.conf[n] && g.conf[n].op).map((n) => "<br>💬 ".concat(esc(n), ": ").concat(esc(g.conf[n].op))).join(""), "</div>\n ").concat(edit && g.parts.length ? '<button data-act="sgAsk">참여 확인 요청 보내기</button>' : "", '</div>\n <div class="card"><div class="sec">3. 발굴 위험 · 개선 대책 (').concat(g.rows.length, ')</div><div class="list">').concat(g.rows.map((x) => {
     const it = S.items[x.itemId];
-    return '<div class="li"><span>'.concat(stars(x.grade), '</span><div class="t"><b>').concat(esc(x.hz), '</b><div class="muted">대책: ').concat(esc(x.ms)).concat(it ? " · 조치 추적 " + statusName(it) : "", "</div></div></div>");
-  }).join("") || '<div class="muted">아직 없어요.</div>', "</div>\n ").concat(edit ? '<div class="grid2"><input id="sgHz" placeholder="위험요인"><input id="sgMs" placeholder="개선 대책"></div><div class="row"><select id="sgGr"><option value="3">상 ★★★</option><option value="2" selected>중 ★★</option><option value="1">하 ★</option></select><button data-act="sgAddRow">추가 (조치 추적에 자동 등록)</button></div>' : "", "</div>"), "\n ").concat(edit ? "".concat(!can2 && !g.ext ? '<div class="note">상신 조건: 구역 입력 · 사진 1장 이상 · 참여 근로자 '.concat(sgMin(), "명 이상 참여 확인</div>") : "", '<button class="pri wide" data-act="sgSubmit" ').concat(can2 ? "" : "disabled", ">본사 확인 요청 (안전보건실장)</button>") : "", "\n ").concat(g.step === 1 ? (isSafetyDir() || /CSO|대표이사/.test(myPos())) && g.by !== sess.name ? safeBtn("본사 확인 (" + esc(myPos()) + ")", 'data-act="sgApprove"', "wide") : '<div class="muted">안전보건실장 확인 대기</div>' : "", '\n <div class="log"><b>기록</b>').concat(g.log.map((l) => "<span>".concat(dstr(l.ts), " ").concat(hm(l.ts), " · ").concat(esc(l.m), "</span>")).join(""), "</div>");
+    return '<div class="li"><span>'.concat(stars(x.grade), '</span><div class="t"><b>').concat(esc(x.hz), '</b><div class="muted">대책: ').concat(esc(x.ms)).concat(it ? " · 조치 추적 " + statusName(it) : "", "</div></div>").concat(edit ? '<button class="ghost" data-act="sgDelRow" data-k="'.concat(esc(hh(x.hz)), '">빼기</button>') : "", "</div>");
+  }).join("") || '<div class="muted">아직 없어요. 아래 목록에서 눌러 추가하세요.</div>', "</div>\n ").concat(edit ? sgPickCard(g) : "", "</div>"), "\n ").concat(edit ? "".concat(!can2 && !g.ext ? '<div class="note">상신 조건: 구역 입력 · 사진 1장 이상 · 참여 근로자 '.concat(sgMin(), "명 이상 참여 확인</div>") : "", '<button class="pri wide" data-act="sgSubmit" ').concat(can2 ? "" : "disabled", ">본사 확인 요청 (안전보건실장)</button>") : "", "\n ").concat(g.step === 1 ? (isSafetyDir() || /CSO|대표이사/.test(myPos())) && g.by !== sess.name ? safeBtn("본사 확인 (" + esc(myPos()) + ")", 'data-act="sgApprove"', "wide") : '<div class="muted">안전보건실장 확인 대기</div>' : "", '\n <div class="log"><b>기록</b>').concat(g.log.map((l) => "<span>".concat(dstr(l.ts), " ").concat(hm(l.ts), " · ").concat(esc(l.m), "</span>")).join(""), "</div>");
 };
+function sgCodes(sid) {
+  const gg = (S.sites[sid] || {}).g;
+  return Object.keys(LIB).filter((c) => LIB[c] && LIB[c].h && (!gg || !LIB[c].g || LIB[c].g === gg));
+}
+function sgRecentCodes(sid) {
+  const t0 = now() - 14 * D;
+  const L = [];
+  Object.values(S.tbm).filter((t) => t.site === sid && (t.ts || 0) >= t0).sort((a, b) => (b.ts || 0) - (a.ts || 0)).forEach((t) => (t.steps || []).forEach((c) => {
+    if (LIB[c] && !L.includes(c)) L.push(c);
+  }));
+  return L;
+}
+function sgPrevYm(ym) {
+  const [y, m] = ym.split("-").map(Number);
+  const d = new Date(y, m - 2, 1);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+}
+function sgCands(g, mode) {
+  const out = [];
+  const seen = /* @__PURE__ */ new Set();
+  const add = (o) => {
+    if (!o.hz || seen.has(o.hz)) return;
+    seen.add(o.hz);
+    o.key = hh(o.src + "|" + o.hz);
+    out.push(o);
+  };
+  if (!mode || mode === "rec") {
+    items(g.site).filter((i) => i.kind === "hazard" && i.src !== "상시평가" && !["done", "closed", "완료"].includes(i.status)).slice(0, 8).forEach((i) => add({ src: "근로자 신고", hz: i.text || "근로자 신고 위험", ms: i.act || "신고 내용 확인 후 조치", g: +i.grade || 3 }));
+    const pg = sangsiOf(g.site, sgPrevYm(g.ym));
+    (pg && pg.rows || []).forEach((r) => add({ src: "지난달 상시평가", hz: r.hz, ms: r.ms, g: +r.grade || 2 }));
+    const rc = sgRecentCodes(g.site);
+    tbmItems(rc.length ? rc : sgCodes(g.site).slice(0, 3)).filter((h) => h.g >= 3).slice(0, 12).forEach((h) => add({ src: h.step, hz: h.hz, ms: h.ms, g: h.g }));
+  } else tbmItems([mode]).forEach((h) => add({ src: h.step, hz: h.hz, ms: h.ms, g: h.g }));
+  return out;
+}
+function sgPickCard(g) {
+  const mode = pick.sgStep || "rec";
+  const rc = sgRecentCodes(g.site);
+  const all = sgCodes(g.site);
+  const C = sgCands(g, mode);
+  const have = new Set(g.rows.map((r) => r.hz));
+  const chip = (v, t) => '<button class="chip '.concat(mode === v ? "on" : "", '" data-act="sgStep" data-v="').concat(esc(v), '">').concat(esc(t), "</button>");
+  return '<div class="sec" style="margin-top:10px">목록에서 고르기 <span class="muted small">눌러서 추가 · 대책과 등급은 자동으로 들어가요</span></div>\n <div class="chips">'.concat(chip("rec", "추천")).concat(rc.map((c) => chip(c, LIB[c].n)).join(""), '</div>\n <label class="f">다른 작업단계<select id="sgStepSel" data-act="sgStepSel"><option value="">작업단계 고르기</option>').concat(all.map((c) => '<option value="'.concat(c, '" ').concat(mode === c ? "selected" : "", ">").concat(esc(LIB[c].n), "</option>")).join(""), '</select></label>\n <div class="list" id="sgPickList">').concat(C.map((c) => {
+    const on = have.has(c.hz);
+    return '<div class="li'.concat(on ? "" : " click", '" ').concat(on ? "" : 'data-act="sgPick" data-k="'.concat(c.key, '"'), "><span>").concat(stars(c.g), '</span><div class="t"><b>').concat(esc(c.hz), '</b><div class="muted">대책: ').concat(esc(c.ms), " · ").concat(esc(c.src), "</div></div>").concat(on ? '<span class="pill ok">추가됨</span>' : '<span class="pill">+ 추가</span>', "</div>");
+  }).join("") || '<div class="muted">이 단계에 고를 항목이 없어요. 아래에서 직접 적어 주세요.</div>', '</div>\n <button class="ghost" data-act="sgFreeT" style="margin-top:6px">').concat(pick.sgFree ? "▼" : "▶", ' 목록에 없는 위험 직접 적기</button>\n <div id="sgFreeBox" style="').concat(pick.sgFree ? "" : "display:none", '"><div class="grid2"><input id="sgHz" placeholder="위험요인"><input id="sgMs" placeholder="개선 대책"></div><div class="row"><select id="sgGr"><option value="3">상 ★★★</option><option value="2" selected>중 ★★</option><option value="1">하 ★</option></select><button data-act="sgAddRow">추가 (조치 추적에 자동 등록)</button></div></div>');
+}
+function sgPush(g, hz, ms, gr, how) {
+  const it = { id: uid("i"), kind: "hazard", site: g.site, by: sess.name, cat: "기타", loc: g.zones || "", text: hz, ts: now(), status: "assigned", sev: gr === 3 ? 3 : 2, freq: gr === 1 ? 1 : 2, grade: gr, assignee: "", due: now() + 3 * D, act: ms, src: "상시평가", raDone: true, log: [{ ts: now(), m: "상시평가에서 발굴 · 조치 지시" }] };
+  S.items[it.id] = it;
+  g.rows.push({ hz, ms, grade: gr, itemId: it.id, how: how || "직접" });
+  g.log.push({ ts: now(), m: "위험 발굴" + (how === "목록" ? "(목록 선택)" : "") + ": " + hz });
+}
 function sgExtOk(g) {
   const x = g.ext || {};
   return !!((x.org || "").trim() && x.date && x.fid && (x.note || "").trim().length >= 10);
