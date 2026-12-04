@@ -1367,7 +1367,7 @@ const REQ123=[['메뉴 재정렬','☰ 전체 메뉴를 큰 타일·검색으로
 const CHEER_PRESETS=['수고 많으십니다','빠른 조치 감사합니다','현장 안전 최고입니다'];
 
 /* ================= 저장소 ================= */
-const APP_VERSION='v11.3.2';
+const APP_VERSION='v11.3.3';
 (()=>{const el=document.getElementById('appVer');if(el)el.textContent='시연판 '+APP_VERSION})();
 const HEALTH_TYPES=['일반 건강진단','특수 건강진단','배치 전 건강진단'];
 const HEALTH_METHODS=[['photo','📷 앱 사진 확인'],['paper','📄 종이 확인서 받음'],['list','🏥 검진기관 명단 대조']];
@@ -1564,7 +1564,7 @@ function ensureContracts(){if(!S.contractSettings||!S.contractSettings.wages)S.c
   if(k.signedTs&&!k.sign&&k.status!=='서명대기')k.sign=makeDemoSign(k,k.signedTs,w&&w.phone4)})}
 function defaultApprovalLines(){return{initial:['공사PM','안전보건실장','대표이사(CSO)'],adhoc:['근로자','현장소장','현장PM'],edu:['안전보건실장','대표이사(CSO)'],duty:['안전보건실장','대표이사(CSO)']}}
 function defaultTitles(){return['현장소장','공사PM','현장PM','안전관리자','안전보건실장','대표이사(CSO)','안전팀장','안전보건사원']}
-function ensureApprovalConfig(){const d=defaultApprovalLines();if(!S.approvalLines)S.approvalLines=d;else['initial','adhoc','edu','duty'].forEach(k=>{if(!S.approvalLines[k]||!S.approvalLines[k].length)S.approvalLines[k]=d[k]});if(!S.titles||!S.titles.length)S.titles=defaultTitles();if(!S.ranks||!S.ranks.length)S.ranks=defaultRanks();if(!S.workerRoles||!S.workerRoles.length)S.workerRoles=['근로자','작업반장','기능공'];Object.values(S.workers||{}).forEach(w=>{if(w&&!w.pin)w.pin='1234'});['sangsi','partReq','chgPlans','accidents','orders','partners','pEvals','drills','emerg','goals','budget','mgrEvals','staffing','committee','compliance'].forEach(c=>{if(!S[c])S[c]={}});if(!S.pCriteria||!S.pCriteria.length)S.pCriteria=defaultPCriteria();if(!S.meCriteria||!S.meCriteria.length)S.meCriteria=defaultMeCriteria();if(!S.compItems||!S.compItems.length)S.compItems=defaultCompItems();if(!S.org)S.org={applies:'확인 필요',members:[]};if(!S.designations)S.designations={책임자:[],감독자:[]};if(!S.perms)S.perms={};Object.values(S.managers||{}).forEach(m=>{if(m&&m.rank==null)m.rank=defRank(m.pos)})}
+function ensureApprovalConfig(){const d=defaultApprovalLines();if(!S.approvalLines)S.approvalLines=d;else['initial','adhoc','edu','duty'].forEach(k=>{if(!S.approvalLines[k]||!S.approvalLines[k].length)S.approvalLines[k]=d[k]});if(!S.titles||!S.titles.length)S.titles=defaultTitles();if(!S.ranks||!S.ranks.length)S.ranks=defaultRanks();if(!S.workerRoles||!S.workerRoles.length)S.workerRoles=['근로자','작업반장','기능공'];Object.values(S.workers||{}).forEach(w=>{if(w&&!w.pin&&!w.pinH)w.pin='1234';if(w&&w.pin&&!w.pinH)pinSet(w,w.pin)});['sangsi','partReq','chgPlans','accidents','orders','partners','pEvals','drills','emerg','goals','budget','mgrEvals','staffing','committee','compliance'].forEach(c=>{if(!S[c])S[c]={}});if(!S.pCriteria||!S.pCriteria.length)S.pCriteria=defaultPCriteria();if(!S.meCriteria||!S.meCriteria.length)S.meCriteria=defaultMeCriteria();if(!S.compItems||!S.compItems.length)S.compItems=defaultCompItems();if(!S.org)S.org={applies:'확인 필요',members:[]};if(!S.designations)S.designations={책임자:[],감독자:[]};if(!S.perms)S.perms={};Object.values(S.managers||{}).forEach(m=>{if(m&&m.rank==null)m.rank=defRank(m.pos)})}
 function defaultRanks(){return['사원','주임','대리','과장','차장','부장','상무','전무','대표이사']}
 function defRank(p){p=String(p||'');return /대표이사/.test(p)?'대표이사':/실장/.test(p)?'상무':/소장/.test(p)?'부장':/PM/.test(p)?'차장':''}
 function alines(){ensureApprovalConfig();return S.approvalLines}
@@ -1925,7 +1925,7 @@ function vLogin(){const r=pick.role||'worker';const sites=Object.values(S.sites)
  <button class="pri wide" data-act="login">들어가기</button>
  <div class="muted" style="font-size:12px;margin-top:8px">WIN SAFE 시연판 · ${APP_VERSION}</div></div>
  <div class="card"><h3>시연 순서 (약 8분)</h3><div class="list small">
- ${['소장: TBM 작성 → 작업 변경 여부 선택 → 평가가 없으면 \'평가 대기\' (작업 시작 불가)','소장: 수시평가 → 항목별 확인 · ★★★ 조치 사진 → 상신 → TBM 자동 시작','근로자: 위험성평가 결과(★★★) 확인 → PIN으로 본인 확인 서명','근로자: 작업중지 1.5초 꾹 · 다칠 뻔했어요 보고 · 참여 요청','소장: 상시평가 (순회점검 사진 · 근로자 2명 참여 확인) → 본사 확인','대표: 대시보드 새 지표 → 중처법 관리대장 → 증빙 묶음 PDF'].map((s,i)=>`<div class="li"><span class="pill org">${i+1}</span><div class="t">${s}</div></div>`).join('')}
+ ${['소장: TBM 작성 → 작업 변경 여부 선택 → 평가가 없으면 \'평가 대기\' (작업 시작 불가)','소장: 수시평가 → 항목별 확인 · ★★★ 조치 사진 → 상신 → TBM 자동 시작','근로자: 위험성평가 결과(★★★) 확인 → 휴대폰 인증번호로 본인 확인 서명','근로자: 작업중지 1.5초 꾹 · 다칠 뻔했어요 보고 · 참여 요청','소장: 상시평가 (순회점검 사진 · 근로자 2명 참여 확인) → 본사 확인','대표: 대시보드 새 지표 → 중처법 관리대장 → 증빙 묶음 PDF'].map((s,i)=>`<div class="li"><span class="pill org">${i+1}</span><div class="t">${s}</div></div>`).join('')}
  </div><div class="muted">역할은 헤더 ☰ 또는 근로자 '내 정보'에서 로그아웃해 바꿉니다. 데이터는 이 기기에만 저장되며 모두 예시입니다.</div></div>
  <button class="ghost wide" data-act="showPrivacy">개인정보 처리방침</button>`}
 function vJoin(){const sid=decodeURIComponent(location.hash.slice(6));const s=S.sites[sid];
@@ -1933,7 +1933,7 @@ function vJoin(){const sid=decodeURIComponent(location.hash.slice(6));const s=S.
  return `<div class="card metal"><h2>현장 참여</h2><div><b>${esc(s.n)}</b></div><div class="muted">앱 설치·회원가입 없이 이름만 입력하면 오늘 TBM을 확인할 수 있습니다.</div>
  <label class="f">이름<input id="jnName" placeholder="예: 홍길동" autocomplete="name"></label>
  <label class="f">휴대폰 번호 (본인 확인)<input id="jnPh" inputmode="numeric" maxlength="13" placeholder="010-0000-0000" value="${esc(pick.jnPh||'')}"></label>
- <button data-act="jnCode">${pick.jnCode?'인증번호 다시 받기':'인증번호 받기'}</button>${pick.jnCode?`<label class="f">인증번호 6자리<input id="jnCodeIn" inputmode="numeric" maxlength="6" placeholder="문자로 받은 번호"></label>`:''}<div class="muted small">시연판: 인증번호를 화면에 보여 드려요. 실제는 서버 연동 시 문자로 발송.</div>
+ <button data-act="jnCode">${pick.jnCode?'인증번호 다시 받기':'인증번호 받기'}</button>${pick.jnCode?`<label class="f">인증번호 6자리<input id="jnCodeIn" inputmode="numeric" maxlength="6" placeholder="문자로 받은 번호"></label>`:''}<div class="muted small">시연판: 인증번호를 화면에 보여 드려요. 실제는 서버 연동 시 문자로 발송. 다른 현장에서 일했던 분도 같은 번호로 그대로 이어져요.</div>
  <label class="f">소속 업체<select id="jnCo">${COMPANIES.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label>
  ${consentBox({priv:'jnPriv',photo:'jnPhoto'})}
  <button class="pri wide" data-act="join">들어가기</button><button class="ghost" data-act="leaveJoin">시연 로그인으로</button></div>`}
@@ -2570,7 +2570,7 @@ function vSheet(){const T=sheet.type;
   else body='<div class="card">크롬 오른쪽 위 ⋮ → 앱 설치 (또는 홈 화면에 추가)</div>';
   return `<div class="row"><h2>앱 설치</h2></div>${body}<button class="wide" data-act="closeSheet">닫기</button>`}
  if(T==='qr')return `<div class="row"><h2>현장 QR</h2><button class="sp" data-act="closeSheet">닫기</button></div><div class="card" style="align-items:center"><div id="qrBox" style="background:#fff;padding:12px;border-radius:12px"></div><div class="muted" style="word-break:break-all">${esc(joinUrl())}</div><div class="muted">근로자는 폰 카메라로 찍고 이름만 입력하면 오늘 TBM을 확인합니다.</div></div>`;
- if(T==='sig')return `<div class="row"><h2>서명</h2><button class="sp" data-act="closeSheet">닫기</button></div><div class="muted">손가락으로 서명해 주세요. 한 번 등록하면 다음부터는 버튼만 누르면 됩니다.</div><canvas class="sig" id="sigPad" width="600" height="240"></canvas>${(me()||{}).pin?'':'<label class="f">서명 PIN 4자리 (서명할 때마다 본인 확인용)<input id="sigPin" type="password" inputmode="numeric" maxlength="4" placeholder="숫자 4자리"></label>'}<div class="grid2"><button data-act="sigClear">지우기</button>${safeBtn('서명 저장','data-act="sigSave"')}</div>`;
+ if(T==='sig')return `<div class="row"><h2>서명</h2><button class="sp" data-act="closeSheet">닫기</button></div><div class="muted">손가락으로 서명해 주세요. 한 번 등록하면 다음부터는 버튼만 누르면 됩니다.</div><canvas class="sig" id="sigPad" width="600" height="240"></canvas><div class="grid2"><button data-act="sigClear">지우기</button>${safeBtn('서명 저장','data-act="sigSave"')}</div>`;
  if(T==='privacyAck')return `<div class="row"><h2>개인정보 안내</h2><button class="sp" data-act="closeSheet">닫기</button></div>
  <div class="card"><div class="muted">서명을 처음 등록하기 전에 처리 안내를 확인해 주세요. 선택 항목은 동의하지 않아도 앱을 쓸 수 있습니다.</div>
  ${consentBox({priv:'ackPriv',photo:'ackPhoto'})}</div>
@@ -2671,7 +2671,7 @@ function raSheet(){const r=S.ra[sheet.id];if(!r)return '';const mgr=sess.role===
  const sel=(v,attr)=>edit?`<select ${attr} style="min-width:58px">${[3,2,1].map(x=>`<option value="${x}" ${x===v?'selected':''}>${LV[x]}</option>`).join('')}</select>`:`<b>${LV[v]||'-'}</b>`;
  let act='';if(edit)act=`<button class="pri wide" data-act="raSubmit">결재 상신 (${r.type==='수시'?'': '작성 → '}${line.join(' → ')})</button>`;
  if(myTurn)act=`${safeBtn(`${line[r.step-1]} 결재 (승인)`,'data-act="raNext"','wide')}<label class="f">반려 사유<input id="raRejectWhy" placeholder="사유를 꼭 적어 주세요"></label><button class="danger wide" data-act="raReject">반려</button>`;
- return `<div class="row"><h2>${r.type} 위험성평가표</h2><button class="sp" data-act="closeSheet">닫기</button></div>${raWorkerStep(r)?`<div class="banner warnb"><b>👷 근로자 참여 확인 ${(r.partWorkers||[]).filter(n=>(r.wOk||{})[n]).length}/${(r.partWorkers||[]).length||1}</b><div class="small">실제 작업 근로자가 각자 휴대폰에서 본인 확인(PIN) 후 의견을 남기면 다음 결재(${esc(line[r.step]||'')})로 넘어가요.</div>${(r.partWorkers||[]).length?`<div class="small">${r.partWorkers.map(n=>`${(r.wOk||{})[n]?'✅':'⏳'} ${esc(n)}${((r.wOk||{})[n]||{}).note?' · 💬 '+esc(r.wOk[n].note):''}`).join('<br>')}</div>`:''}${sess.role==='mgr'?`<div class="row"><button data-act="raWorkerRemind">미확인 근로자 다시 알림</button></div>`:''}</div>`:''}
+ return `<div class="row"><h2>${r.type} 위험성평가표</h2><button class="sp" data-act="closeSheet">닫기</button></div>${raWorkerStep(r)?`<div class="banner warnb"><b>👷 근로자 참여 확인 ${(r.partWorkers||[]).filter(n=>(r.wOk||{})[n]).length}/${(r.partWorkers||[]).length||1}</b><div class="small">실제 작업 근로자가 각자 휴대폰에서 휴대폰 인증번호로 본인 확인 후 의견을 남기면 다음 결재(${esc(line[r.step]||'')})로 넘어가요.</div>${(r.partWorkers||[]).length?`<div class="small">${r.partWorkers.map(n=>`${(r.wOk||{})[n]?'✅':'⏳'} ${esc(n)}${((r.wOk||{})[n]||{}).note?' · 💬 '+esc(r.wOk[n].note):''}`).join('<br>')}</div>`:''}${sess.role==='mgr'?`<div class="row"><button data-act="raWorkerRemind">미확인 근로자 다시 알림</button></div>`:''}</div>`:''}
  ${edit?'':`<div class="note">🔒 <b>${raIsDone(r)?'결재가 끝난 평가표라 고칠 수 없어요.':r.step>=1?'결재 진행 중이라 고칠 수 없어요. 반려되면 다시 고칠 수 있어요.':'보기 전용입니다.'}</b>${mgr&&r.site===sess.site&&(raIsDone(r)||r.step>=1)?`<div class="muted small">새 평가는 TBM에서 작업 변경을 확인하거나 [수시 평가]로 항목별로 다시 작성해요.</div>`:''}</div>`}
  <div class="card metal"><div class="row"><span class="pill ${raIsDone(r)?'ok':'org'}">${raStatus(r)}</span><span class="muted">${esc(siteName(r.site))} · ${dstr(r.ts)} · ${esc(r.by)}</span></div>
  <div class="kv"><b>평가 구분</b><span>${FORMS.types.map(x=>(x===r.type?'■ ':'□ ')+x).join('  ')}</span><b>공종명</b><span>${esc(r.g)}</span><b>작업부위</b><span>${esc(r.part||'-')}</span><b>작업기간</b><span>${esc(r.period||'-')}</span><b>작성 참여자</b><span>${r.parts.map(esc).join(', ')||'-'}</span><b>결재</b><span>${r.type==='수시'?'': '작성(현장소장) → '}${line.join(' → ')}</span></div>
@@ -2685,7 +2685,9 @@ function raSheet(){const r=S.ra[sheet.id];if(!r)return '';const mgr=sess.role===
  ${r.rows.map((x,i)=>{const g=gradeOf(x.f,x.s),rg=gradeOf(x.rf,x.rs);return `<tr class="${g===3?'hot':''}"><td>${esc(x.step)}</td><td>${esc(x.hz)}</td><td>${sel(x.f,`data-act="raSet" data-i="${i}" data-f="f"`)}</td><td>${sel(x.s,`data-act="raSet" data-i="${i}" data-f="s"`)}</td><td>${stars(g)}<div class="muted">${g===3?'허용불가':g===2?'조건부':'허용'}</div></td><td>${esc(x.ms)}</td><td>${sel(x.rf,`data-act="raSet" data-i="${i}" data-f="rf"`)}</td><td>${sel(x.rs,`data-act="raSet" data-i="${i}" data-f="rs"`)}</td><td>${stars(rg)}</td><td>${esc(x.who||'')}</td><td>${x.src&&S.items[x.src]?`<span class="click" data-act="raOpenItem" data-id="${x.src}">${raRowA(x)?'✅':'⏳'}<div class="muted" style="font-size:11px">조치 추적 ${esc(statusName(S.items[x.src]))}</div></span>`:`<input type="checkbox" data-act="raCk" data-i="${i}" data-f="a" ${x.a?'checked':''} ${edit?'':'disabled'} aria-label="조치" style="width:22px;min-height:0;accent-color:var(--safe)">`}</td><td><input type="checkbox" data-act="raCk" data-i="${i}" data-f="b" ${x.b?'checked':''} ${edit?'':'disabled'} aria-label="확인" style="width:22px;min-height:0;accent-color:var(--safe)"></td><td>${x.ph?`<img src="${x.ph}" alt="조치 사진" style="width:56px;height:42px;object-fit:cover;border-radius:6px">`:''}${edit&&!x.src?`<label class="muted" style="font-size:11px;display:block">${x.ph?'다시':'📷 필수'}<input type="file" accept="image/*" capture="environment" data-rarowph="${i}" style="width:90px"></label>`:(!x.ph&&!x.src?'<span class="muted">-</span>':x.src?'<span class="muted" style="font-size:11px">조치 추적 사진</span>':'')}</td><td>${esc(x.chk||'')}</td><td><input data-act="raSet" data-i="${i}" data-f="note" value="${esc(x.note||'')}" ${edit?'':'disabled'}></td></tr>`}).join('')}
  ${sus.map(i=>`<tr><td>수시 (근로자 신고)</td><td>${esc(i.text)}</td><td>${LV[i.freq]}</td><td>${LV[i.sev]}</td><td>${stars(i.grade)}</td><td>${esc(i.act||'조치 중')}</td><td colspan="3">${i.status==='done'?'조치 완료':'-'}</td><td>${esc(i.assignee||'')}</td><td>${i.status==='done'?'✓':''}</td><td>${i.status==='done'?'✓':''}</td><td></td><td></td><td></td></tr>`).join('')}
  </tbody></table></div><div class="muted">항목마다 현장 사진을 올리고 조치·확인을 각각 체크해요. 신고에서 온 항목은 조치 추적에서 실제 완료돼야 조치 완료로 표시돼요.</div></div>
- <div class="card"><h3>참여 근로자 (실제 작업 근로자 2명 이상)</h3>${edit?`<div class="chips">${workersOf(r.site).map(w=>`<button class="chip ${(r.partWorkers||[]).includes(w.name)?'on':''}" data-act="raPW" data-n="${esc(w.name)}">${esc(w.name)}</button>`).join('')}</div><div class="muted small">상신하면 각자 휴대폰으로 본인 확인·의견 요청이 가요.</div>`:`<div class="muted">${(r.partWorkers||[]).map(n=>`${(r.wOk||{})[n]?'✅':'⏳'} ${esc(n)}${((r.wOk||{})[n]||{}).note?' (💬 '+esc(r.wOk[n].note)+')':''}`).join(' · ')||'기록 없음 (이전 방식)'}</div>`}</div>
+ <div class="card"><h3>참여 근로자 (실제 작업 근로자 2명 이상)</h3>${edit?(()=>{const el2=raEligible(r);const others=workersOf(r.site).map(w=>w.name).filter(n=>!el2.includes(n));return `<div class="sec">이 작업 근로자 (TBM 서명·작업 팀)</div><div class="chips">${el2.map(n=>`<button class="chip ${(r.partWorkers||[]).includes(n)?'on':''}" data-act="raPW" data-n="${esc(n)}">${esc(n)}</button>`).join('')||'<span class="muted">연결된 TBM·팀이 없어요</span>'}</div>
+ <details><summary class="muted small">다른 근로자 추가 (사유 필요)</summary><div class="chips">${others.map(n=>`<button class="chip ${(r.partWorkers||[]).includes(n)?'on':''}" data-act="raPW" data-n="${esc(n)}" data-other="1">${esc(n)}</button>`).join('')}</div></details>
+ ${Object.entries(r.pwReason||{}).filter(([n])=>(r.partWorkers||[]).includes(n)).map(([n,x])=>`<div class="muted small">※ ${esc(n)}: ${esc(x)}</div>`).join('')}<div class="muted small">상신하면 각자 휴대폰으로 휴대폰 인증번호·의견 요청이 가요.</div>`})():`<div class="muted">${(r.partWorkers||[]).map(n=>`${(r.wOk||{})[n]?'✅':'⏳'} ${esc(n)}${((r.wOk||{})[n]||{}).note?' (💬 '+esc(r.wOk[n].note)+')':''}`).join(' · ')||'기록 없음 (이전 방식)'}</div>`}</div>
  ${raJointHtml(r,edit)}<div class="card"><label class="f">${FORMS.siteOpinion}<textarea data-act="raOpinion" ${edit?'':'disabled'}>${esc(r.opinion||'')}</textarea></label>
  <div class="grid2">${FORMS.photos.map((p,pi)=>`<label class="f">${esc(p)}${edit?`<input type="file" accept="image/*" capture="environment" data-raph="${pi}">`:''}${(r.photos||{})[pi]?`<img class="photo" src="${(r.photos||{})[pi]}" alt="${esc(p)}">`:'<span class="muted">사진 없음</span>'}</label>`).join('')}</div></div>
  <div class="note small">기록 보존: 작성일로부터 3년 (${dstr(r.ts+3*365*D)}까지) · 시연판은 이 기기에 저장, 정식판은 서버 보존 · 수정 이력 ${(r.hist||[]).length}건 자동 기록</div>
@@ -2837,10 +2839,12 @@ document.addEventListener('click',e=>{
   const photoConsent=chk('jnPhoto');
   const ph=digits(val('jnPh'));if(!pick.jnCode||ph!==pick.jnPh){toast('인증번호를 먼저 받아 주세요');return}if((val('jnCodeIn')||'')!==pick.jnCode){toast('인증번호가 맞지 않아요');return}
   let w=Object.values(S.workers).find(x=>x.name===n&&x.site===sid);
+  const moved=!w&&Object.values(S.workers).find(x=>x.name===n&&digits(fullPhone(x))===ph);
+  if(moved){const from=moved.site;w=S.workers[moved.id]=Object.assign(cl(moved),{site:sid,team:null,siteHist:[...(moved.siteHist||[]),{site:from,until:now()}],moved:now()});notify({site:sid,role:'mgr'},n+'님이 '+siteName(from)+'에서 우리 현장으로 옮겨 왔어요 (휴대폰 인증 완료)','회원');notify({site:from,role:'mgr'},n+'님이 '+siteName(sid)+'으로 현장을 옮겼어요','회원');logAccess('현장 이동',n+': '+siteName(from)+' → '+siteName(sid),false)}
   if(w&&digits(fullPhone(w))!==ph){const id=uid('al');S.accessLog[id]={id,who:'(QR 참여) '+n,role:'worker',what:'차단',detail:'등록 번호와 다른 번호로 QR 참여 시도',phones:false,ts:now()};notify({site:sid,role:'mgr'},'⚠ '+n+'님 이름으로 다른 번호 참여 시도를 차단했어요','회원');pick.jnCode=null;persist();toast('등록된 번호와 달라요. 소장님께 확인해 주세요');render();return}
   if(!w){const p4=ph.slice(-4);w={id:uid('w'),name:n,site:sid,company:val('jnCo'),role:'근로자',joined:now(),phone4:p4,phone:ph.replace(/(\d{3})(\d{3,4})(\d{4})/,'$1-$2-$3'),sig:null,privacyAck:true,photoConsent,dev:devId(),verified:now()};S.workers[w.id]=w;autoDraft(w);if(!S.sites[sid].companies.includes(w.company))S.sites[sid].companies.push(w.company);notify({site:sid,role:'mgr'},n+'님이 QR로 현장에 새로 참여했습니다 (신규 근로자)','회원');persist()}
   else{S.workers[w.id]=Object.assign(cl(w),{privacyAck:true,photoConsent,dev:devId(),verified:now()});persist()}
-  pick.jnCode=null;sess={role:'worker',name:w.name,site:sid};ls.set(SKEY,sess);history.replaceState(null,'',location.pathname+location.search);tab='tbm';render()},
+  S.workers[w.id].pinLock=0;pick.jnCode=null;sess={role:'worker',name:w.name,site:sid};ls.set(SKEY,sess);history.replaceState(null,'',location.pathname+location.search);tab='tbm';render()},
  leaveJoin(){history.replaceState(null,'',location.pathname+location.search);pick.privacy=false;render()},
  showPrivacy(){pick.privacy=true;sheet=null;if(sess){page='privacy'}render();try{window.scrollTo(0,0)}catch(x){}},
  hidePrivacy(){pick.privacy=false;page=null;render()},
@@ -2891,12 +2895,12 @@ document.addEventListener('click',e=>{
  stopSend(){const sit=stopSitOf(pick.stopSit);if(!sit||!sit.needText){toast('기타 위험을 골라 주세요');return}
   const other=val('stopOther').trim();if(!other){toast('기타 위험을 한 줄로 적어 주세요');return}stopFireRequest(sit,other)},
  stopToReport(){sheet=null;tab='report';page=null;pick={};render();toast('위험 신고로 옮겼어요. 내용을 확인하고 보내 주세요')},
- signTbm(){if(!signGate('tbm',id))return;if(ensureSigFlow({act:'tbm',id}))return;pick.pinAfter={type:'tbm',id};pick.pinFail=0;sheet={type:'pin'};render()},
- signPast(){const ty=el.dataset.type;if(!signGate(ty,id))return;if(ensureSigFlow({act:ty,id}))return;pick.pinAfter={type:ty,id};pick.pinFail=0;sheet={type:'pin'};render()},
+ signTbm(){if(!signGate('tbm',id))return;if(ensureSigFlow({act:'tbm',id}))return;pick.pinAfter={type:'tbm',id};const w=me();if(w&&!pinLocked(S.workers[w.id]))otpSend(S.workers[w.id],'TBM 서명');sheet={type:'pin'};render()},
+ signPast(){const ty=el.dataset.type;if(!signGate(ty,id))return;if(ensureSigFlow({act:ty,id}))return;pick.pinAfter={type:ty,id};const w=me();if(w&&!pinLocked(S.workers[w.id]))otpSend(S.workers[w.id],ty==='edu'?'교육 서명':'TBM 서명');sheet={type:'pin'};render()},
  sigOpen(){const w=me();if(w&&!w.sig&&!w.privacyAck){sheet={type:'privacyAck'};render();return}sheet={type:'sig'};render()},
  sigClear(){const c=document.getElementById('sigPad');sigCtx&&sigCtx.clearRect(0,0,c.width,c.height);sigDrawn=false},
- sigSave(){if(!sigDrawn){toast('서명을 그려 주세요');return}const w=me();if(!w){sheet=null;render();return}if(!w.pin&&!/^\d{4}$/.test(val('sigPin')||'')){toast('서명 PIN 4자리를 정해 주세요');return}if(!w.pin)S.workers[w.id].pin=val('sigPin');const d=document.getElementById('sigPad').toDataURL('image/png');S.workers[w.id]=Object.assign(cl(w),{sig:d});
-  const af=pick.after;pick.after=null;if(af){if(af.act==='contract'){finishContractSign(af.id).then(()=>{if(pick.csign)pick.csign.step='done';sheet=null;persist();toast('서명 완료! 고마워요',true);render();cheer('contract')});return}else{S.workers[w.id].pin=S.workers[w.id].pin||(val('sigPin')||'');sheet=null;persist();if(signGate(af.act,af.id))doSign(af.act,af.id);return}}
+ sigSave(){if(!sigDrawn){toast('서명을 그려 주세요');return}const w=me();if(!w){sheet=null;render();return}const d=document.getElementById('sigPad').toDataURL('image/png');S.workers[w.id]=Object.assign(cl(w),{sig:d});
+  const af=pick.after;pick.after=null;if(af){if(af.act==='contract'){finishContractSign(af.id).then(()=>{if(pick.csign)pick.csign.step='done';sheet=null;persist();toast('서명 완료! 고마워요',true);render();cheer('contract')});return}else{sheet=null;persist();if(signGate(af.act,af.id))doSign(af.act,af.id);return}}
   sheet=null;persist();toast(af?'서명 완료! 고마워요':'서명을 저장했습니다. 로그아웃해도 유지됩니다',true);render();
   if(af){if(af.act==='edu')cheer('edu');else if(af.act==='tbm')cheer('tbm');else cheer('sign')}else cheer('sign')},
  ackDoc(){const d=S.docs[id];ack('doc',d.id+'@'+d.ver,sess.name,sess.site);persist();thanks(el,'확인 고마워요!');cheer('doc');setTimeout(render,650)},
@@ -3135,15 +3139,16 @@ document.addEventListener('click',e=>{
  evP(){pick.evP=el.dataset.v;render()},
  evSel(){evSelOf();const k=el.dataset.k;pick.evSel[k]=!pick.evSel[k];render()},
  evSelAll(){const on=el.dataset.v==='1';pick.evSel={};evSecs().forEach(x=>pick.evSel[x.k]=on);render()},
- raWorkerOpen(){sheet={type:'raWorker',id};render()},
- raWorkerOk(){const r=cl(S.ra[sheet.id]);if(!raWorkerStep(r))return;const w=me();if(!w||(val('raWkPin')||'')!==(w.pin||'')){toast('PIN이 맞지 않아요');return}const note=(val('raWkNote')||'').trim();r.wOk=r.wOk||{};r.wOk[sess.name]={ts:now(),note,dev:devId(),pin:true};r.workerOk={name:sess.name,ts:now(),note};r.log.push({ts:now(),m:'근로자 참여 확인 ('+sess.name+', 본인 확인)'+(note?' · 의견: '+note:'')});
+ raWorkerOpen(){sheet={type:'raWorker',id};const w=me();if(w&&!pinLocked(S.workers[w.id]))otpSend(S.workers[w.id],'위험성평가 참여');render()},
+ raWorkerOk(){const r=cl(S.ra[sheet.id]);if(!raWorkerStep(r))return;const w=me();const ww=w&&S.workers[w.id];if(!ww){return}const vr=otpVerify(ww,val('raWkPin'));persist();if(vr!=='ok'){toast(otpMsg[vr]);render();return}const note=(val('raWkNote')||'').trim();r.wOk=r.wOk||{};r.wOk[sess.name]={ts:now(),note,dev:devId(),auth:'휴대폰 인증번호'};r.workerOk={name:sess.name,ts:now(),note};r.log.push({ts:now(),m:'근로자 참여 확인 ('+sess.name+', 휴대폰 인증)'+(note?' · 의견: '+note:'')});
   if((r.partWorkers||[]).length&&r.partWorkers.some(n=>!r.wOk[n])){S.ra[r.id]=r;ack('ra',r.id,sess.name,r.site);sheet=null;persist();render();toast('참여 확인했어요. 다른 근로자 확인을 기다려요',true);return}
   r.step++;const line=raLine(r);
   if(raIsDone(r))notify({site:r.site,role:'mgr'},siteName(r.site)+' 수시 위험성평가 결재 완료','결재');else notifyPos(line[r.step-1],siteName(r.site)+' 수시 위험성평가 결재 요청 (근로자 확인 완료'+(note?' · 의견 있음':'')+')','결재',r.site);
   S.ra[r.id]=r;ack('ra',r.id,sess.name,r.site);sheet=null;persist();render();setTimeout(()=>cheer('tbm'),200)},
  raWorkerRemind(){const r=S.ra[sheet.id];const L=(r.partWorkers||[]).filter(n=>!(r.wOk||{})[n]);L.forEach(n=>notify({name:n},'📝 위험성평가 참여 확인을 부탁드려요','결재'));persist();toast(L.length+'명에게 다시 알렸어요')},
- raPW(){const r=cl(S.ra[sheet.id]);const n=el.dataset.n;r.partWorkers=r.partWorkers||[];r.partWorkers=r.partWorkers.includes(n)?r.partWorkers.filter(x=>x!==n):[...r.partWorkers,n];raHist(r,'참여 근로자',(S.ra[r.id].partWorkers||[]).join(','),r.partWorkers.join(','));S.ra[r.id]=r;persist();render()},
- printRaJoint(){const r=S.ra[sheet.id];logAccess('출력','원청 양식 위험성평가표',false);persist();printHTML('도급인 제출용 위험성평가표',`<h2 style="text-align:center">도급인(원청) 제출용 위험성평가표 — 원청·수급인 공동 평가</h2><table><tr><th>현장</th><td>${esc(siteName(r.site))}</td><th>공종</th><td>${esc(r.g)}</td><th>평가일</th><td>${dstr(r.ts)}</td></tr><tr><th>수급인 작성</th><td>${esc(r.by)}</td><th>원청 평가 결과</th><td colspan="3">${esc(r.jointFile||'첨부 없음')}</td></tr></table><table><thead><tr><th>No</th><th>작업단계</th><th>유해·위험요인</th><th>위험성</th><th>감소대책</th><th>조치</th><th>확인</th></tr></thead><tbody>${r.rows.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.step)}</td><td>${esc(x.hz)}</td><td>${['','하','중','상'][gradeOf(x.f,x.s)]}</td><td>${esc(x.ms)}</td><td>${raRowA(x)?'완료':'예정'}</td><td>${x.b?'✓':''}</td></tr>`).join('')}</tbody></table><p>참여 근로자: ${esc((r.partWorkers||[]).join(', ')||'-')}</p><table><tr><th>수급인 현장소장</th><td style="height:46px"></td><th>도급인(원청) 확인</th><td></td></tr></table>`)},
+ raPW(){const r=cl(S.ra[sheet.id]);const n=el.dataset.n;r.partWorkers=r.partWorkers||[];
+  if(el.dataset.other&&!r.partWorkers.includes(n)){const rid=r.id;askText(n+'님은 이 작업 TBM·팀에 없어요. 참여 사유를 적어 주세요','',v=>{v=(v||'').trim();if(v.length<4){toast('사유를 적어 주세요');sheet={type:'ra',id:rid};render();return}const r2=cl(S.ra[rid]);r2.partWorkers=[...(r2.partWorkers||[]),n];r2.pwReason=Object.assign({},r2.pwReason,{[n]:v});raHist(r2,'참여 근로자 추가 (다른 팀)', '',n+' · '+v);S.ra[rid]=r2;persist();sheet={type:'ra',id:rid};render()});return}r.partWorkers=r.partWorkers.includes(n)?r.partWorkers.filter(x=>x!==n):[...r.partWorkers,n];raHist(r,'참여 근로자',(S.ra[r.id].partWorkers||[]).join(','),r.partWorkers.join(','));S.ra[r.id]=r;persist();render()},
+ printRaJoint(){const r=S.ra[sheet.id];logAccess('출력','원청 양식 위험성평가표',false);persist();printHTML('도급인 제출용 위험성평가표',`<h2 style="text-align:center">도급인(원청) 제출용 위험성평가표 — 원청·수급인 공동 평가</h2><table><tr><th>현장</th><td>${esc(siteName(r.site))}</td><th>공종</th><td>${esc(r.g)}</td><th>평가일</th><td>${dstr(r.ts)}</td></tr><tr><th>수급인 작성</th><td>${esc(r.by)}</td><th>원청 평가 결과</th><td colspan="3">${esc(r.jointFile||'첨부 없음')}</td></tr></table><table><thead><tr><th>No</th><th>작업단계</th><th>유해·위험요인</th><th>위험성</th><th>감소대책</th><th>조치</th><th>확인</th></tr></thead><tbody>${r.rows.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.step)}</td><td>${esc(x.hz)}</td><td>${['','하','중','상'][gradeOf(x.f,x.s)]}</td><td>${esc(x.ms)}</td><td>${raRowA(x)?'완료':'예정'}</td><td>${x.b?'✓':''}</td></tr>`).join('')}</tbody></table><p>참여 근로자: ${esc((r.partWorkers||[]).map(n=>n+((r.pwReason||{})[n]?' (다른 팀 · '+r.pwReason[n]+')':'')).join(', ')||'-')}</p><table><tr><th>수급인 현장소장</th><td style="height:46px"></td><th>도급인(원청) 확인</th><td></td></tr></table>`)},
  raWorkerChange0(){const r=cl(S.ra[sheet.id]);const ws=workersOf(r.site).map(w=>w.name);const i=ws.indexOf(raPickWorker(r));r.workerConfirm=ws[(i+1)%ws.length];S.ra[r.id]=r;notify({name:r.workerConfirm},'📝 수시 위험성평가 확인 요청 · 오늘 위험과 대책을 확인해 주세요','결재');persist();toast(r.workerConfirm+'님에게 요청했어요');render()},
  phf(){pick.phf=el.dataset.v;render()},
  pushRun(){const n=runPushRules(true);toast(n?`푸시 ${n}건을 보냈어요 (규칙 적용)`:'지금 보낼 알림이 없어요',true);render()},
@@ -3198,8 +3203,8 @@ document.addEventListener('click',e=>{
   g.step=1;g.log.push({ts:now(),m:'본사 확인 요청 ('+sess.name+')'});S.sangsi[g.id]=g;notifyPos('안전보건실장',siteName(g.site)+' '+g.ym+' 상시평가 확인 요청','결재');persist();thanks(el,'상시평가를 올렸어요');tbmUnblock();setTimeout(render,650)},
  sgApprove(){const g=cl(S.sangsi[pick.sg]);g.step=2;g.log.push({ts:now(),m:'본사 확인 ('+sess.name+')'});S.sangsi[g.id]=g;notify({site:g.site,role:'mgr'},g.ym+' 상시평가 본사 확인 완료','결재');persist();thanks(el,'확인했습니다');setTimeout(render,650)},
  sgOpen(){pick.sg=el.dataset.id;pick.sgSite=S.sangsi[el.dataset.id].site;page='sangsi';render()},
- sgWOpen(){sheet={type:'sgWorker',id:el.dataset.id};render()},
- sgWOk(){const g=cl(S.sangsi[sheet.id]);g.conf[sess.name]={ts:now(),op:(val('sgOp')||'').trim(),dev:devId()};g.log.push({ts:now(),m:'근로자 참여 확인 ('+sess.name+')'});S.sangsi[g.id]=g;notify({name:g.by},sess.name+'님이 상시평가 참여를 확인했어요','결재');sheet=null;persist();thanks(el,'참여 고마워요!');cheer('tbm');setTimeout(render,650)},
+ sgWOpen(){sheet={type:'sgWorker',id:el.dataset.id};const w=me();if(w&&!pinLocked(S.workers[w.id]))otpSend(S.workers[w.id],'상시평가 참여');render()},
+ sgWOk(){const w=me();const ww=w&&S.workers[w.id];const vr=otpVerify(ww,val('sgOtp'));persist();if(vr!=='ok'){toast(otpMsg[vr]);render();return}const g=cl(S.sangsi[sheet.id]);g.conf[sess.name]={ts:now(),op:(val('sgOp')||'').trim(),dev:devId(),auth:'휴대폰 인증번호'};g.log.push({ts:now(),m:'근로자 참여 확인 ('+sess.name+')'});S.sangsi[g.id]=g;notify({name:g.by},sess.name+'님이 상시평가 참여를 확인했어요','결재');sheet=null;persist();thanks(el,'참여 고마워요!');cheer('tbm');setTimeout(render,650)},
  prOpen(){sheet={type:'partReq'};render()},
  prSend(){const w=(val('prWork')||'').trim(),m=(val('prMsg')||'').trim();if(!w&&!m){toast('작업이나 하고 싶은 말을 적어 주세요');return}const x={id:uid('pr'),site:sess.site,by:sess.name,ts:now(),work:w,msg:m,status:'협의 필요'};S.partReq[x.id]=x;notify({site:sess.site,role:'mgr'},'🙋 '+sess.name+'님이 위험성평가 참여를 요청했어요','결재');sheet=null;persist();toast('요청을 보냈어요. 소장님이 일정을 알려 드릴 거예요',true);render()},
  prMeet(){sheet={type:'prMeet',id:el.dataset.id};render()},
@@ -3210,8 +3215,10 @@ document.addEventListener('click',e=>{
  cpRa(){const x=S.chgPlans[el.dataset.id];if(!x)return;const steps=Object.entries(LIB).filter(([k,v])=>v.g===S.sites[x.site].g).map(([k])=>k).slice(0,2);pick.tb=pick.tb||{};const P={steps:(pick.tb.steps&&pick.tb.steps.length)?pick.tb.steps:steps,chgKey:x.key,chgKinds:x.kinds,chgMemo:x.memo+' (예정 '+x.date+')'};const keep=pick.tb;pick.tb=P;el.dataset.id='';H.raFromTbm();pick.tb=keep},
  tbPlanUse(){const x=S.chgPlans[el.dataset.id];const P=pick.tb;if(!x||!P)return;P.chg='yes';P.chgKey=x.key;P.chgKinds=x.kinds.slice();P.chgMemo=x.memo;render()},
  jnCode(){const n=(val('jnName')||'').trim(),ph=digits(val('jnPh'));if(!n||ph.length<10){toast('이름과 휴대폰 번호를 정확히 입력해 주세요');return}pick.jnCode=String(Math.floor(100000+Math.random()*900000));pick.jnPh=ph;pick.jnName=n;toast('시연용 인증번호: '+pick.jnCode+' (실제는 문자로 발송)',true);render()},
- pinOk(){const w=me();const a=pick.pinAfter;if(!w||!a){sheet=null;render();return}const v=val('pinIn')||'';if(v!==(w.pin||'')){pick.pinFail=(pick.pinFail||0)+1;toast('PIN이 맞지 않아요'+(pick.pinFail>=3?' · 소장님께 확인해 주세요':''));if(pick.pinFail>=3){notify({site:sess.site,role:'mgr'},'⚠ '+sess.name+'님 서명 PIN 3회 오류','회원');logAccess('차단','서명 PIN 3회 오류: '+sess.name,false);persist()}return}
-  pick.pinFail=0;pick.pinAfter=null;sheet=null;if(!signGate(a.type,a.id)){render();return}doSign(a.type,a.id)},
+ pinOk(){const w=me();const a=pick.pinAfter;if(!w||!a){sheet=null;render();return}const ww=S.workers[w.id];const r=otpVerify(ww,val('pinIn'));persist();if(r!=='ok'){toast(otpMsg[r]);render();return}
+  pick.pinAfter=null;sheet=null;if(!signGate(a.type,a.id)){render();return}doSign(a.type,a.id)},
+ otpResend(){const w=me();if(!w)return;otpSend(S.workers[w.id],'재발송');render()},
+
  accNew(){pick.acType='아차사고';pick.acPhoto=null;sheet={type:'accNew'};render()},
  acType(){pick.acType=el.dataset.t;render()},
  accSave(){const tx=(val('acText')||'').trim();if(!tx){toast('무슨 일이 있었는지 적어 주세요');return}const site=sess.role==='exec'?Object.keys(S.sites)[0]:sess.site;const ty=pick.acType||'아차사고';
@@ -3550,6 +3557,7 @@ function raSubmitCheck(r){const out=[];
  const np=r.rows.filter(x=>!x.src&&!x.ph).length;if(np)out.push('현장 사진이 없는 항목 '+np+'건이 있어요 (항목별 사진 필수)');
  const na=r.rows.filter(x=>!x.src&&!x.a).length;if(na)out.push('조치 완료가 안 된 항목 '+na+'건이 있어요');
  const pw=(r.partWorkers||[]).length;if(raLine(r).some(x=>posNorm(x)==='근로자')&&pw<2)out.push('실제 작업 근로자 2명 이상을 참여자로 골라 주세요');
+ const el3=raEligible(r);const noR=(r.partWorkers||[]).filter(n=>!el3.includes(n)&&!((r.pwReason||{})[n]));if(noR.length)out.push(noR.join(', ')+': 이 작업 근로자가 아니에요. 사유를 적어 주세요');
  const lk=r.rows.filter(x=>x.src&&S.items[x.src]);
  const nw=lk.filter(x=>S.items[x.src].status==='new'||S.items[x.src].status==='requested').length;if(nw)out.push('신고·작업중지 '+nw+'건이 아직 평가·배정 전이에요 (조치 추적에서 처리)');
  const lh=lk.filter(x=>(S.items[x.src].grade===3||gradeOf(x.f,x.s)===3)&&!raRowA(x)).length;if(lh)out.push('★★★ 신고 '+lh+'건이 조치 추적에서 아직 완료되지 않았어요');
@@ -3593,21 +3601,29 @@ function sangsiWorkerBanner(){if(!sess||sess.role!=='worker')return '';const L=O
 function sgWorkerSheet(){const g=S.sangsi[sheet.id];if(!g)return '';
  return `<div class="row"><h2>상시평가 참여 확인</h2><button class="sp" data-act="closeSheet">닫기</button></div><div class="card metal"><div class="kv"><b>현장</b><span>${esc(siteName(g.site))}</span><b>구역</b><span>${esc(g.zones||'-')}</span><b>점검</b><span>${esc(g.by)} · ${esc(g.date)}</span></div></div>
  <div class="card"><h3>발굴 위험</h3><div class="list">${g.rows.map(x=>`<div class="li"><span>${stars(x.grade)}</span><div class="t"><b>${esc(x.hz)}</b><div class="muted">대책: ${esc(x.ms)}</div></div></div>`).join('')||'<div class="muted">아직 없어요. 내가 본 위험을 의견으로 적어 주세요.</div>'}</div></div>
- <label class="f">내 의견 (선택)<input id="sgOp" placeholder="예: 가설통로 조명이 어두워요"></label>${safeBtn('순회점검에 참여했고 내용을 확인했습니다','data-act="sgWOk"','wide')}`}
+ <label class="f">내 의견 (선택)<input id="sgOp" placeholder="예: 가설통로 조명이 어두워요"></label>${otpBox(S.workers[me().id],'sgOtp','sgWOk','순회점검에 참여했고 내용을 확인했습니다 (본인 확인)')}`}
 function sangsiApprCard(){if(sess.role!=='exec')return '';const L=Object.values(S.sangsi||{}).filter(g=>g.step===1);if(!L.length)return '';
  return `<div class="card"><h3>🔎 상시평가 본사 확인 ${L.length}건</h3><div class="list">${L.map(g=>`<div class="li click" data-act="sgOpen" data-id="${g.id}"><div class="t"><b>${esc(siteName(g.site))}</b> · ${esc(g.ym)}<div class="muted">참여 ${g.parts.filter(n=>g.conf[n]).length}명 · 발굴 위험 ${g.rows.length}건</div></div><span class="pill org">확인 대기</span></div>`).join('')}</div></div>`}
 /* ---- 근로자 본인 인증 · 서명 PIN ---- */
 const devId=()=>{let d=localStorage.getItem('winsafe_dev');if(!d){d='dev_'+Math.random().toString(36).slice(2,10);try{localStorage.setItem('winsafe_dev',d)}catch(e){}}return d};
 const digits=v=>String(v||'').replace(/\D/g,'');
-function pinSheet(){const w=me();const a=pick.pinAfter||{};
- return `<div class="row"><h2>본인 확인</h2><button class="sp" data-act="closeSheet">닫기</button></div><div class="muted">서명할 때마다 본인만 아는 4자리 PIN으로 확인해요. 다른 사람이 대신 서명할 수 없게 하기 위해서예요.</div>
- <label class="f">서명 PIN 4자리<input id="pinIn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="●●●●"></label><div class="muted small">시연 PIN: 1234</div>
- <button class="pri wide" data-act="pinOk">확인하고 서명</button>`}
+
+const maskPh=w=>{const d=digits(fullPhone(w));return d.length>=8?d.slice(0,3)+'-****-'+d.slice(-4):'등록 번호'};
+function otpSend(w,purpose){pick.otp={code:String(Math.floor(100000+Math.random()*900000)),exp:now()+180000,wid:w.id,purpose};const L=S.otpLog=S.otpLog||{};const id=uid('ot');L[id]={id,who:w.name,purpose,ts:now()};persist();toast('📱 '+maskPh(w)+'로 인증번호를 보냈어요 · 시연용 번호: '+pick.otp.code,true)}
+function otpVerify(w,v){const o=pick.otp;if(!w)return 'no';if(pinLocked(w))return 'locked';if(!o||o.wid!==w.id)return 'none';if(now()>o.exp)return 'expired';if(String(v||'')!==o.code){pinFail(w);return pinLocked(w)?'locked':'wrong'}w.pinFails=0;pick.otp=null;return 'ok'}
+const otpMsg={no:'다시 로그인해 주세요',locked:'인증번호를 3번 틀려 5분간 잠겼어요. 소장님께 알림이 갔어요',none:'인증번호를 먼저 받아 주세요',expired:'인증번호 유효 시간(3분)이 지났어요. 다시 받아 주세요',wrong:'인증번호가 맞지 않아요'};
+function otpBox(w,inputId,act,btn){return `${pinLocked(w)?`<div class="banner"><b>🔒 5분간 잠김</b><div class="small">인증번호를 3번 틀렸어요. ${Math.ceil((w.pinLock-now())/60000)}분 후 다시 해 주세요.</div></div>`:`<div class="card"><div class="muted">📱 등록된 휴대폰 <b>${esc(maskPh(w))}</b>로 일회용 인증번호를 보내요 (3분 유효). 휴대폰을 가진 본인만 서명할 수 있어요.</div>
+ <div class="row"><input id="${inputId}" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="인증번호 6자리"><button data-act="otpResend">${pick.otp&&pick.otp.wid===w.id?'다시 받기':'인증번호 받기'}</button></div>
+ <button class="pri wide" data-act="${act}">${btn}</button></div>`}`}
+function pinSheet(){const w=me();if(!w)return '';const ww=S.workers[w.id];
+ return `<div class="row"><h2>본인 확인 후 서명</h2><button class="sp" data-act="closeSheet">닫기</button></div><div class="muted">서명할 때마다 휴대폰으로 받은 인증번호를 넣어요. 다른 사람이 대신 서명할 수 없게 하기 위해서예요.</div>
+ ${otpBox(ww,'pinIn','pinOk','확인하고 서명')}
+ <div class="muted small">현장을 옮겨도 같은 휴대폰 번호로 이어져요. 정식판은 문자 대신 Face ID·지문 인증도 고를 수 있어요.</div>`}
 function signGate(type,id){const w=me();if(!w)return false;
  if(type==='tbm'){const t=S.tbm[id];if(!t)return false;if(t.status==='평가 대기'){toast('위험성평가가 끝나야 서명할 수 있어요');return false}if(t.date<today()){toast('지난 TBM에는 서명할 수 없어요 (사후 서명 차단)');return false}}
  if(type==='edu'){const e=S.edu[id];if(e&&e.date<today()){toast('지난 교육일지에는 서명할 수 없어요 (사후 서명 차단)');return false}}
  return true}
-function doSign(type,id){ack(type,id,sess.name,sess.site);const a=S.acks[type+':'+id+':'+sess.name];a.pin=true;a.dev=devId();
+function doSign(type,id){ack(type,id,sess.name,sess.site);const a=S.acks[type+':'+id+':'+sess.name];a.auth='휴대폰 인증번호';a.dev=devId();const w0=me();if(w0&&w0.dev&&w0.dev!==a.dev){a.otherDev=true;notify({site:sess.site,role:'mgr'},'ℹ '+sess.name+'님이 처음 등록한 기기가 아닌 휴대폰에서 서명했어요 (인증번호 확인 완료)','회원')}
  if(type==='tbm'){const t=S.tbm[id];if(t&&t.status==='종료'){a.late=true}a.share=true}
  if(type==='edu'){const e=S.edu[id];if(e&&e.status==='종료')a.late=true}
  persist();toast(a.late?'서명했어요 (TBM 종료 후 서명이라 사후 서명으로 표시돼요)':'확인 고마워요!',true);cheer(type==='edu'?'edu':'tbm');setTimeout(render,650)}
@@ -3762,6 +3778,20 @@ function meSheet(){const e=S.mgrEvals[sheet.id];if(!e)return '';const C=S.meCrit
  ${ed?`<button class="pri wide" data-act="meSubmit">결재 상신 (${dutyLine().join(' → ')})</button>`:''}${e.step===1&&sess.role==='exec'?safeBtn('결재 승인','data-act="meApprove"','wide'):''}
  <div class="log"><b>기록</b>${(e.log||[]).map(l=>`<span>${dstr(l.ts)} ${hm(l.ts)} · ${esc(l.m)}</span>`).join('')}</div>`}
 
+/* ===== v11.3.3 실제 작업 근로자 · PIN 보강 ===== */
+function pinHash(v,salt){let h=5381;const x=String(salt||'ws')+':'+String(v||'');for(let i=0;i<x.length;i++)h=((h<<5)+h+x.charCodeAt(i))>>>0;return 'h'+h.toString(36)}
+function pinCheck(w,v){if(!w)return false;if(w.pinH)return pinHash(v,w.id)===w.pinH;return !!w.pin&&w.pin===v}
+function pinSet(w,v){w.pinH=pinHash(v,w.id);delete w.pin;w.pinTs=now()}
+function pinLocked(w){return w&&w.pinLock&&w.pinLock>now()}
+function pinFail(w){w.pinFails=(w.pinFails||0)+1;if(w.pinFails>=3){w.pinLock=now()+5*60000;w.pinFails=0;notify({site:w.site,role:'mgr'},'⚠ '+w.name+'님 서명 인증번호 3회 오류 · 5분 잠금','회원');logAccess('차단','서명 인증번호 3회 오류 · 5분 잠금: '+w.name,false)}persist()}
+const teamIdByName=(sid,n)=>(Object.values(S.teams).find(t=>t.site===sid&&t.name===n)||{}).id;
+/* 이 평가의 실제 작업 근로자: 연계 TBM 서명자 + 그 TBM 팀원, 없으면 같은 공종 팀원 */
+function raEligible(r){const out=new Set();const day=dstr(r.ts);
+ const T=Object.values(S.tbm).filter(t=>t.site===r.site&&((r.chgKey&&t.chg&&t.chg.key===r.chgKey)||((t.date===day||t.date===today())&&(t.steps||[]).some(st=>raCoversStep(r,st)))));
+ T.forEach(t=>{acksOf('tbm',t.id).forEach(a=>out.add(a.name));const tid=teamIdByName(r.site,t.team);if(tid)workersOf(r.site).filter(w=>w.team===tid).forEach(w=>out.add(w.name))});
+ if(!out.size)Object.values(S.teams).filter(tm=>tm.site===r.site&&tm.g===r.g).forEach(tm=>workersOf(r.site).filter(w=>w.team===tm.id).forEach(w=>out.add(w.name)));
+ return [...out]}
+
 /* ===== 앱 관리자 (v10.19) ===== */
 const noBack=h=>String(h).replace(/^\s*<button class="ghost" data-act="back">[^<]*<\/button>/,'');
 const aFoot=()=>`<button class="wide" data-act="logout">로그아웃</button>`;
@@ -3823,8 +3853,8 @@ function raWorkerSheet(){const r=S.ra[sheet.id];if(!r)return '';const hot=r.rows
  <div class="card metal"><div class="kv"><b>현장</b><span>${esc(siteName(r.site))}</span><b>공종</b><span>${esc(r.g)}</span><b>작업부위</b><span>${esc(r.part||'-')}</span><b>작성</b><span>${esc(r.by)} · ${dstr(r.ts)}</span></div></div>
  <div class="card danger"><h3>⚠ 꼭 알아야 할 위험 (★★★ ${hot.length}건)</h3><div class="list">${hot.map(x=>`<div class="li"><span>${stars(3)}</span><div class="t"><b>${esc(x.hz)}</b><div class="muted">대책: ${esc(x.ms)}</div></div></div>`).join('')||'<div class="muted">상등급 위험 없음</div>'}</div></div>
  <details class="card"><summary><b>그 밖의 위험 ${mid.length+r.rows.length-hot.length-mid.length}건</b></summary><div class="list">${r.rows.filter(x=>gradeOf(x.f,x.s)<3).map(x=>`<div class="li"><span>${stars(gradeOf(x.f,x.s))}</span><div class="t">${esc(x.hz)}<div class="muted">대책: ${esc(x.ms)}</div></div></div>`).join('')}</div></details>
- <label class="f">내 의견 (선택 · 평가에 기록돼요)<input id="raWkNote" placeholder="예: 3층 개구부 덮개 추가 필요"></label><label class="f">서명 PIN 4자리 (본인 확인)<input id="raWkPin" type="password" inputmode="numeric" maxlength="4" placeholder="●●●●"></label><div class="muted small">시연 PIN: 1234</div>
- ${safeBtn('위험과 대책을 확인했습니다','data-act="raWorkerOk"','wide')}`}
+ <label class="f">내 의견 (선택 · 평가에 기록돼요)<input id="raWkNote" placeholder="예: 3층 개구부 덮개 추가 필요"></label>${otpBox(S.workers[me().id],'raWkPin','raWorkerOk','위험과 대책을 확인했습니다 (본인 확인)')}
+ `}
 
 /* ================= 증빙 문서함 (v10.15) ================= */
 const EV_PERIODS=[['month','이번 달'],['half','이번 반기'],['prevHalf','직전 반기'],['all','전체']];
