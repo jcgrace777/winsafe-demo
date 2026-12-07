@@ -493,13 +493,27 @@ body.big #app,body.big #sheet{zoom:1.18}
 
 @media(max-width:999px){#pvCard .col{transform:scale(var(--dps,1));transform-origin:50% 0}}
 #pvCard .dpcopy{position:absolute;left:0;right:0;bottom:0;padding:6px 0 calc(6px + 0px);padding:6px 0 calc(6px + env(safe-area-inset-bottom));text-align:center;background:rgba(47,52,58,.82);color:#E6EAEE;font:600 11px Pretendard,'Noto Sans KR',sans-serif;letter-spacing:.4px}
+#pvCap.top{top:calc(64px + 0px)!important;top:calc(64px + env(safe-area-inset-top))!important;bottom:auto!important}body.dprec #pvCap.top{top:14px!important}
 #dpShield{position:fixed;top:0;right:0;bottom:0;left:0;z-index:99980;background:transparent;touch-action:none}
-#dpCtl{position:fixed;top:calc(8px + 0px);top:calc(8px + env(safe-area-inset-top));right:10px;z-index:100010;display:flex;align-items:center;gap:6px;padding:5px;border-radius:999px;background:rgba(47,52,58,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(30,34,38,.22);font-family:Pretendard,'Noto Sans KR',sans-serif}
-#dpCtl button{min-width:44px;min-height:40px;margin:0;border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font:700 14px Pretendard,'Noto Sans KR',sans-serif;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;box-shadow:none}
-#dpCtl button:focus-visible{outline:2px solid #FFB07A;outline-offset:2px}
+#dpCtl{position:fixed;top:calc(8px + 0px);top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:760px;width:min(760px,calc(100vw - 16px));box-sizing:border-box;z-index:100010;display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:999px;background:rgba(47,52,58,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(30,34,38,.22);font-family:Pretendard,'Noto Sans KR',sans-serif;color:#fff}
+#dpCtl .dpb{flex:none;min-width:40px;min-height:40px;margin:0;border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font:700 15px Pretendard,'Noto Sans KR',sans-serif;padding:0 10px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:none}
+#dpCtl .dpb:focus-visible,#dpRange:focus-visible{outline:2px solid #FFB07A;outline-offset:2px}
 #dpCtl .dpx{background:rgba(255,90,0,.92)}
-#dpCtl .dpp{width:86px;height:4px;border-radius:2px;background:rgba(255,255,255,.25);overflow:hidden;margin:0 4px 0 8px}#dpCtl .dpp i{display:block;height:100%;width:0;background:#FF8A3D;transition:width .5s linear}
-@media(max-width:520px){#dpCtl .dpp{display:none}#dpCtl .lbl{display:none}#dpCtl button{padding:0 10px}}
+#dpCtl .dpbar{position:relative;flex:1;min-width:60px;height:40px;display:flex;align-items:center}
+#dpCtl .dpticks{position:absolute;left:8px;right:8px;top:50%;height:12px;margin-top:-6px;pointer-events:none}
+#dpCtl .dpticks i{position:absolute;top:3px;width:2px;height:6px;margin-left:-1px;border-radius:1px;background:rgba(255,255,255,.45)}
+#dpRange{-webkit-appearance:none;appearance:none;width:100%;height:40px;margin:0;padding:0 8px;background:transparent;cursor:pointer;border:0;box-shadow:none;min-height:0;position:relative;z-index:1}
+#dpRange::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#FF8A3D var(--p,0%),rgba(255,255,255,.28) var(--p,0%))}
+#dpRange::-moz-range-track{height:6px;border-radius:3px;background:rgba(255,255,255,.28)}
+#dpRange::-moz-range-progress{height:6px;border-radius:3px;background:#FF8A3D}
+#dpRange::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:#fff;border:3px solid #FF5A00;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+#dpRange::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #FF5A00}
+#dpCtl .dptip{position:absolute;bottom:calc(100% + 8px);transform:translateX(-50%);white-space:nowrap;background:#2F343A;color:#fff;font:700 13px Pretendard,'Noto Sans KR',sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.25);pointer-events:none}
+#dpCtl .dptip{top:calc(100% + 8px);bottom:auto}
+#dpCtl .dptime{flex:none;font:700 12.5px Pretendard,'Noto Sans KR',sans-serif;font-variant-numeric:tabular-nums;color:#E6EAEE;min-width:78px;text-align:center}
+@media(max-width:560px){#dpCtl{gap:3px;padding:4px}#dpCtl .dpb{min-width:36px;min-height:36px;padding:0 8px;font-size:14px}#dpCtl .dpsm{display:none}#dpCtl .dptime{min-width:0;font-size:11px}}
+#dpVeil{position:fixed;top:0;right:0;bottom:0;left:0;z-index:100006;display:flex;align-items:center;justify-content:center;background:rgba(232,236,240,.92)}
+#dpVeil span{background:rgba(47,52,58,.88);color:#fff;font:800 17px Pretendard,'Noto Sans KR',sans-serif;padding:14px 26px;border-radius:16px}
 #dpPause{position:fixed;top:0;right:0;bottom:0;left:0;z-index:100005;display:flex;align-items:center;justify-content:center;background:rgba(30,34,38,.28);pointer-events:none}
 #dpPause span{background:rgba(47,52,58,.85);color:#fff;font:800 18px Pretendard,'Noto Sans KR',sans-serif;padding:14px 24px;border-radius:16px}
 #dpEnd{position:fixed;left:0;right:0;bottom:calc(64px + 0px);bottom:calc(64px + env(safe-area-inset-bottom));z-index:100012;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:0 16px;font-family:Pretendard,'Noto Sans KR',sans-serif}
@@ -509,7 +523,7 @@ body.big #app,body.big #sheet{zoom:1.18}
 
 /* 구형 브라우저: flex gap 대체 */
 .nogap header .in>*{margin:0 10px 10px 0}.nogap header .brand.bl>*+*{margin-left:6px}.nogap .blk>*+*{margin-left:10px}.nogap .bc-sub>*+*{margin-left:6px}.nogap .brole .role>*+*{margin-top:4px}.nogap .bact .role>*+*{margin-left:6px}.nogap #demoBar .db-top>*+*{margin-left:10px}.nogap /* 브랜드 소개 페이지 */
-.bpage>*+*{margin-top:12px}.nogap header .hdtools>*+*{margin-left:2px}.nogap .wrap>*+*{margin-top:14px}.nogap .card>*+*{margin-top:10px}.nogap .row>*{margin:0 8px 8px 0}.nogap button.safe>*+*{margin-left:8px}.nogap .rvt>*+*{margin-top:2px}.nogap .rvlist>*+*{margin-top:8px}.nogap .rvb>*+*{margin-top:4px}.nogap .rvst>*{margin:0 6px 6px 0}.nogap label.f>*+*{margin-top:4px}.nogap label.ck>*+*{margin-left:10px}.nogap .tile>*+*{margin-top:2px}.nogap .menutile>*+*{margin-left:4px}.nogap .menutile.sm>*+*{margin-left:2px}.nogap .li>*+*{margin-left:10px}.nogap .chips>*{margin:0 8px 8px 0}.nogap .sgtiles>*+*{margin-left:6px}.nogap .sgtile>*+*{margin-top:6px}.nogap .sgtile .m>*{margin:0 6px 6px 0}.nogap .sggrp>*+*{margin-top:2px}.nogap .sgrow>*+*{margin-left:8px}.nogap .stopbox>*+*{margin-top:8px}.nogap .banner>*+*{margin-top:6px}.nogap .sheet .pane>*+*{margin-top:12px}.nogap .log>*+*{margin-top:2px}.nogap .role>*+*{margin-top:2px}.nogap .score-rows>*+*{margin-top:8px}.nogap .pvbar>*{margin:0 8px 8px 0}.nogap .steps>*+*{margin-left:6px}.nogap .sumcard>*+*{margin-left:14px}.nogap .evid-sign>*{margin:0 12px 12px 0}.nogap .consent-box>*+*{margin-top:10px}.nogap .mgr-prog>*+*{margin-left:14px}.nogap .todo-big>*+*{margin-left:12px}.nogap #vcBar>*+*{margin-top:6px}.nogap .vcbar>*+*{margin-top:6px}.nogap .vcbar .row>*+*{margin-left:8px}.nogap table.stk td>*+*{margin-left:10px}.nogap table.stk th>*+*{margin-left:10px}.nogap nav.tabs .in>*+*{margin-top:4px}.nogap .chkrow .hd>*{margin:0 6px 6px 0}.nogap .chkrow .ncl>*{margin:0 8px 8px 0}.nogap .chkrow .cbx>*+*{margin-left:8px}.nogap .bsplash .bdemo>*+*{margin-left:6px}.nogap .lgtop>*+*{margin-left:10px}.nogap .lsplash .bsplash>*+*{margin-left:14px}.nogap #pvCard .sub>*+*{margin-left:10px}.nogap #pvCard .chip>*+*{margin-left:7px}.nogap #pvCard .edu h4>*+*{margin-left:6px}.nogap #pvCard .er>*+*{margin-left:9px}.nogap #pvCard .R .vals>*+*{margin-left:8px}.nogap #pvCard .R .chips>*+*{margin-left:8px}.nogap #dpCtl>*+*{margin-left:6px}.nogap #dpCtl button>*+*{margin-left:5px}.nogap #dpEnd>*{margin:0 10px 10px 0}</style>
+.bpage>*+*{margin-top:12px}.nogap header .hdtools>*+*{margin-left:2px}.nogap .wrap>*+*{margin-top:14px}.nogap .card>*+*{margin-top:10px}.nogap .row>*{margin:0 8px 8px 0}.nogap button.safe>*+*{margin-left:8px}.nogap .rvt>*+*{margin-top:2px}.nogap .rvlist>*+*{margin-top:8px}.nogap .rvb>*+*{margin-top:4px}.nogap .rvst>*{margin:0 6px 6px 0}.nogap label.f>*+*{margin-top:4px}.nogap label.ck>*+*{margin-left:10px}.nogap .tile>*+*{margin-top:2px}.nogap .menutile>*+*{margin-left:4px}.nogap .menutile.sm>*+*{margin-left:2px}.nogap .li>*+*{margin-left:10px}.nogap .chips>*{margin:0 8px 8px 0}.nogap .sgtiles>*+*{margin-left:6px}.nogap .sgtile>*+*{margin-top:6px}.nogap .sgtile .m>*{margin:0 6px 6px 0}.nogap .sggrp>*+*{margin-top:2px}.nogap .sgrow>*+*{margin-left:8px}.nogap .stopbox>*+*{margin-top:8px}.nogap .banner>*+*{margin-top:6px}.nogap .sheet .pane>*+*{margin-top:12px}.nogap .log>*+*{margin-top:2px}.nogap .role>*+*{margin-top:2px}.nogap .score-rows>*+*{margin-top:8px}.nogap .pvbar>*{margin:0 8px 8px 0}.nogap .steps>*+*{margin-left:6px}.nogap .sumcard>*+*{margin-left:14px}.nogap .evid-sign>*{margin:0 12px 12px 0}.nogap .consent-box>*+*{margin-top:10px}.nogap .mgr-prog>*+*{margin-left:14px}.nogap .todo-big>*+*{margin-left:12px}.nogap #vcBar>*+*{margin-top:6px}.nogap .vcbar>*+*{margin-top:6px}.nogap .vcbar .row>*+*{margin-left:8px}.nogap table.stk td>*+*{margin-left:10px}.nogap table.stk th>*+*{margin-left:10px}.nogap nav.tabs .in>*+*{margin-top:4px}.nogap .chkrow .hd>*{margin:0 6px 6px 0}.nogap .chkrow .ncl>*{margin:0 8px 8px 0}.nogap .chkrow .cbx>*+*{margin-left:8px}.nogap .bsplash .bdemo>*+*{margin-left:6px}.nogap .lgtop>*+*{margin-left:10px}.nogap .lsplash .bsplash>*+*{margin-left:14px}.nogap #pvCard .sub>*+*{margin-left:10px}.nogap #pvCard .chip>*+*{margin-left:7px}.nogap #pvCard .edu h4>*+*{margin-left:6px}.nogap #pvCard .er>*+*{margin-left:9px}.nogap #pvCard .R .vals>*+*{margin-left:8px}.nogap #pvCard .R .chips>*+*{margin-left:8px}.nogap #dpCtl>*+*{margin-left:6px}.nogap #dpCtl>*+*{margin-left:3px}.nogap #dpEnd>*{margin:0 10px 10px 0}</style>
 <script>(function(){var ok=true;try{new Function('"use strict";let a=1;const f=(x)=>x;class C{};return `${f(a)}`')()}catch(e){ok=false}
 if(!window.Promise||!Object.assign||!Array.prototype.includes||!Object.values||!window.localStorage)ok=false;window.__wsOld=!ok;
 try{var d=document.createElement('div');d.style.display='flex';d.style.flexDirection='column';d.style.rowGap='1px';d.appendChild(document.createElement('div'));d.appendChild(document.createElement('div'));document.documentElement.appendChild(d);if(d.scrollHeight!==1)document.documentElement.className+=' nogap';d.parentNode.removeChild(d)}catch(e){}
@@ -1677,6 +1691,7 @@ const CHEER_MSG = {
 };
 const CHEER_EMOJI = { tbm: "✅", report: "🙌", stop: "🛑", doc: "📖", edu: "📚", contract: "✍️", sign: "🖊️", done: "⚡", endtbm: "🏁", approve: "✔️", check: "🔍", health: "🩺", healthOk: "💚", mgrDone: "🙌", raDone: "🛡️" };
 function cheerLevelUp(L) {
+  if (typeof DP !== "undefined" && DP.on) return;
   const host = $("#cheer");
   if (!host) return;
   host.hidden = false;
@@ -1720,6 +1735,7 @@ function cheerProg(kind, ms) {
   return "";
 }
 function cheer(kind) {
+  if (typeof DP !== "undefined" && DP.on) return;
   const name = sess && sess.name;
   const ms = name ? monthScore(name) : null;
   const after = ms ? level(ms.total) : ["🌱 새내기", 1];
@@ -1804,7 +1820,7 @@ const REQ10 = [["위험성평가 (근로자 참여 레벨업)", "회사 평가�
 const LEGACY = [["게시판", "☰ 게시판 → 안전보건 공지사항", "lib"], ["TBM (작성/진행중/종료)", "☰ TBM → TBM 탭 안 3칸", "tbm"], ["안전보건교육일지 (점검일지/정기교육/종료)", "☰ 안전보건교육일지", "edu"], ["근로계약서 (관리/일괄등록/노임기준 비교)", "☰ 근로계약서", "contracts"], ["작업관리 (팀/현장)", "☰ 작업관리", "work"], ["회원 (근로자/현장별/가입대기)", "☰ 회원", "members"], ["알림관리 (기기/푸시/알림톡)", "☰ 알림 관리", "notiflog"]];
 const REQ123 = [["메뉴 재정렬", "☰ 전체 메뉴를 큰 타일·검색으로 재정렬", "menu"], ["팀 관리", "작업관리에서 팀 추가·수정·근로자 배정", "work"], ["알림 3종", "회원별 기기 · 앱 푸시 · 알림톡 내역", "notiflog"], ["중처법 10개 항목", "시행령 제4·5조 10개 의무 점검·증빙", "duty"], ["위험성평가 사진", "평가표에 실시·TBM 전파 사진 첨부", "ra"], ["칭찬 화면", "완료 시 축하 카드·포인트·등급 표시", "home"], ["전자근로계약(필수 9항목·교부·본인 확인·판 관리·3년 보관)", "서명 기록·문서번호·교부·판(v2…)·종료 후 3년 보관·파기 검토·열람 기록", "contracts"], ["작업중지 오남용 방지·실명 신고(익명 삭제·상황 선택·관리자 판정·점수 조정)", "익명 삭제, 홈 1.5초 꾹 → 상황 칩 즉시 요청, 관리자 급박 판정, 요청 0점·판정 시 점수", "home"], ["건강검진 수검 관리", "수검 요청·확인서(결과 제외)·현황 타일·근로자 알림", "health"], ["중간관리자 동기부여(업무 부담 완화·성취감·인정)", "근로자 고마워요 · 대표 응원 · 성장 현장 배지 · 관리자 칭찬(누적 건수)", "home"], ["최고관리자 구성(대표이사=CSO, 안전보건실장)·결재 라인 설정", "최고관리자 2명·역할별 탭·결재 라인 끝 통일·☰ 설정에서 단계·직책 편집", "settings"]];
 const CHEER_PRESETS = ["수고 많으십니다", "빠른 조치 감사합니다", "현장 안전 최고입니다"];
-const APP_VERSION = "v12.10.0";
+const APP_VERSION = "v12.11.0";
 (() => {
   const el = document.getElementById("appVer");
   if (el) el.textContent = "시연판 " + APP_VERSION;
@@ -3234,9 +3250,11 @@ function alertBanner() {
   return act.map((i) => '<div class="banner live"><b>⚠ 작업중지 요청 · '.concat(esc(siteName(i.site)), "</b><div>").concat(esc(i.by), " · ").concat(esc(i.loc || "위치 미입력"), " · ").concat(ago(i.ts)).concat(stopLevel(i) >= 2 ? " · <b>현장 미확인으로 상향됨</b>" : stopLevel(i) === 1 ? " · 재알림" : "", "</div>").concat(i.text ? "<div>".concat(esc(i.text), "</div>") : "").concat(bcMgrLine(i), '<button data-act="open" data-id="').concat(i.id, '">').concat(sess.role === "mgr" ? "확인하고 처리하기" : "내용 보기", "</button></div>")).join("");
 }
 const DP = { on: false };
+const DP_SIL = "SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAAGQAABdAAKCgoMTExMTo6OjpDQ0NDTExMTFVVVVVeXl5eZ2dnZ3BwcHB5eXl5goKCgouLi4uUlJSUnZ2dnaampqavr6+vuLi4uMHBwcHKysrK09PT09zc3Nzl5eXl7u7u7vf39/f/////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQCUgAAAAAAAAXQHwIDDAAAAAAAAAAAAAAAAAD/8yDEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVV//MixCcAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVX/8yDETwAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVV//MgxHYAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVf/zIMSdAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/8yLExAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVf/zIMTYAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVX/8yDE2AAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVV//MgxNgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVf/zIsTXAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVV//MgxNgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVf/zIMTYAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/8yDE2AAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVV//MixNcAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVX/8yDE2AAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVV//MgxNgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVf/zIMTYAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/8yLE1wAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVf/zIMTYAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVX/8yDE2AAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MgxNgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zIsTXAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MgxNgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zIMTYAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/8yDE2AAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV";
 const DP_ST = String.fromCharCode(60) + "style>", DP_STE = String.fromCharCode(60) + "/style>";
-const DP_ABORT = { dpAbort: true };
+const DP_ABORT = { dpAbort: true }, DP_SEEK = { dpSeek: true };
 let DPA = null;
+const DP_FF = 30;
 function dpAudioData() {
   if (DPA) return DPA;
   try {
@@ -3250,19 +3268,36 @@ function dpAudioData() {
 function dpQ(s) {
   return document.querySelector(s);
 }
+function dpSpd() {
+  return (DP.ff ? DP_FF : 1) * (window.__dpSpeed || 1);
+}
 function dpNow() {
-  return (performance.now() - DP.pausedMs - (DP.pausedAt ? performance.now() - DP.pausedAt : 0)) * (window.__dpSpeed || 1);
+  const r = performance.now();
+  const dt2 = r - DP.lastReal;
+  DP.lastReal = r;
+  if (!DP.pausedAt) DP.clock += dt2 * dpSpd();
+  return DP.clock;
 }
 function dpSleep(ms) {
+  const g = DP.gen;
   return new Promise((res, rej) => {
     const end = dpNow() + (ms || 0);
     (function chk2() {
       if (!DP.on) return rej(DP_ABORT);
+      if (DP.gen !== g) return rej(DP_SEEK);
       const r = end - dpNow();
       if (r <= 0) return res();
-      setTimeout(chk2, Math.min(80, Math.max(12, r)));
+      setTimeout(chk2, Math.min(60, Math.max(8, r / dpSpd())));
     })();
   });
+}
+function dpReal(ms) {
+  const g = DP.gen;
+  return new Promise((res, rej) => setTimeout(() => {
+    if (!DP.on) return rej(DP_ABORT);
+    if (DP.gen !== g) return rej(DP_SEEK);
+    res();
+  }, ms));
 }
 function dpB64(b) {
   const s = atob(b), u = new Uint8Array(s.length);
@@ -3285,7 +3320,7 @@ function dpAudioInit() {
   } catch (e) {
   }
   try {
-    const el = new Audio("data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAAGQAABdAAKCgoMTExMTo6OjpDQ0NDTExMTFVVVVVeXl5eZ2dnZ3BwcHB5eXl5goKCgouLi4uUlJSUnZ2dnaampqavr6+vuLi4uMHBwcHKysrK09PT09zc3Nzl5eXl7u7u7vf39/f/////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQCUgAAAAAAAAXQHwIDDAAAAAAAAAAAAAAAAAD/8yDEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVV//MixCcAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVX/8yDETwAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVV//MgxHYAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVf/zIMSdAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/8yLExAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVf/zIMTYAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVX/8yDE2AAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVV//MgxNgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVf/zIsTXAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVV//MgxNgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVf/zIMTYAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/8yDE2AAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVV//MixNcAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVX/8yDE2AAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVV//MgxNgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVf/zIMTYAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVX/8yLE1wAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVf/zIMTYAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVX/8yDE2AAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MgxNgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zIsTXAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MgxNgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zIMTYAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/8yDE2AAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV");
+    const el = new Audio("data:audio/mpeg;base64," + DP_SIL);
     el.loop = true;
     el.setAttribute("playsinline", "");
     el.volume = 0.01;
@@ -3336,16 +3371,32 @@ function dpAudioInit() {
       const g = DP.bgmG.gain, t = ac.currentTime;
       g.cancelScheduledValues(t);
       g.setValueAtTime(0, t);
-      g.linearRampToValueAtTime(DP.duck ? 0.11 : 0.3, t + 1.2);
+      g.linearRampToValueAtTime(0.3, t + 1.2);
     });
   } catch (e) {
     DP.ac = null;
   }
 }
+function dpNarStop() {
+  try {
+    DP.narSrc && DP.narSrc.stop();
+  } catch (e) {
+  }
+  DP.narSrc = null;
+  try {
+    const g = DP.bgmG.gain, t = DP.ac.currentTime;
+    g.cancelScheduledValues(t);
+    g.setTargetAtTime(0.3, t, 0.2);
+  } catch (e) {
+  }
+}
 function dpPlay(k) {
+  if (DP.ff) return;
+  dpLog(k);
   const ac = DP.ac, b = DP.buf && DP.buf[k];
   if (!ac || !b) return;
   try {
+    dpNarStop();
     const s = ac.createBufferSource();
     s.buffer = b;
     s.connect(DP.narG);
@@ -3355,35 +3406,14 @@ function dpPlay(k) {
     g.cancelScheduledValues(t);
     g.setTargetAtTime(0.11, t, 0.06);
     g.setTargetAtTime(0.3, t + b.duration + 0.1, 0.35);
-    DP.duck = true;
-    s.onended = () => {
-      DP.duck = false;
-    };
   } catch (e) {
   }
 }
-async function dpNarr(k) {
-  const m = dpAudioData().nar[k];
-  if (!m) return;
-  if (DP.ready && !DP.readyDone) {
-    await Promise.race([DP.ready, new Promise((r) => setTimeout(r, 3e3))]);
-    DP.readyDone = true;
-    if (!DP.on) throw DP_ABORT;
+function dpLog(k) {
+  try {
+    (window.__dpLog = window.__dpLog || []).push([Date.now() / 1e3, k]);
+  } catch (e) {
   }
-  const w = DP.busy - dpNow();
-  if (w > 0) await dpSleep(w);
-  DP.busy = dpNow() + m.d * 1e3 + 350;
-  DP.step++;
-  dpProg();
-  dpPlay(k);
-}
-async function dpWaitNarr(lead) {
-  const r = DP.busy - 350 - (lead || 0) * 1e3 - dpNow();
-  if (r > 0) await dpSleep(r);
-}
-function dpProg() {
-  const i = document.querySelector("#dpCtl .dpp i");
-  if (i) i.style.width = Math.min(100, DP.step / 29 * 100) + "%";
 }
 function dpOv() {
   if (document.getElementById("pvCap")) return;
@@ -3398,93 +3428,182 @@ function dpCapHide() {
   const c = document.getElementById("pvCap");
   if (c) c.classList.add("h");
 }
-async function dpCap(k, t, d, wait) {
+function dpCapShow(k, t, d, top) {
   dpOv();
-  await dpNarr(k);
   const c = document.getElementById("pvCap");
   c.classList.add("h");
+  const g = DP.gen;
   setTimeout(() => {
-    if (!DP.on) return;
+    if (!DP.on || DP.gen !== g) return;
+    c.classList.toggle("top", !!top);
     c.querySelector(".k").textContent = k;
     c.querySelector(".t").textContent = t;
     c.querySelector(".d").textContent = d || "";
     c.classList.remove("h");
-  }, 350);
-  await dpSleep(wait == null ? 2600 : wait);
+  }, DP.ff ? 0 : 320);
 }
 function dpScale() {
   const W = innerWidth, H = innerHeight;
   const s = W >= 1e3 ? Math.min(W / 1600, H / 900) : Math.min(1, H / 860, W / 400);
   document.documentElement.style.setProperty("--dps", String(Math.max(0.5, s)));
 }
-async function dpCard(html, wait, key, instant) {
-  if (key && !instant) await dpNarr(key);
+function dpCardSet(html, instant) {
   let c = document.getElementById("pvCard");
   if (!c) {
     c = document.createElement("div");
     c.id = "pvCard";
     document.body.appendChild(c);
   }
-  c.className = instant ? "" : "h";
+  c.className = instant || DP.ff ? "" : "h";
   c.innerHTML = '<div class=tex></div><div class=sheen></div><div class=sky></div><div class="col' + (html.indexOf("<div class=L>") < 0 ? " nol" : "") + '">' + html + "</div><div class=dpcopy>© 2026 WINHITECH CO., LTD. All rights reserved.</div>";
-  if (!instant) requestAnimationFrame(() => c.classList.remove("h"));
-  else if (key) await dpNarr(key);
-  await dpSleep(wait);
+  if (!(instant || DP.ff)) requestAnimationFrame(() => c.classList.remove("h"));
 }
-async function dpUncard() {
+function dpCardOff() {
   const c = document.getElementById("pvCard");
   if (c) {
+    if (DP.ff) {
+      c.remove();
+      return;
+    }
     c.classList.add("h");
     setTimeout(() => {
       if (c.classList.contains("h")) c.remove();
     }, 900);
   }
-  await dpSleep(900);
 }
-function dpInView(el) {
+function dpFx() {
+  ["pvMic", "pvFinger", "pvCount"].forEach((i) => {
+    const e = document.getElementById(i);
+    if (e) e.remove();
+  });
+  document.querySelectorAll(".pvTap").forEach((e) => e.remove());
+}
+function dpRect(el) {
   try {
     const r = el.getBoundingClientRect();
-    if (r.top < 70 || r.bottom > innerHeight - 90 || r.left < 0 || r.right > innerWidth) el.scrollIntoView({ block: "center", behavior: "smooth" });
+    return r.width || r.height ? r : null;
+  } catch (e) {
+    return null;
+  }
+}
+function dpAim(el) {
+  const r = dpRect(el);
+  if (!r) return null;
+  if (r.width <= 240 || /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return r;
+  try {
+    const g = document.createRange();
+    g.selectNodeContents(el);
+    const q = g.getBoundingClientRect();
+    if (q.width > 4 && q.height > 4) {
+      const L = Math.max(r.left, q.left), T = Math.max(r.top, q.top), R2 = Math.min(r.right, q.right), B = Math.min(r.bottom, q.bottom);
+      if (R2 > L && B > T) return { left: L, top: T, width: R2 - L, height: B - T, right: R2, bottom: B };
+    }
+  } catch (e) {
+  }
+  return r;
+}
+function dpFindText(box, txt) {
+  const b = dpQ(box);
+  if (!b) return null;
+  let best = null;
+  b.querySelectorAll("*").forEach((e) => {
+    if (e.children.length > 3) return;
+    const t = (e.textContent || "").trim();
+    if (t.indexOf(txt) >= 0 && t.length < 40 && dpRect(e)) {
+      if (!best || t.length < (best.textContent || "").trim().length) best = e;
+    }
+  });
+  return best;
+}
+async function dpSettle(el) {
+  let p = null;
+  for (let i = 0; i < 10; i++) {
+    const r = dpRect(el);
+    if (r && p && Math.abs(r.top - p.top) < 1.5 && Math.abs(r.left - p.left) < 1.5) return r;
+    p = r;
+    await dpReal(DP.ff ? 5 : 40);
+  }
+  return dpRect(el);
+}
+function dpTrace(x) {
+  try {
+    (window.__dpTrace = window.__dpTrace || []).push(x);
   } catch (e) {
   }
 }
 function dpRipple(el) {
-  try {
-    const r = el.getBoundingClientRect();
-    const d = document.createElement("div");
-    d.className = "pvTap";
-    d.style.left = r.left + r.width / 2 + "px";
-    d.style.top = r.top + r.height / 2 + "px";
-    document.body.appendChild(d);
-    setTimeout(() => d.remove(), 950);
-  } catch (e) {
-  }
+  if (DP.ff || !el) return;
+  const r = dpRect(el);
+  dpTrace({ i: DP.i, t: +((dpNow() - (DP.sceneT0 || 0)) / 1e3).toFixed(2), a: el.getAttribute("data-act") || el.id || el.className || el.tagName, x: r ? Math.round(r.left + r.width / 2) : null, y: r ? Math.round(r.top + r.height / 2) : null, w: r ? Math.round(r.width) : 0, h: r ? Math.round(r.height) : 0, vis: r ? r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth : false });
+  if (!r) return;
+  const d = document.createElement("div");
+  d.className = "pvTap";
+  document.body.appendChild(d);
+  const t0 = performance.now();
+  (function f() {
+    if (!el.isConnected) {
+      d.remove();
+      return;
+    }
+    const q = dpAim(el);
+    if (!q) {
+      d.remove();
+      return;
+    }
+    d.style.left = q.left + q.width / 2 + "px";
+    d.style.top = q.top + q.height / 2 + "px";
+    if (performance.now() - t0 < 900 && d.isConnected) requestAnimationFrame(f);
+    else d.remove();
+  })();
 }
-async function dpTap(sel, wait, check) {
-  let el = dpQ(sel);
-  if (!el) {
-    await dpSleep(150);
-    return false;
+function dpVisible(el) {
+  const r = dpRect(el);
+  if (!r) return false;
+  const top = (document.querySelector(".top,header") || { offsetHeight: 56 }).offsetHeight || 56;
+  return r.top >= top + 6 && r.bottom <= innerHeight - 110 && r.left >= 0 && r.right <= innerWidth;
+}
+async function dpShow(el, block) {
+  if (!el) return;
+  if (!dpVisible(el)) {
+    try {
+      el.scrollIntoView({ block: block || "center", behavior: DP.ff ? "auto" : "smooth" });
+    } catch (e) {
+      try {
+        el.scrollIntoView();
+      } catch (x) {
+      }
+    }
   }
-  dpInView(el);
-  await dpSleep(350);
+  await dpSettle(el);
+}
+async function dpPoint(sel) {
+  const el = dpQ(sel);
+  if (!el) return false;
+  await dpShow(el);
+  dpRipple(el);
+  return true;
+}
+async function dpTap(sel, check) {
+  let el = dpQ(sel);
+  if (!el) return false;
+  await dpShow(el);
   el = dpQ(sel) || el;
   dpRipple(el);
-  await dpSleep(380);
+  await dpSleep(260);
   el = dpQ(sel) || el;
   if (check) {
     if (!el.checked) el.click();
   } else el.click();
-  await dpSleep(wait == null ? 1100 : wait);
   return true;
 }
-async function dpGlide(sel, block, wait) {
+async function dpGlide(sel, block) {
   const el = dpQ(sel);
-  if (el) try {
-    el.scrollIntoView({ behavior: "smooth", block: block || "center" });
+  if (!el) return;
+  try {
+    el.scrollIntoView({ behavior: DP.ff ? "auto" : "smooth", block: block || "center" });
   } catch (e) {
   }
-  await dpSleep(wait == null ? 1100 : wait);
+  await dpSettle(el);
 }
 function dpFire(el, type) {
   try {
@@ -3492,20 +3611,19 @@ function dpFire(el, type) {
   } catch (e) {
   }
 }
-async function dpType(sel, text) {
+async function dpType(sel, text, per) {
   const el = dpQ(sel);
   if (!el) return;
-  dpInView(el);
-  await dpSleep(250);
+  await dpShow(el);
+  dpRipple(el);
   el.value = "";
   dpFire(el, "input");
   for (const ch of String(text)) {
     el.value += ch;
     dpFire(el, "input");
-    await dpSleep(85);
+    await dpSleep(per || 60);
   }
   dpFire(el, "change");
-  await dpSleep(500);
 }
 function dpSelect(sel, part) {
   const s = dpQ(sel);
@@ -3515,6 +3633,7 @@ function dpSelect(sel, part) {
   s.value = o.value;
   dpFire(s, "input");
   dpFire(s, "change");
+  dpRipple(s);
   return true;
 }
 function dpPhoto(sel) {
@@ -3532,6 +3651,7 @@ function dpPhoto(sel) {
 }
 function dpSpeak(text) {
   window.__fakeQ.push(text);
+  if (DP.ff) return;
   let m = document.getElementById("pvMic");
   if (!m) {
     m = document.createElement("div");
@@ -3540,8 +3660,9 @@ function dpSpeak(text) {
   }
   m.innerHTML = "<small>🗣 근로자가 말함</small>“" + esc(text) + "”";
   m.style.display = "block";
+  const g = DP.gen;
   setTimeout(() => {
-    m.style.display = "none";
+    if (DP.gen === g) m.style.display = "none";
   }, 2600);
 }
 function dpPtr(el, type) {
@@ -3553,37 +3674,45 @@ function dpPtr(el, type) {
   }
   el.dispatchEvent(e);
 }
-async function dpHold(sel, ms) {
+async function dpHold(sel) {
   const el = dpQ(sel);
   if (!el) return;
-  dpInView(el);
-  await dpSleep(200);
-  const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-  const f = document.createElement("div");
-  f.id = "pvFinger";
-  f.style.left = x + "px";
-  f.style.top = y + "px";
-  document.body.appendChild(f);
-  const c = document.createElement("div");
-  c.id = "pvCount";
-  c.style.left = x + "px";
-  c.style.top = y + 70 + "px";
-  c.textContent = "꾹 누르는 중…";
-  document.body.appendChild(c);
+  await dpShow(el);
+  const r = dpRect(el);
+  if (!r) return;
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  let f = null, c = null;
+  if (!DP.ff) {
+    f = document.createElement("div");
+    f.id = "pvFinger";
+    f.style.left = x + "px";
+    f.style.top = y + "px";
+    document.body.appendChild(f);
+    c = document.createElement("div");
+    c.id = "pvCount";
+    c.style.left = x + "px";
+    c.style.top = y + 70 + "px";
+    c.textContent = "꾹 누르는 중…";
+    document.body.appendChild(c);
+  }
   try {
-    await dpSleep(500);
-    f.classList.add("on");
+    if (f) {
+      await dpSleep(450);
+      f.classList.add("on");
+    }
     dpPtr(el, "pointerdown");
-    const real = Math.max(ms, STOP_HOLD_MS + 60);
+    const step = (STOP_HOLD_MS + 60) / 3;
     for (const t of ["0.5초", "1.0초", "1.5초 ✓"]) {
-      await new Promise((r2) => setTimeout(r2, real / 3));
-      c.textContent = t;
+      await dpReal(step);
+      if (c) c.textContent = t;
     }
     dpPtr(el, "pointerup");
-    await dpSleep(300);
+    await dpReal(250);
+    const gw = (typeof stopGhostUntil === "number" ? stopGhostUntil : 0) - performance.now() + 40;
+    if (gw > 0) await dpReal(gw);
   } finally {
-    f.remove();
-    c.remove();
+    if (f) f.remove();
+    if (c) c.remove();
   }
 }
 function dpFakeSR() {
@@ -3599,6 +3728,7 @@ function dpFakeSR() {
       const P = [...txt];
       let i = 0;
       const me2 = this;
+      const sp = () => Math.max(1, dpSpd());
       setTimeout(function tick() {
         i = Math.min(P.length, i + 2);
         const cur = P.slice(0, i).join("");
@@ -3607,9 +3737,9 @@ function dpFakeSR() {
         r.isFinal = fin;
         const R = [r];
         me2.onresult && me2.onresult({ resultIndex: 0, results: R });
-        if (!fin) setTimeout(tick, 120);
-        else setTimeout(() => me2.onend && me2.onend(), 350);
-      }, 700);
+        if (!fin) setTimeout(tick, 110 / sp());
+        else setTimeout(() => me2.onend && me2.onend(), 300 / sp());
+      }, 600 / sp());
     }
     stop() {
     }
@@ -3618,30 +3748,28 @@ function dpFakeSR() {
   }
   return FakeSR;
 }
-async function dpLogin(tile, name) {
+function dpToLogin() {
   sess = null;
-  ls.set(SKEY, null);
   page = null;
   sheet = null;
   printView = null;
   pick = {};
   tab = null;
+  splashDone = true;
   try {
     if (location.hash) history.replaceState(null, "", location.pathname + location.search);
   } catch (e) {
   }
   render();
   window.scrollTo(0, 0);
-  await dpSleep(500);
-  if (dpQ('[data-act="startApp"]')) {
-    await dpSleep(1800);
-    await dpTap('[data-act="startApp"]', 900);
-  }
-  await dpGlide(".brole", "center", 900);
-  await dpTap('[data-act="pickRole"][data-r="' + tile + '"]', 600);
+}
+async function dpLogin(tile, name, gap) {
+  gap = gap || 550;
+  await dpTap('[data-act="pickRole"][data-r="' + tile + '"]');
+  await dpSleep(gap);
   dpSelect("#lgName", name);
-  await dpSleep(600);
-  await dpTap('[data-act="login"]', 1300);
+  await dpSleep(gap);
+  await dpTap('[data-act="login"]');
 }
 async function dpWalk(slow) {
   for (let k = 0; k < 18; k++) {
@@ -3649,12 +3777,12 @@ async function dpWalk(slow) {
     if (dpQ(".rcscroll")) {
       document.querySelectorAll(".rcscroll").forEach((b) => {
         try {
-          b.scrollTo({ top: b.scrollHeight, behavior: "smooth" });
+          b.scrollTo({ top: b.scrollHeight, behavior: DP.ff ? "auto" : "smooth" });
         } catch (e) {
           b.scrollTop = b.scrollHeight;
         }
       });
-      await dpSleep(1100);
+      await dpSleep(500);
       document.querySelectorAll(".rcscroll").forEach((b) => {
         b.scrollTop = b.scrollHeight;
         dpFire(b, "scroll");
@@ -3662,12 +3790,581 @@ async function dpWalk(slow) {
     }
     if (dpQ('[data-act="wsQuiz"]')) {
       const a = rwQuiz(tbmQuizR(tbmOf(sess.site))).ans;
-      await dpTap('[data-act="wsQuiz"][data-k="' + a + '"]', slow);
-    } else if (dpQ('[data-act="wsNext"]')) await dpTap('[data-act="wsNext"]', slow);
-    else return;
+      await dpTap('[data-act="wsQuiz"][data-k="' + a + '"]');
+      await dpSleep(slow);
+    } else if (dpQ('[data-act="wsNext"]')) {
+      await dpTap('[data-act="wsNext"]');
+      await dpSleep(slow);
+    } else return;
   }
 }
+function dpTid() {
+  const t = tbmOf("A");
+  return t && t.id;
+}
+function dpBrandHead(big) {
+  return big ? "<div class=emb>".concat(bEmblem(70), "</div><div class=logo>").concat(bLogo(), "</div><div class=sub>").concat(esc(BRAND.sub), "</div><div class=bar></div><div class=kr>").concat(bSloKr(), "</div><div class=en>").concat(bSloEn(), "</div>") : "".concat(DP_ST, "#pvCard .sky{height:235px}#pvCard .col{bottom:175px}#pvCard .emb svg{width:50px;height:57px}#pvCard .logo{font-size:46px;margin-top:6px}#pvCard .bar{margin:14px 0 12px}#pvCard .kr{font-size:23px}#pvCard .en{font-size:15px}#pvCard .id{margin-top:16px}#pvCard .chip{padding:8px 6px;font-size:14px}").concat(DP_STE, "<div class=emb>").concat(bEmblem(50), "</div><div class=logo>").concat(bLogo(), "</div><div class=sub>").concat(esc(BRAND.sub), "</div><div class=bar></div><div class=kr>").concat(bSloKr(), "</div><div class=en>").concat(bSloEn(), "</div>");
+}
+function dpPC() {
+  return innerWidth >= 1e3;
+}
+function dpIntroCard() {
+  const V = "<div class=cult>".concat(bCultEn(), "</div><div class=cultk>").concat(bCultKr(), "</div><div class=vals>").concat(BRAND.values.map(([e, k, i]) => "<div class=v>".concat(bIco(i, 22), "<b>").concat(e, "</b><span>").concat(k, "</span></div>")).join(""), "</div><div class=goal>").concat(bGoal(), "</div>");
+  return dpPC() ? "<div class=L>" + dpBrandHead(1) + "</div><div class=R>" + V + "</div>" : dpBrandHead(1) + V;
+}
+function dpOutroCard() {
+  const EDU = [["clip", "KOSHA 안전보건 자료 · 교육자료", "공단 자료실 연계"], ["check", "산업안전보건법 · 안전보건지침", "법령 원문 바로가기"], ["hand", "중대재해처벌법 이행 점검", "시행령 제4조·제5조, 반기 점검"], ["team", "꼭 지켜야 할 안전수칙 · 안전보건교육", "필독 확인 · 정기·신규·특별교육 일지"]];
+  const B = "<div class=id>현장 안전보건관리 통합 앱</div><div class=chips>".concat([["team", "TBM"], ["clip", "위험성평가"], ["hand", "작업중지"], ["check", "이행 증빙"]].map(([i, t]) => "<div class=chip>".concat(bIco(i, 18)).concat(t, "</div>")).join(""), "</div><div class=edu><h4>안전보건교육 · 법규 준수</h4>").concat(EDU.map(([i, t, d]) => "<div class=er>".concat(bIco(i, 20), "<div>").concat(t, "<small>").concat(d, "</small></div></div>")).join(""), "</div>");
+  return dpPC() ? "<div class=L>" + dpBrandHead(0) + "</div><div class=R>" + B + "</div>" : dpBrandHead(0) + B;
+}
+const DP_SC = [
+  { k: "INTRO", run: async (at) => {
+    dpCardSet(dpIntroCard(), true);
+    await at(6.5);
+    dpCardOff();
+  } },
+  {
+    k: "WINSAFE",
+    c: ["현장의 하루를 함께 따라가 볼까요?", "역할을 고르고 이름만 선택하면 시작합니다"],
+    pre: () => {
+      sess = null;
+      page = null;
+      sheet = null;
+      printView = null;
+      pick = {};
+      tab = null;
+      splashDone = false;
+      render();
+      window.scrollTo(0, 0);
+    },
+    run: async (at) => {
+      await at(2.5);
+      await dpTap('[data-act="startApp"]');
+      await at(3.6);
+      await dpPoint('[data-act="pickRole"][data-r="worker"]');
+      await at(4.3);
+      await dpPoint('[data-act="pickRole"][data-r="mgr"]');
+      await at(4.9);
+      await dpPoint("#lgName");
+    }
+  },
+  { k: "07:30 · 현장소장", c: ["출근, 오늘 TBM부터", ""], pre: dpToLogin, run: async (at) => {
+    await at(1.7);
+    await dpLogin("mgr", "김소장");
+    tab = "home";
+    render();
+    window.scrollTo(0, 0);
+  } },
+  { k: "07:32 · 현장소장", c: ["홈 맨 위의 큰 버튼으로 TBM 시작", "오늘 할 일이 한 화면에 모여 있어요"], run: async (at) => {
+    await at(1.1);
+    await dpPoint(".tbmbig");
+    await at(4.3);
+    await dpTap(".tbmbig");
+  } },
+  { k: "07:33 · 현장 도착 확인", c: ["현장에 있는 사람이 작성합니다", "현장 번호로 도착을 확인 (대리 작성 방지)"], run: async (at) => {
+    await at(0.2);
+    await dpType("#ciCode", siteCode("A"), 110);
+    await at(1.5);
+    await dpTap('[data-act="checkin"][data-v="QR"]');
+  } },
+  { k: "07:35 · 작업 전 확인", c: ["추락 방호망 · 안전 난간대 · 분전함 · 전선", "4가지를 눈으로 확인하고 체크"], run: async (at) => {
+    await at(0.1);
+    await dpGlide('input[data-act="tbPre"][data-i="0"]');
+    const T = [1.1, 2.1, 3.1, 3.9];
+    for (let i = 0; i < 4; i++) {
+      await at(T[i]);
+      await dpTap('input[data-act="tbPre"][data-i="' + i + '"]', true);
+    }
+    await at(6);
+    await dpTap('[data-act="tbStep"]');
+  } },
+  { k: "07:37 · 오늘 작업", c: ["어제와 같은 작업인지, 어디서 하는지", ""], run: async (at) => {
+    await at(0.9);
+    await dpTap('[data-act="tbChg"][data-v="no"]');
+    await at(1.4);
+    await dpType("#tbChgWhy", "같은 공종 같은 위치", 35);
+    await at(2.2);
+    await dpType("#tbLoc", "101동 4층 데크", 45);
+  } },
+  { k: "07:39 · 위험요인 자동 불러오기", c: ["작업 단계를 고르면 위험이 알아서 나옵니다", "★★★ 고위험은 오늘 꼭 다룰 항목으로"], run: async (at) => {
+    await dpGlide('[data-act="tbSel3"]');
+    await at(0.9);
+    await dpTap('[data-act="tbSel3"]');
+    await at(3.8);
+    const k1 = pick.tb ? (tbCands("A", pick.tb).filter((c) => !c.lock && !pick.tb.sel[c.key])[0] || {}).key : null;
+    if (k1) await dpTap('input[data-act="tbSel"][data-k="' + k1 + '"]', true);
+  } },
+  { k: "07:41 · Hold Point", c: ["양중·크레인 등 멈춰서 확인할 지점", ""], skip: () => !dpQ('input[data-act="tbHold"]'), run: async (at) => {
+    const hs = [...document.querySelectorAll('input[data-act="tbHold"]')].map((e) => e.getAttribute("data-k"));
+    let t = 1.5;
+    for (const hk of hs) {
+      await at(t);
+      await dpTap('input[data-act="tbHold"][data-k="' + hk + '"]', true);
+      t += 0.6;
+    }
+  } },
+  { k: "07:42 · TBM 시작", c: ["TBM이 곧 오늘의 수시 위험성평가", "별도 서류를 다시 쓰지 않아요"], run: async (at) => {
+    await at(0.5);
+    await dpTap('[data-act="startTbm"]');
+  } },
+  { k: "07:45 · 현장 점검", c: ["문제 있는 항목만 사진 한 장", "부적합만 사진 · 나머지는 체크로 끝"], run: async (at) => {
+    const tid = dpTid();
+    const k0 = tid ? tbmRowsW(S.tbm[tid]).rows[0].key : null;
+    await at(0.4);
+    await dpTap('[data-act="tbChkAll"][data-s="am"]');
+    if (k0) {
+      await at(1.3);
+      await dpTap('[data-act="tbNc"][data-k="' + k0 + '"]');
+      await at(2.5);
+      dpPhoto('input[data-tbnc="' + k0 + '"]');
+      await at(3.3);
+      await dpGlide('input[data-tbnc="' + k0 + '"]');
+    }
+  } },
+  { k: "07:50 · 근로자 박근로(예시)", c: ["휴대폰으로 오늘의 위험 확인", ""], pre: dpToLogin, run: async (at) => {
+    await at(0.5);
+    await dpLogin("worker", "박근로", 450);
+    tab = "tbm";
+    render();
+    window.scrollTo(0, 0);
+  } },
+  { k: "07:51 · 단계별 확인", c: ["★★★ 위험을 하나씩 넘기며 확인", "손이 바쁠 땐 말로도 할 수 있어요"], run: async (at) => {
+    let t = 1.8;
+    for (let k = 0; k < 6; k++) {
+      const T = tbmOf("A");
+      if (!T || wsCur(T).k === "focus") break;
+      await at(t);
+      await dpTap('[data-act="wsNext"]');
+      t += 0.8;
+    }
+    await at(Math.max(t, 4.6));
+    await dpGlide(".kwchip");
+    await at(5.2);
+    await dpPoint('.quick2 [data-act="voice"]');
+  } },
+  { k: "07:52 · “다음”만으로는 안 넘어가요", top: 1, c: ["건성 확인 방지", "대책의 핵심 단어를 말해야 확인돼요"], run: async (at) => {
+    await at(0.2);
+    await dpTap('.quick2 [data-act="voice"]');
+    await at(0.6);
+    dpSpeak("다음");
+    await dpTap('[data-act="vcListen"]');
+    await at(2.6);
+    await dpTap('[data-act="vcDraftGo"]');
+    await at(5.6);
+    await dpGlide(".kwchip");
+    await at(6.3);
+    await dpPoint(".kwchip");
+  } },
+  {
+    k: "07:53 · 핵심어로 확인",
+    top: 1,
+    c: () => {
+      let kw = "";
+      try {
+        const t = tbmOf("A");
+        kw = wsKw(tbmRowsW(t).focus[wsCur(t).i]);
+      } catch (e) {
+      }
+      return ["“" + kw + " 확인”", "확인한 말과 시각이 기록돼요"];
+    },
+    run: async (at) => {
+      let kw = "";
+      try {
+        const t = tbmOf("A");
+        kw = wsKw(tbmRowsW(t).focus[wsCur(t).i]);
+      } catch (e) {
+      }
+      await at(0.2);
+      await dpTap('.quick2 [data-act="voice"]');
+      await at(0.5);
+      dpSpeak(kw + " 확인했어요");
+      await dpTap('[data-act="vcListen"]');
+      await at(2.9);
+      await dpTap('[data-act="vcDraftGo"]');
+      await at(4.2);
+      await dpWalk(330);
+    }
+  },
+  { k: "07:54 · 확인 서명", top: 1, c: ["인증번호로 본인 확인 서명", ""], run: async (at) => {
+    await dpWalk(300);
+    await at(0.1);
+    await dpTap('[data-act="signTbm"]');
+    await dpSleep(500);
+    if (sheet && sheet.type === "privacyAck") {
+      for (const c of document.querySelectorAll("#sheet input[type=checkbox]")) {
+        if (!c.checked) {
+          dpRipple(c);
+          c.click();
+        }
+        await dpSleep(180);
+      }
+      await dpTap('[data-act="ackPrivacy"]');
+      await dpSleep(400);
+    }
+    if (sheet && sheet.type === "sig") {
+      sheet = null;
+      render();
+      await dpWalk(300);
+      await dpTap('[data-act="signTbm"]');
+      await dpSleep(400);
+    }
+    if (pick.otp) {
+      await dpType("#pinIn", pick.otp.code, 70);
+      await at(2.3);
+      await dpTap('[data-act="pinOk"]');
+    }
+  } },
+  { k: "07:56 · 다른 근로자도", cap: false, run: async (at) => {
+    dpCapHide();
+    dpCardSet(DP_ST + "#pvCard .col{bottom:260px}" + DP_STE + "<div class=emb>" + bEmblem(64) + "</div><div class=bar></div><div class=kr>다른 근로자도<br>같은 방법으로 확인·서명</div><div class=id>2명 이상 확인되면 소장 결재 단계로</div>");
+    await at(1);
+    sess = null;
+    page = null;
+    sheet = null;
+    printView = null;
+    pick = {};
+    tab = null;
+    render();
+    const rb = dpQ('[data-act="pickRole"][data-r="worker"]');
+    rb && rb.click();
+    dpSelect("#lgName", "이근로");
+    const lb = dpQ('[data-act="login"]');
+    lb && lb.click();
+    tab = "tbm";
+    render();
+    const t = tbmOf("A");
+    if (t) {
+      for (let k = 0; k < 25; k++) {
+        const c = wsCur(t).k;
+        if (c === "sign") break;
+        if (c === "quiz") {
+          const q = rwQuiz(tbmQuizR(t));
+          if (!q.ok) {
+            actClick("wsQuiz", { k: q.ans });
+            continue;
+          }
+        }
+        if (c === "rest") rcMarkRead("ws:" + t.id);
+        actClick("wsNext");
+      }
+      actClick("signTbm", { id: t.id });
+      await dpSleep(200);
+      if (sheet && sheet.type === "privacyAck") {
+        document.querySelectorAll("#sheet input[type=checkbox]").forEach((c) => {
+          if (!c.checked) c.click();
+        });
+        const a = dpQ('[data-act="ackPrivacy"]');
+        a && a.click();
+        await dpSleep(150);
+      }
+      if (sheet && sheet.type === "sig") {
+        sheet = null;
+        render();
+        actClick("signTbm", { id: t.id });
+        await dpSleep(150);
+      }
+      if (pick.otp) {
+        const pi = dpQ("#pinIn");
+        if (pi) {
+          pi.value = pick.otp.code;
+          dpFire(pi, "input");
+        }
+        const ok = dpQ('[data-act="pinOk"]');
+        ok && ok.click();
+        await dpSleep(200);
+      }
+    }
+    tab = "home";
+    sheet = null;
+    render();
+    window.scrollTo(0, 0);
+    await at(6.3);
+    dpCardOff();
+  } },
+  {
+    k: "10:20 · 위험 발견",
+    c: ["강풍으로 자재가 흔들립니다", "근로자 누구나 작업을 멈출 수 있어요"],
+    pre: () => {
+      if (!sess || sess.role !== "worker") {
+        dpToLogin();
+        const rb = dpQ('[data-act="pickRole"][data-r="worker"]');
+        rb && rb.click();
+        dpSelect("#lgName", "이근로");
+        const lb = dpQ('[data-act="login"]');
+        lb && lb.click();
+      }
+      tab = "home";
+      sheet = null;
+      render();
+      window.scrollTo(0, 0);
+    },
+    run: async (at) => {
+      await at(4);
+      await dpGlide("#stopBtn");
+      await at(5.2);
+      await dpPoint("#stopBtn");
+    }
+  },
+  { k: "10:20 · 작업중지", c: ["버튼을 1.5초 꾹", "실수로 눌리지 않게 길게 눌러요"], run: async (at) => {
+    await at(1.3);
+    await dpHold("#stopBtn");
+  } },
+  { k: "10:20 · 어떤 위험인가요?", top: 1, c: ["위험 종류를 고르면 바로 요청", ""], run: async (at) => {
+    await at(0.5);
+    if (!await dpPoint('#sheet [data-act="stopSit"][data-k="weather"]')) return;
+    await at(1.3);
+    await dpTap('#sheet [data-act="stopSit"][data-k="weather"]');
+  } },
+  { k: "10:21 · 말로 입력", top: 1, c: ["글쓰기가 어려워도 말하면 글로", "🎤 말로 입력 → 말하기 → 확인"], skip: () => !dpQ('[data-act="dict"][data-for="shText"]'), run: async (at) => {
+    await dpGlide("#shText");
+    await at(2.5);
+    dpSpeak("5층 외부 비계 쪽 강풍으로 자재가 날릴 것 같아요");
+    await dpTap('[data-act="dict"][data-for="shText"]');
+    await at(5.9);
+    if (dpQ('[data-act="vcUndoOk"]')) await dpTap('[data-act="vcUndoOk"]');
+  } },
+  { k: "10:22 · 현장 전원 알림", top: 1, c: ["소장과 같은 현장 모두에게 즉시", "누가 확인했는지도 기록돼요"], run: async (at) => {
+    await at(0.4);
+    if (dpQ('[data-act="stopDetail"]')) await dpTap('[data-act="stopDetail"]');
+  } },
+  { k: "11:00 · 현장소장", c: ["오후 확인 후 TBM 종료 = 결재", ""], pre: dpToLogin, run: async (at) => {
+    await at(0.2);
+    await dpLogin("mgr", "김소장", 380);
+    tab = "tbm";
+    render();
+    window.scrollTo(0, 0);
+    await at(2.3);
+    if (await dpTap('[data-act="tbmPm"]')) {
+      await at(3.4);
+      await dpTap('[data-act="endTbm"]');
+    }
+  } },
+  { k: "14:00 · 본사 PM", c: ["본사에서 원격으로 검토하고 결재", "담당 현장이 많아도 조치 필요한 곳부터"], pre: dpToLogin, run: async (at) => {
+    await at(0.8);
+    await dpLogin("pm", "한PM", 420);
+    tab = "home";
+    render();
+    window.scrollTo(0, 0);
+    await at(4.4);
+    await dpGlide("#msCard", "start");
+    await at(6);
+    const ex = dpFindText("#msCard", "조치");
+    if (ex) {
+      await dpShow(ex);
+      dpRipple(ex);
+    }
+  } },
+  { k: "14:02 · 평가표 한눈에", c: ["결재 단계 · ★★★ 위험 · 참여 기록", ""], skip: () => !dpRid(), run: async (at) => {
+    sheet = { type: "ra", id: dpRid() };
+    render();
+    await at(2);
+    await dpTap('[data-act="raNext"]');
+  } },
+  { k: "14:03 · 평가표 PDF", c: ["서명 · 승인 · 사진 · 의견이 자동으로", "다시 입력할 필요가 없어요"], skip: () => !dpRid(), run: async (at) => {
+    sheet = null;
+    printRa(S.ra[dpRid()]);
+    window.scrollTo(0, 0);
+    await at(1.2);
+    await dpGlide("#pvdoc .pvfill,#pvdoc", "start");
+    await at(3.4);
+    await dpGlide("#pvdoc .pvpage", "start");
+  } },
+  { k: "17:00 · 경영진", c: ["전 현장의 오늘을 한 화면으로", "작업중지 · 평가 · 조치 현황"], pre: dpToLogin, run: async (at) => {
+    await at(0.4);
+    await dpLogin("exec", "이대표", 380);
+    tab = "dash";
+    render();
+    window.scrollTo(0, 0);
+    await at(2.7);
+    try {
+      window.scrollTo({ top: 500, behavior: DP.ff ? "auto" : "smooth" });
+    } catch (e) {
+      window.scrollTo(0, 500);
+    }
+    await at(4.4);
+    try {
+      window.scrollTo({ top: 0, behavior: DP.ff ? "auto" : "smooth" });
+    } catch (e) {
+      window.scrollTo(0, 0);
+    }
+  } },
+  { k: "OUTRO", cap: false, run: async (at) => {
+    dpCapHide();
+    dpCardSet(dpOutroCard());
+  } },
+  { k: "CLOSING", cap: false, pre: () => {
+    if (!dpQ("#pvCard .edu")) dpCardSet(dpOutroCard(), true);
+  }, run: async (at) => {
+  } }
+];
+function dpRid() {
+  const tid = dpTid();
+  return tid && S.tbm[tid] && S.tbm[tid].adhoc && S.tbm[tid].adhoc.raId && S.ra[S.tbm[tid].adhoc.raId] ? S.tbm[tid].adhoc.raId : null;
+}
+function dpDur(i) {
+  const m = dpAudioData().nar[DP_SC[i].k];
+  return (m ? m.d : 3) + 0.45;
+}
+function dpTotal() {
+  let t = 0;
+  for (let i = 0; i < DP_SC.length; i++) t += dpDur(i);
+  return t;
+}
+function dpStartAt(i) {
+  let t = 0;
+  for (let j = 0; j < i; j++) t += dpDur(j);
+  return t;
+}
+function dpSnap() {
+  let pv = null;
+  try {
+    pv = JSON.stringify(printView);
+  } catch (e) {
+  }
+  return { S: JSON.stringify(S), sess: JSON.stringify(sess), tab, page: JSON.stringify(page), sheet: JSON.stringify(sheet), pick: JSON.stringify(pick), pv, splash: splashDone, y: window.scrollY || 0, card: (document.getElementById("pvCard") || {}).innerHTML || null };
+}
+function dpRestore(z) {
+  const o = JSON.parse(z.S);
+  Object.keys(S).forEach((k) => delete S[k]);
+  Object.assign(S, o);
+  sess = JSON.parse(z.sess);
+  tab = z.tab;
+  page = JSON.parse(z.page);
+  sheet = JSON.parse(z.sheet);
+  pick = JSON.parse(z.pick);
+  try {
+    printView = z.pv ? JSON.parse(z.pv) : null;
+  } catch (e) {
+    printView = null;
+  }
+  splashDone = z.splash;
+  try {
+    stopReset();
+  } catch (e) {
+  }
+  VO.on = false;
+  VO.draft = null;
+  VO.undo = null;
+  VO.res = null;
+  window.__fakeQ = [];
+  render();
+  const c = document.getElementById("pvCard");
+  if (z.card) {
+    let d = c;
+    if (!d) {
+      d = document.createElement("div");
+      d.id = "pvCard";
+      document.body.appendChild(d);
+    }
+    d.className = "";
+    d.innerHTML = z.card;
+  } else if (c) c.remove();
+  try {
+    window.scrollTo(0, z.y);
+  } catch (e) {
+  }
+}
+async function dpScene(i) {
+  const sc = DP_SC[i];
+  DP.i = i;
+  const g = DP.gen;
+  if (sc.skip && sc.skip()) {
+    return;
+  }
+  if (sc.pre) sc.pre();
+  if (!DP.snaps[i]) DP.snaps[i] = dpSnap();
+  dpFx();
+  if (sc.cap !== false && sc.c) {
+    const c = typeof sc.c === "function" ? sc.c() : sc.c;
+    dpCapShow(sc.k, c[0], c[1], sc.top);
+  }
+  if (DP.ready && !DP.readyDone && !DP.ff) {
+    await Promise.race([DP.ready, new Promise((r) => setTimeout(r, 3e3))]);
+    DP.readyDone = true;
+  }
+  if (DP.gen !== g) throw DP_SEEK;
+  const t0 = dpNow();
+  DP.sceneT0 = t0;
+  dpPlay(sc.k);
+  dpCtlUpd();
+  const at = (s) => {
+    const w = t0 + s * 1e3 - dpNow();
+    return w > 0 ? dpSleep(w) : Promise.resolve();
+  };
+  await sc.run(at);
+  dpTrace({ i, end: +((dpNow() - t0) / 1e3).toFixed(2), dur: +dpDur(i).toFixed(2) });
+  await at(dpDur(i));
+}
+async function dpLoop() {
+  while (DP.on) {
+    const i = DP.next;
+    if (i >= DP_SC.length) return;
+    try {
+      if (DP.target != null && i >= DP.target) {
+        DP.ff = false;
+        DP.target = null;
+        dpVeil(false);
+      } else if (DP.target != null) {
+        const v = document.querySelector("#dpVeil span");
+        if (v) v.textContent = "원하는 장면으로 이동 중… " + Math.round((i - (DP.ffFrom || 0)) / Math.max(1, DP.target - (DP.ffFrom || 0)) * 100) + "%";
+      }
+      await dpScene(i);
+      DP.next = i + 1;
+    } catch (e) {
+      if (e === DP_SEEK) continue;
+      throw e;
+    }
+  }
+}
+function dpSeek(i) {
+  if (!DP.on) return;
+  i = Math.max(0, Math.min(DP_SC.length - 1, i));
+  DP.gen++;
+  dpNarStop();
+  dpFx();
+  dpCapHide();
+  if (DP.pausedAt) dpPauseToggle(false);
+  let j = i;
+  while (j > 0 && !DP.snaps[j]) j--;
+  if (DP.snaps[j]) {
+    dpRestore(DP.snaps[j]);
+    DP.snaps.length = j + 1;
+  } else {
+    dpRestore(DP.snap0);
+    DP.snaps = [];
+    j = 0;
+  }
+  DP.next = j;
+  if (j < i) {
+    DP.ff = true;
+    DP.target = i;
+    DP.ffFrom = j;
+    dpVeil(true);
+  } else {
+    DP.ff = false;
+    DP.target = null;
+    dpVeil(false);
+  }
+  DP.i = j;
+  dpCtlUpd();
+}
+function dpVeil(on) {
+  let v = document.getElementById("dpVeil");
+  if (on) {
+    if (!v) {
+      v = document.createElement("div");
+      v.id = "dpVeil";
+      v.innerHTML = "<span>원하는 장면으로 이동 중… 0%</span>";
+      document.body.appendChild(v);
+    }
+  } else if (v) v.remove();
+}
+function dpFmt(s) {
+  s = Math.max(0, Math.round(s));
+  return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+}
 function dpCtl() {
+  if (window.__dpRec) return;
   let c = document.getElementById("dpCtl");
   if (!c) {
     c = document.createElement("div");
@@ -3676,23 +4373,78 @@ function dpCtl() {
     c.setAttribute("aria-label", "데모 재생");
     document.body.appendChild(c);
   }
-  c.innerHTML = '<span class="dpp" aria-hidden="true"><i style="width:'.concat(Math.min(100, DP.step / 29 * 100), '%"></i></span><button type="button" data-act="dpPause" aria-label="').concat(DP.pausedAt ? "계속 재생" : "일시정지", '">').concat(DP.pausedAt ? "▶" : "❚❚", '<span class="lbl">').concat(DP.pausedAt ? "계속" : "일시정지", '</span></button><button type="button" data-act="dpMute" aria-label="').concat(DP.muted ? "소리 켜기" : "소리 끄기", '">').concat(DP.muted ? "🔇" : "🔊", '</button><button type="button" class="dpx" data-act="dpStop" aria-label="데모 끝내기">✕<span class="lbl">끝내기</span></button>');
+  const tot = dpTotal();
+  const ticks = DP_SC.map((s, i) => i && /·/.test(s.k) ? '<i style="left:'.concat(dpStartAt(i) / tot * 100, '%"></i>') : "").join("");
+  c.innerHTML = '<button type="button" data-act="dpPause" class="dpb" aria-label="'.concat(DP.pausedAt ? "계속 재생" : "일시정지", '">').concat(DP.pausedAt ? "▶" : "❚❚", '</button>\n <div class="dpbar"><div class="dpticks" aria-hidden="true">').concat(ticks, '</div><input type="range" id="dpRange" min="0" max="').concat(Math.round(tot * 10), '" step="1" value="0" aria-label="재생 위치 (끌어서 원하는 장면으로 이동)"><div class="dptip" id="dpTip" hidden></div></div>\n <span class="dptime" id="dpTime">0:00 / ').concat(dpFmt(tot), '</span>\n <button type="button" data-act="dpPrev" class="dpb dpsm" aria-label="이전 장면">⏮</button><button type="button" data-act="dpNext" class="dpb dpsm" aria-label="다음 장면">⏭</button>\n <button type="button" data-act="dpMute" class="dpb" aria-label="').concat(DP.muted ? "소리 켜기" : "소리 끄기", '">').concat(DP.muted ? "🔇" : "🔊", '</button><button type="button" class="dpb dpx" data-act="dpStop" aria-label="데모 끝내기">✕</button>');
+  const r = c.querySelector("#dpRange"), tip = c.querySelector("#dpTip");
+  const idxAt = (v) => {
+    const t = v / 10;
+    let i = 0;
+    for (let j = 0; j < DP_SC.length; j++) {
+      if (dpStartAt(j) <= t + 0.01) i = j;
+    }
+    return i;
+  };
+  const show = () => {
+    DP.drag = true;
+    const i = idxAt(+r.value);
+    const k = DP_SC[i].k;
+    tip.hidden = false;
+    tip.textContent = (k === "INTRO" ? "오프닝" : k === "OUTRO" || k === "CLOSING" ? "마무리" : k === "WINSAFE" ? "시작" : k) + " · " + dpFmt(dpStartAt(i));
+    tip.style.left = r.value / r.max * 100 + "%";
+  };
+  r.addEventListener("input", show);
+  r.addEventListener("pointerdown", () => {
+    DP.drag = true;
+  });
+  r.addEventListener("change", () => {
+    DP.drag = false;
+    tip.hidden = true;
+    dpSeek(idxAt(+r.value));
+  });
+  r.addEventListener("blur", () => {
+    DP.drag = false;
+    tip.hidden = true;
+  });
+  dpCtlUpd();
+}
+function dpCtlUpd() {
+  const r = document.getElementById("dpRange"), tm = document.getElementById("dpTime");
+  if (!r || DP.drag) return;
+  const i = DP.i || 0;
+  const within = DP.ff ? 0 : Math.min(dpDur(i), Math.max(0, (dpNow() - (DP.sceneT0 || 0)) / 1e3));
+  const t = DP.target != null ? dpStartAt(DP.target) : dpStartAt(i) + within;
+  r.value = Math.round(t * 10);
+  if (tm) tm.textContent = dpFmt(t) + " / " + dpFmt(dpTotal());
+  r.style.setProperty("--p", t / dpTotal() * 100 + "%");
+  const pb = document.querySelector('#dpCtl [data-act="dpPause"]');
+  if (pb) {
+    pb.textContent = DP.pausedAt ? "▶" : "❚❚";
+    pb.setAttribute("aria-label", DP.pausedAt ? "계속 재생" : "일시정지");
+  }
+  const mb = document.querySelector('#dpCtl [data-act="dpMute"]');
+  if (mb) {
+    mb.textContent = DP.muted ? "🔇" : "🔊";
+    mb.setAttribute("aria-label", DP.muted ? "소리 켜기" : "소리 끄기");
+  }
 }
 function dpPauseToggle(force) {
   if (!DP.on) return;
   const want = force == null ? !DP.pausedAt : force;
+  dpNow();
   if (want && !DP.pausedAt) {
     DP.pausedAt = performance.now();
     try {
       DP.ac && DP.ac.suspend();
     } catch (e) {
     }
-    const p = document.createElement("div");
-    p.id = "dpPause";
-    p.innerHTML = "<span>일시정지 · ▶ 계속을 누르세요</span>";
-    document.body.appendChild(p);
+    if (!document.getElementById("dpPause")) {
+      const p = document.createElement("div");
+      p.id = "dpPause";
+      p.innerHTML = "<span>일시정지 · ▶ 를 누르면 계속</span>";
+      document.body.appendChild(p);
+    }
   } else if (!want && DP.pausedAt) {
-    DP.pausedMs += performance.now() - DP.pausedAt;
     DP.pausedAt = 0;
     try {
       DP.ac && DP.ac.resume();
@@ -3701,7 +4453,7 @@ function dpPauseToggle(force) {
     const p = document.getElementById("dpPause");
     if (p) p.remove();
   }
-  dpCtl();
+  dpCtlUpd();
 }
 function dpMuteToggle() {
   DP.muted = !DP.muted;
@@ -3709,21 +4461,28 @@ function dpMuteToggle() {
     if (DP.master) DP.master.gain.value = DP.muted ? 0 : 1;
   } catch (e) {
   }
-  dpCtl();
+  dpCtlUpd();
 }
 function dpVis() {
-  if (document.hidden && DP.on && !DP.pausedAt) dpPauseToggle(true);
+  if (document.hidden && DP.on && !DP.pausedAt && !window.__dpRec) dpPauseToggle(true);
 }
 function dpStart() {
   if (DP.on || DEMO) return;
+  const kept = document.getElementById("dpEnd");
+  if (kept) dpCleanup();
   const keep = { muted: !!DP.muted };
   Object.keys(DP).forEach((k) => delete DP[k]);
   Object.assign(DP, keep, {
     on: true,
-    pausedMs: 0,
     pausedAt: 0,
-    busy: 0,
-    step: 0,
+    clock: 0,
+    lastReal: performance.now(),
+    gen: 0,
+    i: 0,
+    next: 0,
+    snaps: [],
+    ff: false,
+    target: null,
     snap: JSON.stringify(S),
     sess: sess ? JSON.parse(JSON.stringify(sess)) : null,
     key: ls.get(SKEY),
@@ -3732,6 +4491,7 @@ function dpStart() {
   });
   window.__dpNoSave = true;
   window.__fakeQ = [];
+  window.__dpLog = [];
   const F2 = dpFakeSR();
   try {
     window.SpeechRecognition = F2;
@@ -3740,15 +4500,37 @@ function dpStart() {
   }
   dpAudioInit();
   dpScale();
+  S.cfg = S.cfg || {};
+  S.cfg.photoRule = "부적합";
+  Object.values(S.tbm).filter((t) => t.site === "A" && t.date === today()).forEach((t) => t.date = "2000-01-02");
+  S.checkins = {};
+  Object.values(S.workers).forEach((w) => {
+    w.voiceConsent = now();
+    w.stopGuide = true;
+    w.sig = w.sig || "data:image/png;base64,AA";
+  });
+  sess = null;
+  pick = {};
+  page = null;
+  sheet = null;
+  printView = null;
+  tab = null;
+  splashDone = false;
+  render();
+  window.scrollTo(0, 0);
+  dpOv();
+  DP.snap0 = dpSnap();
   const sh = document.createElement("div");
   sh.id = "dpShield";
   sh.setAttribute("aria-hidden", "true");
   document.body.appendChild(sh);
   document.body.classList.add("dping");
+  if (window.__dpRec) document.body.classList.add("dprec");
   dpCtl();
   addEventListener("resize", dpScale);
   document.addEventListener("visibilitychange", dpVis);
-  dpRun().then(dpDone, (e) => {
+  DP.tick = setInterval(dpCtlUpd, 250);
+  dpLoop().then(dpDone, (e) => {
     if (e !== DP_ABORT) {
       try {
         console.warn("demo", e);
@@ -3761,6 +4543,8 @@ function dpStart() {
 function dpCleanup() {
   const was = DP.on;
   DP.on = false;
+  DP.gen = (DP.gen || 0) + 1;
+  clearInterval(DP.tick);
   try {
     DP.silEl && (DP.silEl.pause(), DP.silEl.removeAttribute("src"));
   } catch (e) {
@@ -3778,7 +4562,7 @@ function dpCleanup() {
   } catch (e) {
   }
   DP.ac = null;
-  ["pvCap", "pvCard", "pvMic", "pvFinger", "pvCount", "dpShield", "dpCtl", "dpPause", "dpEnd"].forEach((i) => {
+  ["pvCap", "pvCard", "pvMic", "pvFinger", "pvCount", "dpShield", "dpCtl", "dpPause", "dpEnd", "dpVeil"].forEach((i) => {
     const e = document.getElementById(i);
     if (e) e.remove();
   });
@@ -3813,7 +4597,14 @@ function dpCleanup() {
     DP.snap = null;
   }
   window.__dpNoSave = false;
-  stopReset && stopReset();
+  try {
+    stopReset();
+  } catch (e) {
+  }
+  VO.on = false;
+  VO.draft = null;
+  VO.undo = null;
+  VO.res = null;
   pick = {};
   page = null;
   sheet = null;
@@ -3833,6 +4624,7 @@ function dpStop() {
 }
 function dpDone() {
   if (!DP.on) return;
+  clearInterval(DP.tick);
   try {
     DP.bgmG && DP.ac && DP.bgmG.gain.setTargetAtTime(0, DP.ac.currentTime, 0.8);
   } catch (e2) {
@@ -3840,6 +4632,11 @@ function dpDone() {
   const c = document.getElementById("dpCtl");
   if (c) c.remove();
   dpCapHide();
+  window.__dpDone = true;
+  if (window.__dpRec) {
+    DP.on = false;
+    return;
+  }
   const e = document.createElement("div");
   e.id = "dpEnd";
   e.innerHTML = '<button type="button" class="pri" data-act="dpAgain">↻ 다시 보기</button><button type="button" data-act="dpSteps">단계별로 직접 보기</button><button type="button" data-act="dpStop">첫 화면으로</button>';
@@ -3850,285 +4647,21 @@ function dpDone() {
   } catch (x) {
   }
 }
-async function dpRun() {
-  S.cfg = S.cfg || {};
-  S.cfg.photoRule = "부적합";
-  Object.values(S.tbm).filter((t) => t.site === "A" && t.date === today()).forEach((t) => t.date = "2000-01-02");
-  S.checkins = {};
-  Object.values(S.workers).forEach((w) => {
-    w.voiceConsent = now();
-    w.stopGuide = true;
-    w.sig = w.sig || "data:image/png;base64,AA";
-  });
-  persist();
-  sess = null;
-  ls.set(SKEY, null);
-  pick = {};
-  page = null;
-  sheet = null;
-  printView = null;
-  tab = null;
-  splashDone = false;
-  render();
-  window.scrollTo(0, 0);
-  dpOv();
-  const HEAD = "<div class=emb>".concat(bEmblem(70), "</div><div class=logo>").concat(bLogo(), "</div><div class=sub>").concat(esc(BRAND.sub), "</div><div class=bar></div><div class=kr>").concat(bSloKr(), "</div><div class=en>").concat(bSloEn(), "</div>");
-  const VALS = "<div class=cult>".concat(bCultEn(), "</div><div class=cultk>").concat(bCultKr(), "</div><div class=vals>").concat(BRAND.values.map(([e, k, i]) => "<div class=v>".concat(bIco(i, 22), "<b>").concat(e, "</b><span>").concat(k, "</span></div>")).join(""), "</div><div class=goal>").concat(bGoal(), "</div>");
-  const PC = () => innerWidth >= 1e3;
-  await dpCard(PC() ? "<div class=L>" + HEAD + "</div><div class=R>" + VALS + "</div>" : HEAD + VALS, 6200, "INTRO", true);
-  await dpUncard();
-  await dpCap("WINSAFE", "현장의 하루를 함께 따라가 볼까요?", "역할을 고르고 이름만 선택하면 시작합니다", 3200);
-  await dpGlide(".bmission", "start", 1800);
-  await dpCap("07:30 · 현장소장", "출근, 오늘 TBM부터", "", 1600);
-  await dpLogin("mgr", "김소장");
-  tab = "home";
-  render();
-  window.scrollTo(0, 0);
-  await dpSleep(800);
-  await dpCap("07:32 · 현장소장", "홈 맨 위의 큰 버튼으로 TBM 시작", "오늘 할 일이 한 화면에 모여 있어요", 2800);
-  await dpTap(".tbmbig", 1400);
-  await dpCap("07:33 · 현장 도착 확인", "현장에 있는 사람이 작성합니다", "현장 번호로 도착을 확인 (대리 작성 방지)", 2400);
-  await dpType("#ciCode", siteCode("A"));
-  await dpTap('[data-act="checkin"][data-v="QR"]', 1400);
-  await dpCap("07:35 · 작업 전 확인", "추락 방호망 · 안전 난간대 · 분전함 · 전선", "4가지를 눈으로 확인하고 체크", 2200);
-  for (let i = 0; i < 4; i++) await dpTap('input[data-act="tbPre"][data-i="' + i + '"]', 650, true);
-  await dpTap('[data-act="tbStep"]', 1200);
-  await dpCap("07:37 · 오늘 작업", "어제와 같은 작업인지, 어디서 하는지", "", 2e3);
-  await dpTap('[data-act="tbChg"][data-v="no"]', 700);
-  await dpType("#tbChgWhy", "같은 공종 같은 위치");
-  await dpType("#tbLoc", "101동 4층 데크");
-  await dpCap("07:39 · 위험요인 자동 불러오기", "작업 단계를 고르면 위험이 알아서 나옵니다", "★★★ 고위험은 오늘 꼭 다룰 항목으로", 2600);
-  await dpGlide('[data-act="tbSel3"]', "center", 900);
-  await dpTap('[data-act="tbSel3"]', 1300);
-  const k1 = pick.tb ? (tbCands("A", pick.tb).filter((c) => !c.lock && !pick.tb.sel[c.key])[0] || {}).key : null;
-  if (k1) await dpTap('input[data-act="tbSel"][data-k="' + k1 + '"]', 900, true);
-  const holds = [...document.querySelectorAll('input[data-act="tbHold"]')].map((e) => e.getAttribute("data-k"));
-  if (holds.length) await dpCap("07:41 · Hold Point", "양중·크레인 등 멈춰서 확인할 지점", "", 1600);
-  for (const hk of holds) {
-    const c = hk != null ? dpQ('input[data-act="tbHold"][data-k="' + hk + '"]') : null;
-    if (c) {
-      dpInView(c);
-      await dpSleep(300);
-      if (!c.checked) c.click();
-      await dpSleep(500);
-    }
-  }
-  await dpCap("07:42 · TBM 시작", "TBM이 곧 오늘의 수시 위험성평가", "별도 서류를 다시 쓰지 않아요", 2200);
-  await dpTap('[data-act="startTbm"]', 1800);
-  const T0 = tbmOf("A");
-  const tid = T0 && T0.id;
-  const k0 = tid ? tbmRowsW(S.tbm[tid]).rows[0].key : null;
-  await dpCap("07:45 · 현장 점검", "문제 있는 항목만 사진 한 장", "부적합만 사진 · 나머지는 체크로 끝", 2400);
-  await dpTap('[data-act="tbChkAll"][data-s="am"]', 1e3);
-  if (k0) {
-    await dpTap('[data-act="tbNc"][data-k="' + k0 + '"]', 800);
-    dpPhoto('input[data-tbnc="' + k0 + '"]');
-    await dpSleep(1500);
-    await dpGlide('input[data-tbnc="' + k0 + '"]', "center", 1600);
-  }
-  await dpCap("07:50 · 근로자 박근로(예시)", "휴대폰으로 오늘의 위험 확인", "", 1600);
-  await dpLogin("worker", "박근로");
-  tab = "tbm";
-  render();
-  window.scrollTo(0, 0);
-  await dpSleep(900);
-  await dpCap("07:51 · 단계별 확인", "★★★ 위험을 하나씩 넘기며 확인", "손이 바쁠 땐 말로도 할 수 있어요", 2400);
-  for (let k = 0; k < 6; k++) {
-    const t = tbmOf("A");
-    if (!t || wsCur(t).k === "focus") break;
-    await dpTap('[data-act="wsNext"]', 1500);
-  }
-  await dpGlide(".kwchip", "center", 1200);
-  await dpCap("07:52 · “다음”만으로는 안 넘어가요", "건성 확인 방지", "대책의 핵심 단어를 말해야 확인돼요", 1500);
-  await dpTap('.quick2 [data-act="voice"]', 900);
-  dpSpeak("다음");
-  await dpTap('[data-act="vcListen"]', 2600);
-  await dpTap('[data-act="vcDraftGo"]', 2600);
-  let kw = "";
-  try {
-    const t = tbmOf("A");
-    kw = wsKw(tbmRowsW(t).focus[wsCur(t).i]);
-  } catch (e) {
-  }
-  await dpGlide(".kwchip", "center", 900);
-  await dpCap("07:53 · 핵심어로 확인", "“" + kw + " 확인”", "확인한 말과 시각이 기록돼요", 1500);
-  await dpTap('.quick2 [data-act="voice"]', 900);
-  dpSpeak(kw + " 확인했어요");
-  await dpTap('[data-act="vcListen"]', 2600);
-  await dpTap('[data-act="vcDraftGo"]', 2400);
-  await dpWalk(1500);
-  await dpCap("07:54 · 확인 서명", "인증번호로 본인 확인 서명", "", 1800);
-  await dpTap('[data-act="signTbm"]', 1200);
-  if (sheet && sheet.type === "privacyAck") {
-    for (const c of document.querySelectorAll("#sheet input[type=checkbox]")) {
-      if (!c.checked) c.click();
-      await dpSleep(250);
-    }
-    await dpTap('[data-act="ackPrivacy"]', 900);
-  }
-  if (sheet && sheet.type === "sig") {
-    sheet = null;
-    render();
-    await dpWalk(600);
-    await dpTap('[data-act="signTbm"]', 900);
-  }
-  if (pick.otp) {
-    await dpType("#pinIn", pick.otp.code);
-    await dpTap('[data-act="pinOk"]', 1800);
-  }
-  dpCapHide();
-  await dpCard(DP_ST + "#pvCard .col{bottom:260px}" + DP_STE + "<div class=emb>" + bEmblem(64) + "</div><div class=bar></div><div class=kr>다른 근로자도<br>같은 방법으로 확인·서명</div><div class=id>2명 이상 확인되면 소장 결재 단계로</div>", 400, "07:56 · 다른 근로자도");
-  sess = null;
-  ls.set(SKEY, null);
-  page = null;
-  sheet = null;
-  printView = null;
-  pick = {};
-  tab = null;
-  render();
-  try {
-    const rb = dpQ('[data-act="pickRole"][data-r="worker"]');
-    rb && rb.click();
-    dpSelect("#lgName", "이근로");
-    const lb = dpQ('[data-act="login"]');
-    lb && lb.click();
-    tab = "tbm";
-    render();
-    const t = tbmOf("A");
-    for (let k = 0; k < 25; k++) {
-      const c = wsCur(t).k;
-      if (c === "sign") break;
-      if (c === "quiz") {
-        const q = rwQuiz(tbmQuizR(t));
-        if (!q.ok) {
-          actClick("wsQuiz", { k: q.ans });
-          continue;
-        }
-      }
-      if (c === "rest") rcMarkRead("ws:" + t.id);
-      actClick("wsNext");
-    }
-    actClick("signTbm", { id: t.id });
-    await dpSleep(300);
-    if (sheet && sheet.type === "privacyAck") {
-      document.querySelectorAll("#sheet input[type=checkbox]").forEach((c) => {
-        if (!c.checked) c.click();
-      });
-      const a = dpQ('[data-act="ackPrivacy"]');
-      a && a.click();
-      await dpSleep(200);
-    }
-    if (sheet && sheet.type === "sig") {
-      sheet = null;
-      render();
-      actClick("signTbm", { id: tbmOf("A").id });
-      await dpSleep(200);
-    }
-    if (pick.otp) {
-      const pi = dpQ("#pinIn");
-      if (pi) {
-        pi.value = pick.otp.code;
-        dpFire(pi, "input");
-      }
-      const ok = dpQ('[data-act="pinOk"]');
-      ok && ok.click();
-      await dpSleep(300);
-    }
-  } catch (e) {
-    if (e === DP_ABORT) throw e;
-  }
-  await dpWaitNarr(0.3);
-  await dpUncard();
-  await dpCap("10:20 · 위험 발견", "강풍으로 자재가 흔들립니다", "근로자 누구나 작업을 멈출 수 있어요", 2400);
-  tab = "home";
-  sheet = null;
-  render();
-  window.scrollTo(0, 0);
-  await dpSleep(700);
-  await dpGlide("#stopBtn", "center", 1200);
-  await dpCap("10:20 · 작업중지", "버튼을 1.5초 꾹", "실수로 눌리지 않게 길게 눌러요", 300);
-  await dpWaitNarr(2.3);
-  await dpHold("#stopBtn", 1560);
-  await dpCap("10:20 · 어떤 위험인가요?", "위험 종류를 고르면 바로 요청", "", 600);
-  await dpWaitNarr(0.2);
-  await dpSleep(500);
-  if (dpQ('#sheet [data-act="stopSit"][data-k="weather"]')) await dpTap('#sheet [data-act="stopSit"][data-k="weather"]', 2600);
-  else if (dpQ('#sheet [data-act="stopSit"]')) await dpTap('#sheet [data-act="stopSit"]', 2600);
-  await dpSleep(1200);
-  if (dpQ('[data-act="dict"][data-for="shText"]')) {
-    await dpGlide("#shText", "center", 900);
-    await dpCap("10:21 · 말로 입력", "글쓰기가 어려워도 말하면 글로", "🎤 말로 입력 → 말하기 → 확인", 1500);
-    dpSpeak("5층 외부 비계 쪽 강풍으로 자재가 날릴 것 같아요");
-    await dpTap('[data-act="dict"][data-for="shText"]', 3600);
-    if (dpQ('[data-act="vcUndoOk"]')) await dpTap('[data-act="vcUndoOk"]', 900);
-    await dpTap('[data-act="stopDetail"]', 1800);
-  }
-  await dpCap("10:22 · 현장 전원 알림", "소장과 같은 현장 모두에게 즉시", "누가 확인했는지도 기록돼요", 3200);
-  await dpCap("11:00 · 현장소장", "오후 확인 후 TBM 종료 = 결재", "", 1600);
-  await dpLogin("mgr", "김소장");
-  tab = "tbm";
-  render();
-  await dpSleep(700);
-  if (await dpTap('[data-act="tbmPm"]', 1e3)) await dpTap('[data-act="endTbm"]', 1600);
-  const rid = tid && S.tbm[tid] && S.tbm[tid].adhoc && S.tbm[tid].adhoc.raId;
-  await dpCap("14:00 · 본사 PM", "본사에서 원격으로 검토하고 결재", "담당 현장이 많아도 조치 필요한 곳부터", 1800);
-  await dpLogin("pm", "한PM");
-  tab = "home";
-  render();
-  window.scrollTo(0, 0);
-  await dpSleep(900);
-  await dpGlide("#msCard", "start", 2200);
-  if (rid && S.ra[rid]) {
-    sheet = { type: "ra", id: rid };
-    render();
-    await dpSleep(1200);
-    await dpCap("14:02 · 평가표 한눈에", "결재 단계 · ★★★ 위험 · 참여 기록", "", 2400);
-    await dpTap('[data-act="raNext"]', 1800);
-    await dpCap("14:03 · 평가표 PDF", "서명 · 승인 · 사진 · 의견이 자동으로", "다시 입력할 필요가 없어요", 1500);
-    sheet = null;
-    printRa(S.ra[rid]);
-    await dpSleep(1500);
-    await dpGlide("#pvdoc .pvfill,#pvdoc", "start", 2e3);
-    dpCapHide();
-    await dpGlide("#pvdoc .pvpage", "start", 4800);
-    printView = null;
-    render();
-  }
-  await dpCap("17:00 · 경영진", "전 현장의 오늘을 한 화면으로", "작업중지 · 평가 · 조치 현황", 1600);
-  await dpLogin("exec", "이대표");
-  tab = "dash";
-  render();
-  window.scrollTo(0, 0);
-  await dpSleep(1500);
-  try {
-    window.scrollTo({ top: 500, behavior: "smooth" });
-  } catch (e) {
-    window.scrollTo(0, 500);
-  }
-  await dpSleep(2200);
-  try {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  } catch (e) {
-    window.scrollTo(0, 0);
-  }
-  await dpSleep(1500);
-  dpCapHide();
-  const HEAD2 = "".concat(DP_ST, "#pvCard .sky{height:235px}#pvCard .col{bottom:175px}#pvCard .emb svg{width:50px;height:57px}#pvCard .logo{font-size:46px;margin-top:6px}#pvCard .bar{margin:14px 0 12px}#pvCard .kr{font-size:23px}#pvCard .en{font-size:15px}#pvCard .id{margin-top:16px}#pvCard .chip{padding:8px 6px;font-size:14px}").concat(DP_STE, "<div class=emb>").concat(bEmblem(50), "</div><div class=logo>").concat(bLogo(), "</div><div class=sub>").concat(esc(BRAND.sub), "</div><div class=bar></div><div class=kr>").concat(bSloKr(), "</div><div class=en>").concat(bSloEn(), "</div>");
-  const EDU = [["clip", "KOSHA 안전보건 자료 · 교육자료", "공단 자료실 연계"], ["check", "산업안전보건법 · 안전보건지침", "법령 원문 바로가기"], ["hand", "중대재해처벌법 이행 점검", "시행령 제4조·제5조, 반기 점검"], ["team", "꼭 지켜야 할 안전수칙 · 안전보건교육", "필독 확인 · 정기·신규·특별교육 일지"]];
-  const BODY = "<div class=id>현장 안전보건관리 통합 앱</div><div class=chips>".concat([["team", "TBM"], ["clip", "위험성평가"], ["hand", "작업중지"], ["check", "이행 증빙"]].map(([i, t]) => "<div class=chip>".concat(bIco(i, 18)).concat(t, "</div>")).join(""), "</div><div class=edu><h4>안전보건교육 · 법규 준수</h4>").concat(EDU.map(([i, t, d]) => "<div class=er>".concat(bIco(i, 20), "<div>").concat(t, "<small>").concat(d, "</small></div></div>")).join(""), "</div>");
-  await dpCard(PC() ? "<div class=L>" + HEAD2 + "</div><div class=R>" + BODY + "</div>" : HEAD2 + BODY, 9e3, "OUTRO");
-  await dpNarr("CLOSING");
-  const r = DP.busy - dpNow();
-  if (r > 0) await dpSleep(r + 800);
-}
 document.addEventListener("keydown", (e) => {
   if (!DP.on && !document.getElementById("dpEnd")) return;
+  if (e.target && e.target.id === "dpRange") return;
   if (e.key === "Escape") {
     e.preventDefault();
     dpStop();
-  } else if (DP.on && (e.key === " " || e.key === "k") && !(e.target && e.target.closest && e.target.closest("#dpCtl"))) {
+  } else if (DP.on && (e.key === " " || e.key === "k") && !(e.target && e.target.closest && e.target.closest("#dpCtl button"))) {
     e.preventDefault();
     dpPauseToggle();
+  } else if (DP.on && e.key === "ArrowLeft") {
+    e.preventDefault();
+    dpSeek((DP.i || 0) - 1);
+  } else if (DP.on && e.key === "ArrowRight") {
+    e.preventDefault();
+    dpSeek((DP.i || 0) + 1);
   }
 });
 let DEMO = null;
@@ -6795,6 +7328,12 @@ document.addEventListener("click", (e) => {
     dpAgain() {
       dpCleanup();
       dpStart();
+    },
+    dpPrev() {
+      dpSeek((DP.i || 0) - 1);
+    },
+    dpNext() {
+      dpSeek((DP.i || 0) + 1);
     },
     dpSteps() {
       dpCleanup();
