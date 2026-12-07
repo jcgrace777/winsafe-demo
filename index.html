@@ -388,9 +388,50 @@ body.big #app,body.big #sheet{zoom:1.18}
 .li[style*="flex-wrap"]>.t{flex:1 1 220px}
 .kwhi{background:#FFE3D1;color:#B83E00;border-radius:4px;padding:0 3px}.kwchip{margin:10px 0 4px;padding:9px 12px;border-radius:10px;background:#FFF4EC;border:1px dashed #FF9A5C;font-size:15px;line-height:1.45}
 
+/* v12.9.4 PC 첫 화면: 영상 오프닝처럼 스카이라인이 화면 가득, 왼쪽 브랜드·핵심가치, 오른쪽 로그인 카드 (휴대폰은 기존 순서 그대로) */
+.lhero{display:flex;flex-direction:column}.lh-l,.lh-r{display:contents}
+.lhero .bcover{order:1}.lhero .bgoal{order:2}.lhero .bmission{order:3}.lhero .bfoot{order:4}
+@media screen and (min-width:1024px){
+ .wrap:has(.lhero){max-width:none!important;padding-left:0!important;padding-right:0!important}
+ .wrap:has(.lhero)>*:not(.lhero){max-width:1160px;margin-left:auto!important;margin-right:auto!important}
+ .lhero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 500px;gap:48px;align-items:start;min-height:calc(100vh - 64px);min-height:max(calc(100vh - 64px),calc(100vw / 2.76 + 120px));padding:44px max(56px,calc((100vw - 1360px) / 2)) 28px;padding:44px max(56px,calc((100vw - 1360px) / 2)) 28px;margin:-8px 0 18px;box-sizing:border-box;overflow:hidden;
+  background:linear-gradient(180deg,rgba(232,236,240,1) 0,rgba(232,236,240,.55) 22%,rgba(232,236,240,0) 46%),linear-gradient(90deg,rgb(154,169,185) 0%,rgb(158,174,189) 13%,rgb(161,175,190) 25%,rgb(166,178,190) 38%,rgb(195,202,209) 50%,rgb(227,228,229) 63%,rgb(249,246,241) 76%,rgb(215,219,222) 92%,rgb(210,215,219) 100%);grid-gap:48px}
+ .lhero::before{content:'';position:absolute;left:0;right:0;bottom:0;height:calc(100vw / 2.76);background:var(--b-cover-d) center bottom/100% auto no-repeat;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 34px);mask-image:linear-gradient(180deg,transparent 0,#000 34px);z-index:0;pointer-events:none}
+ .lh-l,.lh-r{display:flex;flex-direction:column;position:relative;z-index:1;min-width:0}
+ .lhero .bcover.bimg{background:none!important;aspect-ratio:auto!important;border:0!important;min-height:0!important;overflow:visible;border-radius:0;box-shadow:none}
+ .lhero .bcover.bimg .bc-in{max-width:none!important;padding:0!important;zoom:1.22}
+ .lhero .lh-l .bcover{order:1}.lhero .lh-l .bfoot{order:2}.lhero .lh-l .bgoal{order:3;display:block;text-align:left;margin:18px 0 0 4px}.lhero .bgoal .en{font-size:30px}.lhero .bgoal .kr{font-size:15px}
+ .lhero .bfoot{margin-top:22px;max-width:720px;background:rgba(255,255,255,.80)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.7)!important;box-shadow:0 8px 24px rgba(30,34,38,.12)!important;border-radius:16px}
+ .lhero .bmission{margin:0!important;background:rgba(255,255,255,.88)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.75)!important;box-shadow:0 12px 32px rgba(30,34,38,.16)!important;border-radius:18px;padding:20px 22px!important}
+ .lhero .bmission h2{font-size:20px;margin:0 0 2px}.lhero .bmission .sub{margin-bottom:10px}
+ .lhero .brole{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;grid-gap:8px!important}
+ .lhero .brole .role{min-height:0;padding:10px 8px}
+ .lhero .bpcrow{display:block!important}.lhero .bact{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;grid-gap:8px}
+ .lhero .lgform{display:grid;grid-template-columns:1fr;gap:8px;grid-gap:8px}
+}
+
+/* v12.9.5 첫 화면 / 로그인 화면 */
+.lhero .blink{order:9}.lhero .bsplash{order:3}
+.bsplash{display:grid;grid-template-columns:1.5fr 1fr;gap:10px;margin:12px 0 14px;grid-gap:10px}
+.bsplash .bstart{font-size:18px;min-height:56px;border-radius:14px}
+.bsplash .bdemo{min-height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;background:#fff;border:1.5px solid var(--line)}
+.bsplash .bdemo svg{color:var(--b-orange)}
+.lgpage{max-width:760px;margin:0 auto}
+.lgtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 12px}
+.lgtop .ghost{min-height:44px;white-space:nowrap;padding:0 14px;flex:none}
+@media screen and (min-width:1024px){
+ .lsplash .lh-l{max-width:760px}
+ .lsplash .bsplash{display:flex;gap:14px;margin:26px 0 0}
+ .lsplash .bsplash .bstart{min-width:240px;font-size:20px;min-height:60px;box-shadow:0 10px 24px rgba(255,90,0,.28)}
+ .lsplash .bsplash .bdemo{min-width:170px;min-height:60px;background:rgba(255,255,255,.85);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+ .lsplash .blink{align-self:flex-start;margin-top:10px}
+ .lgpage{margin-top:28px}
+ .lgpage .bmission{padding:26px 28px}
+}
+
 /* 구형 브라우저: flex gap 대체 */
 .nogap header .in>*{margin:0 10px 10px 0}.nogap header .brand.bl>*+*{margin-left:6px}.nogap .blk>*+*{margin-left:10px}.nogap .bc-sub>*+*{margin-left:6px}.nogap .brole .role>*+*{margin-top:4px}.nogap .bact .role>*+*{margin-left:6px}.nogap #demoBar .db-top>*+*{margin-left:10px}.nogap /* 브랜드 소개 페이지 */
-.bpage>*+*{margin-top:12px}.nogap header .hdtools>*+*{margin-left:2px}.nogap .wrap>*+*{margin-top:14px}.nogap .card>*+*{margin-top:10px}.nogap .row>*{margin:0 8px 8px 0}.nogap button.safe>*+*{margin-left:8px}.nogap .rvt>*+*{margin-top:2px}.nogap .rvlist>*+*{margin-top:8px}.nogap .rvb>*+*{margin-top:4px}.nogap .rvst>*{margin:0 6px 6px 0}.nogap label.f>*+*{margin-top:4px}.nogap label.ck>*+*{margin-left:10px}.nogap .tile>*+*{margin-top:2px}.nogap .menutile>*+*{margin-left:4px}.nogap .menutile.sm>*+*{margin-left:2px}.nogap .li>*+*{margin-left:10px}.nogap .chips>*{margin:0 8px 8px 0}.nogap .sgtiles>*+*{margin-left:6px}.nogap .sgtile>*+*{margin-top:6px}.nogap .sgtile .m>*{margin:0 6px 6px 0}.nogap .sggrp>*+*{margin-top:2px}.nogap .sgrow>*+*{margin-left:8px}.nogap .stopbox>*+*{margin-top:8px}.nogap .banner>*+*{margin-top:6px}.nogap .sheet .pane>*+*{margin-top:12px}.nogap .log>*+*{margin-top:2px}.nogap .role>*+*{margin-top:2px}.nogap .score-rows>*+*{margin-top:8px}.nogap .pvbar>*{margin:0 8px 8px 0}.nogap .steps>*+*{margin-left:6px}.nogap .sumcard>*+*{margin-left:14px}.nogap .evid-sign>*{margin:0 12px 12px 0}.nogap .consent-box>*+*{margin-top:10px}.nogap .mgr-prog>*+*{margin-left:14px}.nogap .todo-big>*+*{margin-left:12px}.nogap #vcBar>*+*{margin-top:6px}.nogap .vcbar>*+*{margin-top:6px}.nogap .vcbar .row>*+*{margin-left:8px}.nogap table.stk td>*+*{margin-left:10px}.nogap table.stk th>*+*{margin-left:10px}.nogap nav.tabs .in>*+*{margin-top:4px}.nogap .chkrow .hd>*{margin:0 6px 6px 0}.nogap .chkrow .ncl>*{margin:0 8px 8px 0}.nogap .chkrow .cbx>*+*{margin-left:8px}</style>
+.bpage>*+*{margin-top:12px}.nogap header .hdtools>*+*{margin-left:2px}.nogap .wrap>*+*{margin-top:14px}.nogap .card>*+*{margin-top:10px}.nogap .row>*{margin:0 8px 8px 0}.nogap button.safe>*+*{margin-left:8px}.nogap .rvt>*+*{margin-top:2px}.nogap .rvlist>*+*{margin-top:8px}.nogap .rvb>*+*{margin-top:4px}.nogap .rvst>*{margin:0 6px 6px 0}.nogap label.f>*+*{margin-top:4px}.nogap label.ck>*+*{margin-left:10px}.nogap .tile>*+*{margin-top:2px}.nogap .menutile>*+*{margin-left:4px}.nogap .menutile.sm>*+*{margin-left:2px}.nogap .li>*+*{margin-left:10px}.nogap .chips>*{margin:0 8px 8px 0}.nogap .sgtiles>*+*{margin-left:6px}.nogap .sgtile>*+*{margin-top:6px}.nogap .sgtile .m>*{margin:0 6px 6px 0}.nogap .sggrp>*+*{margin-top:2px}.nogap .sgrow>*+*{margin-left:8px}.nogap .stopbox>*+*{margin-top:8px}.nogap .banner>*+*{margin-top:6px}.nogap .sheet .pane>*+*{margin-top:12px}.nogap .log>*+*{margin-top:2px}.nogap .role>*+*{margin-top:2px}.nogap .score-rows>*+*{margin-top:8px}.nogap .pvbar>*{margin:0 8px 8px 0}.nogap .steps>*+*{margin-left:6px}.nogap .sumcard>*+*{margin-left:14px}.nogap .evid-sign>*{margin:0 12px 12px 0}.nogap .consent-box>*+*{margin-top:10px}.nogap .mgr-prog>*+*{margin-left:14px}.nogap .todo-big>*+*{margin-left:12px}.nogap #vcBar>*+*{margin-top:6px}.nogap .vcbar>*+*{margin-top:6px}.nogap .vcbar .row>*+*{margin-left:8px}.nogap table.stk td>*+*{margin-left:10px}.nogap table.stk th>*+*{margin-left:10px}.nogap nav.tabs .in>*+*{margin-top:4px}.nogap .chkrow .hd>*{margin:0 6px 6px 0}.nogap .chkrow .ncl>*{margin:0 8px 8px 0}.nogap .chkrow .cbx>*+*{margin-left:8px}.nogap .bsplash .bdemo>*+*{margin-left:6px}.nogap .lgtop>*+*{margin-left:10px}.nogap .lsplash .bsplash>*+*{margin-left:14px}</style>
 <script>(function(){var ok=true;try{new Function('"use strict";let a=1;const f=(x)=>x;class C{};return `${f(a)}`')()}catch(e){ok=false}
 if(!window.Promise||!Object.assign||!Array.prototype.includes||!Object.values||!window.localStorage)ok=false;window.__wsOld=!ok;
 try{var d=document.createElement('div');d.style.display='flex';d.style.flexDirection='column';d.style.rowGap='1px';d.appendChild(document.createElement('div'));d.appendChild(document.createElement('div'));document.documentElement.appendChild(d);if(d.scrollHeight!==1)document.documentElement.className+=' nogap';d.parentNode.removeChild(d)}catch(e){}
@@ -1684,7 +1725,7 @@ const REQ10 = [["위험성평가 (근로자 참여 레벨업)", "회사 평가�
 const LEGACY = [["게시판", "☰ 게시판 → 안전보건 공지사항", "lib"], ["TBM (작성/진행중/종료)", "☰ TBM → TBM 탭 안 3칸", "tbm"], ["안전보건교육일지 (점검일지/정기교육/종료)", "☰ 안전보건교육일지", "edu"], ["근로계약서 (관리/일괄등록/노임기준 비교)", "☰ 근로계약서", "contracts"], ["작업관리 (팀/현장)", "☰ 작업관리", "work"], ["회원 (근로자/현장별/가입대기)", "☰ 회원", "members"], ["알림관리 (기기/푸시/알림톡)", "☰ 알림 관리", "notiflog"]];
 const REQ123 = [["메뉴 재정렬", "☰ 전체 메뉴를 큰 타일·검색으로 재정렬", "menu"], ["팀 관리", "작업관리에서 팀 추가·수정·근로자 배정", "work"], ["알림 3종", "회원별 기기 · 앱 푸시 · 알림톡 내역", "notiflog"], ["중처법 10개 항목", "시행령 제4·5조 10개 의무 점검·증빙", "duty"], ["위험성평가 사진", "평가표에 실시·TBM 전파 사진 첨부", "ra"], ["칭찬 화면", "완료 시 축하 카드·포인트·등급 표시", "home"], ["전자근로계약(필수 9항목·교부·본인 확인·판 관리·3년 보관)", "서명 기록·문서번호·교부·판(v2…)·종료 후 3년 보관·파기 검토·열람 기록", "contracts"], ["작업중지 오남용 방지·실명 신고(익명 삭제·상황 선택·관리자 판정·점수 조정)", "익명 삭제, 홈 1.5초 꾹 → 상황 칩 즉시 요청, 관리자 급박 판정, 요청 0점·판정 시 점수", "home"], ["건강검진 수검 관리", "수검 요청·확인서(결과 제외)·현황 타일·근로자 알림", "health"], ["중간관리자 동기부여(업무 부담 완화·성취감·인정)", "근로자 고마워요 · 대표 응원 · 성장 현장 배지 · 관리자 칭찬(누적 건수)", "home"], ["최고관리자 구성(대표이사=CSO, 안전보건실장)·결재 라인 설정", "최고관리자 2명·역할별 탭·결재 라인 끝 통일·☰ 설정에서 단계·직책 편집", "settings"]];
 const CHEER_PRESETS = ["수고 많으십니다", "빠른 조치 감사합니다", "현장 안전 최고입니다"];
-const APP_VERSION = "v12.9.3";
+const APP_VERSION = "v12.9.5";
 (() => {
   const el = document.getElementById("appVer");
   if (el) el.textContent = "시연판 " + APP_VERSION;
@@ -3237,6 +3278,7 @@ function demoStart() {
 }
 function demoEnd() {
   if (!DEMO) return;
+  splashDone = !!window.__noSplash;
   clearInterval(DEMO.tm);
   try {
     const o = JSON.parse(DEMO.snap);
@@ -3336,11 +3378,16 @@ function vBrand() {
   const A = '<div class="barrow" aria-hidden="true">↓</div>';
   return '<div class="bpage"><div class="row"><button data-act="'.concat(sess ? "back" : "brandClose", '">← 돌아가기</button><h2 style="margin:0 0 0 8px">WINSAFE 소개</h2></div>\n <div class="bflow">\n <div class="bsec bmetal" style="overflow:hidden"><div class="lb">BRAND IDENTITY</div><div style="display:flex;justify-content:center">').concat(bLockup(40), "</div></div>").concat(A, '\n <div class="bsec"><div class="lb">BRAND SLOGAN</div><div class="bc-slk" style="margin:0 0 2px">').concat(bSloKr(), '</div><div class="bc-sle">').concat(bSloEn(), "</div></div>").concat(A, '\n <div class="bsec"><div class="lb">BRAND PHILOSOPHY</div><div style="font-weight:700;color:var(--b-ink)">').concat(esc(BRAND.philo), "</div></div>").concat(A, '\n <div class="bsec"><div class="lb">CORE VALUES | 핵심가치</div>').concat(bValsHtml(), "</div>").concat(A, '\n <div class="bsec"><div class="lb">OUR CULTURE | 우리의 안전문화</div><div class="bcult"><div class="en">').concat(bCultEn(), '</div><div class="kr">').concat(bCultKr(), "</div></div></div>").concat(A, '\n <div class="bsec"><div class="lb">OUR GOAL | 공동의 목표</div><div class="bgoal"><div class="en">').concat(bGoal(), '</div><div class="kr">').concat(esc(BRAND.goalKr), '</div></div><div class="muted small" style="margin-top:8px">ZERO ACCIDENTS는 함께 지향하는 목표이며 실제 사고 실적을 뜻하지 않습니다. 사고와 아차사고는 숨기지 말고 바로 신고해 주세요.</div></div>').concat(A, '\n <div class="bsec"><div class="lb">YOUR MISSION | 개인의 역할</div><div style="font-size:18px;font-weight:800;color:var(--b-ink)">').concat(bMissionQ(), '</div><div class="muted">').concat(esc(BRAND.missionSub), '</div><div class="bmis">').concat(BRAND.roles.map(([k, n, m, ic]) => '<div><div class="ic">'.concat(bIco(ic, 26), "</div><b>").concat(n, '</b><div class="muted">').concat(m, "</div></div>")).join(""), "</div></div>").concat(A, '\n <div class="bcomm">').concat(esc(BRAND.community), "</div>\n </div></div>");
 }
+let splashDone = !!window.__noSplash;
+function vSplash() {
+  return '<div class="lhero lsplash"><div class="lh-l">'.concat(vBrandCover()).concat(vBrandFoot(), '<div class="bsplash"><button class="pri bstart" data-act="startApp">시작하기 <span aria-hidden="true">→</span></button><button class="bdemo" data-act="demoGuide">').concat(bIco("play", 18), ' 데모 체험</button></div></div><div class="lh-r" aria-hidden="true"></div></div>\n <div class="muted small" style="text-align:center;margin:6px 0 10px">WINSAFE 시연판 ').concat(APP_VERSION, " · 설치 없이 바로 사용 · 휴대폰 홈 화면에 추가할 수 있어요</div>");
+}
 function vLogin() {
   if (pick.brand) return vBrand();
+  if (!splashDone) return vSplash();
   const r = pick.role || "worker";
   const sites = Object.values(S.sites).filter((s) => s.open);
-  return "".concat(vBrandCover(), '<div class="card bmission"><h2>').concat(bMissionQ(), '</h2><div class="sub">').concat(esc(BRAND.missionSub), '</div>\n <div class="list brole">').concat(BRAND.roles.map(([k, n, m, ic]) => '<button class="role '.concat(k === r ? "on" : "", '" data-act="pickRole" data-r="').concat(k, '"><span class="ic">').concat(bIco(ic, 30), "</span><b>").concat(n, '</b><span class="muted">').concat(m, "</span></button>")).join(""), '</div>\n <div class="bpcrow"><div class="bact"><button class="role badm ').concat(r === "admin" ? "on" : "", '" data-act="pickRole" data-r="admin" title="').concat(esc(ROLES.admin.d), '"><span class="ic">').concat(bIco("gear", 20), '</span><b>앱 관리자</b></button><button class="role" data-act="demoGuide"><span class="ic">').concat(bIco("play", 20), '</span><b>데모 체험</b></button></div>\n <div class="lgform">').concat(r === "worker" ? '<label class="f">이름<select id="lgName">'.concat(Object.values(S.workers).filter((w) => !w.deleted).map((w) => '<option value="'.concat(esc(w.name), '">').concat(esc(w.name), " · ").concat(esc(w.role), "</option>")).join(""), "</select></label>") : r === "admin" ? '<label class="f">관리자 비밀번호<input id="lgPin" type="password" inputmode="numeric" autocomplete="off" placeholder="비밀번호"></label><div class="muted small">시연 비밀번호: 0000 · 실제 앱은 전산 담당자 계정과 2단계 인증으로 들어갑니다.</div>' : r === "mgr" || r === "pm" ? '<label class="f">이름<select id="lgName">'.concat(Object.values(S.managers).filter((m) => m.role === "mgr" && m.status === "승인" && r === "pm" === /PM/.test(m.pos || "")).map((m) => '<option value="'.concat(esc(m.name), '">').concat(esc(m.name), " · ").concat(esc(m.pos)).concat(m.rank ? " · " + esc(m.rank) : "", "</option>")).join(""), '</select></label><div class="muted small" style="grid-column:1/-1">현장은 로그인 후 앱 안에서 고릅니다 (담당 현장이 여러 곳이면 홈의 \'내 현장 한눈에\').</div>') : '<label class="f">이름<select id="lgName">'.concat(Object.values(S.managers).filter((m) => m.role === "exec" && m.status === "승인").map((m) => '<option value="'.concat(esc(m.name), '">').concat(esc(m.name), " · ").concat(esc(m.pos)).concat(m.rank ? " · " + esc(m.rank) : "", "</option>")).join(""), "</select></label>"), '\n <button class="pri wide" data-act="login">로그인</button></div></div>\n <div class="muted small" style="margin-top:10px;text-align:left">').concat(r === "admin" ? esc(ROLES.admin.d) + " · " : "", "실제 앱에서는 아이디로 로그인하면 권한이 정해지고, 근로자는 현장 QR로 바로 들어옵니다. 시연에서는 역할을 골라 들어갑니다. · WINSAFE 시연판 ").concat(APP_VERSION, "</div></div>\n ").concat(vBrandFoot(), '\n <div class="card"><details class="demo" id="demoBox" ').concat(pick.demo ? "open" : "", '><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">시연 순서 (약 8분) 보기</summary><div class="list small">\n ').concat(["소장: TBM 작성 → 작업 변경 여부 선택 → 평가가 없으면 '평가 대기' (작업 시작 불가)", "소장: 수시평가 → 항목별 확인 · 사진 → 상신 → 근로자 2명 휴대폰 인증 확인 → 현장소장 결재 → TBM 자동 시작", "근로자: 위험성평가 결과(★★★) 확인 → 휴대폰 인증번호로 본인 확인 서명", "근로자: 작업중지 1.5초 꾹 · 다칠 뻔했어요 보고 · 참여 요청", "소장: 상시평가 (순회점검 사진 · 근로자 2명 참여 확인) → 본사 확인", "대표: 대시보드 새 지표 → 중처법 관리대장 → 증빙 묶음 PDF"].map((s, i) => '<div class="li"><span class="pill org">'.concat(i + 1, '</span><div class="t">').concat(s, "</div></div>")).join(""), '\n </div><div class="muted">역할은 헤더 ☰ 또는 근로자 \'내 정보\'에서 로그아웃해 바꿉니다. 데이터는 이 기기에만 저장되며 모두 예시입니다.</div></details></div>\n <button class="ghost wide" data-act="showPrivacy">개인정보 처리방침</button>');
+  return '<div class="lgpage"><div class="lgtop"><button class="ghost" data-act="toSplash">← 첫 화면</button>'.concat(bLockup(22), '</div><div class="card bmission"><h2>').concat(bMissionQ(), '</h2><div class="sub">').concat(esc(BRAND.missionSub), '</div>\n <div class="list brole">').concat(BRAND.roles.map(([k, n, m, ic]) => '<button class="role '.concat(k === r ? "on" : "", '" data-act="pickRole" data-r="').concat(k, '"><span class="ic">').concat(bIco(ic, 30), "</span><b>").concat(n, '</b><span class="muted">').concat(m, "</span></button>")).join(""), '</div>\n <div class="bpcrow"><div class="bact"><button class="role badm ').concat(r === "admin" ? "on" : "", '" data-act="pickRole" data-r="admin" title="').concat(esc(ROLES.admin.d), '"><span class="ic">').concat(bIco("gear", 20), '</span><b>앱 관리자</b></button><button class="role" data-act="demoGuide"><span class="ic">').concat(bIco("play", 20), '</span><b>데모 체험</b></button></div>\n <div class="lgform">').concat(r === "worker" ? '<label class="f">이름<select id="lgName">'.concat(Object.values(S.workers).filter((w) => !w.deleted).map((w) => '<option value="'.concat(esc(w.name), '">').concat(esc(w.name), " · ").concat(esc(w.role), "</option>")).join(""), "</select></label>") : r === "admin" ? '<label class="f">관리자 비밀번호<input id="lgPin" type="password" inputmode="numeric" autocomplete="off" placeholder="비밀번호"></label><div class="muted small">시연 비밀번호: 0000 · 실제 앱은 전산 담당자 계정과 2단계 인증으로 들어갑니다.</div>' : r === "mgr" || r === "pm" ? '<label class="f">이름<select id="lgName">'.concat(Object.values(S.managers).filter((m) => m.role === "mgr" && m.status === "승인" && r === "pm" === /PM/.test(m.pos || "")).map((m) => '<option value="'.concat(esc(m.name), '">').concat(esc(m.name), " · ").concat(esc(m.pos)).concat(m.rank ? " · " + esc(m.rank) : "", "</option>")).join(""), '</select></label><div class="muted small" style="grid-column:1/-1">현장은 로그인 후 앱 안에서 고릅니다 (담당 현장이 여러 곳이면 홈의 \'내 현장 한눈에\').</div>') : '<label class="f">이름<select id="lgName">'.concat(Object.values(S.managers).filter((m) => m.role === "exec" && m.status === "승인").map((m) => '<option value="'.concat(esc(m.name), '">').concat(esc(m.name), " · ").concat(esc(m.pos)).concat(m.rank ? " · " + esc(m.rank) : "", "</option>")).join(""), "</select></label>"), '\n <button class="pri wide" data-act="login">로그인</button></div></div>\n <div class="muted small" style="margin-top:10px;text-align:left">').concat(r === "admin" ? esc(ROLES.admin.d) + " · " : "", "실제 앱에서는 아이디로 로그인하면 권한이 정해지고, 근로자는 현장 QR로 바로 들어옵니다. 시연에서는 역할을 골라 들어갑니다. · WINSAFE 시연판 ").concat(APP_VERSION, '</div></div></div>\n <div class="card"><details class="demo" id="demoBox" ').concat(pick.demo ? "open" : "", '><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">시연 순서 (약 8분) 보기</summary><div class="list small">\n ').concat(["소장: TBM 작성 → 작업 변경 여부 선택 → 평가가 없으면 '평가 대기' (작업 시작 불가)", "소장: 수시평가 → 항목별 확인 · 사진 → 상신 → 근로자 2명 휴대폰 인증 확인 → 현장소장 결재 → TBM 자동 시작", "근로자: 위험성평가 결과(★★★) 확인 → 휴대폰 인증번호로 본인 확인 서명", "근로자: 작업중지 1.5초 꾹 · 다칠 뻔했어요 보고 · 참여 요청", "소장: 상시평가 (순회점검 사진 · 근로자 2명 참여 확인) → 본사 확인", "대표: 대시보드 새 지표 → 중처법 관리대장 → 증빙 묶음 PDF"].map((s, i) => '<div class="li"><span class="pill org">'.concat(i + 1, '</span><div class="t">').concat(s, "</div></div>")).join(""), '\n </div><div class="muted">역할은 헤더 ☰ 또는 근로자 \'내 정보\'에서 로그아웃해 바꿉니다. 데이터는 이 기기에만 저장되며 모두 예시입니다.</div></details></div>\n <button class="ghost wide" data-act="showPrivacy">개인정보 처리방침</button>');
 }
 function vJoin() {
   const sid = decodeURIComponent(location.hash.slice(6));
@@ -5754,6 +5801,23 @@ document.addEventListener("click", (e) => {
     },
     demoGuide() {
       demoStart();
+    },
+    startApp() {
+      splashDone = true;
+      render();
+      try {
+        scrollTo(0, 0);
+      } catch (x) {
+      }
+    },
+    toSplash() {
+      splashDone = false;
+      pick = {};
+      render();
+      try {
+        scrollTo(0, 0);
+      } catch (x) {
+      }
     },
     demoNext() {
       if (!DEMO) return;
