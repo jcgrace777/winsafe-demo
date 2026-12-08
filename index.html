@@ -1876,7 +1876,7 @@ const REQ10 = [["위험성평가 (근로자 참여 레벨업)", "회사 평가�
 const LEGACY = [["게시판", "☰ 게시판 → 안전보건 공지사항", "lib"], ["TBM (작성/진행중/종료)", "☰ TBM → TBM 탭 안 3칸", "tbm"], ["안전보건교육일지 (점검일지/정기교육/종료)", "☰ 안전보건교육일지", "edu"], ["근로계약서 (관리/일괄등록/노임기준 비교)", "☰ 근로계약서", "contracts"], ["작업관리 (팀/현장)", "☰ 작업관리", "work"], ["회원 (근로자/현장별/가입대기)", "☰ 회원", "members"], ["알림관리 (기기/푸시/알림톡)", "☰ 알림 관리", "notiflog"]];
 const REQ123 = [["메뉴 재정렬", "☰ 전체 메뉴를 큰 타일·검색으로 재정렬", "menu"], ["팀 관리", "작업관리에서 팀 추가·수정·근로자 배정", "work"], ["알림 3종", "회원별 기기 · 앱 푸시 · 알림톡 내역", "notiflog"], ["중처법 10개 항목", "시행령 제4·5조 10개 의무 점검·증빙", "duty"], ["위험성평가 사진", "평가표에 실시·TBM 전파 사진 첨부", "ra"], ["칭찬 화면", "완료 시 축하 카드·포인트·등급 표시", "home"], ["전자근로계약(필수 9항목·교부·본인 확인·판 관리·3년 보관)", "서명 기록·문서번호·교부·판(v2…)·종료 후 3년 보관·파기 검토·열람 기록", "contracts"], ["작업중지 오남용 방지·실명 신고(익명 삭제·상황 선택·관리자 판정·점수 조정)", "익명 삭제, 홈 1.5초 꾹 → 상황 칩 즉시 요청, 관리자 급박 판정, 요청 0점·판정 시 점수", "home"], ["건강검진 수검 관리", "수검 요청·확인서(결과 제외)·현황 타일·근로자 알림", "health"], ["중간관리자 동기부여(업무 부담 완화·성취감·인정)", "근로자 고마워요 · 대표 응원 · 성장 현장 배지 · 관리자 칭찬(누적 건수)", "home"], ["최고관리자 구성(대표이사=CSO, 안전보건실장)·결재 라인 설정", "최고관리자 2명·역할별 탭·결재 라인 끝 통일·☰ 설정에서 단계·직책 편집", "settings"]];
 const CHEER_PRESETS = ["수고 많으십니다", "빠른 조치 감사합니다", "현장 안전 최고입니다"];
-const APP_VERSION = "v12.15.6";
+const APP_VERSION = "v12.15.7";
 (() => {
   const el = document.getElementById("appVer");
   if (el) el.textContent = "시연판 " + APP_VERSION;
@@ -4151,7 +4151,12 @@ async function dpWalk(slow) {
         }
       });
     }
-    if (dpQ('[data-act="wsQuiz"]')) {
+    if (dpQ('[data-act="wsKwPick"]')) {
+      const T = tbmOf(sess.site);
+      const a = wsKwOpts(T, wsCur(T).i).ans;
+      await dpTap('[data-act="wsKwPick"][data-k="' + a + '"]');
+      await dpSleep(slow);
+    } else if (dpQ('[data-act="wsQuiz"]')) {
       const a = rwQuiz(tbmQuizR(tbmOf(sess.site))).ans;
       await dpTap('[data-act="wsQuiz"][data-k="' + a + '"]');
       await dpSleep(slow);
@@ -4449,6 +4454,11 @@ const DP_SC = [
           }
         }
         if (c === "rest") rcMarkRead("ws:" + t.id);
+        if (c === "focus") {
+          const w = wsCur(t);
+          actClick("wsKwPick", { i: w.i, k: wsKwOpts(t, w.i).ans });
+          continue;
+        }
         actClick("wsNext");
       }
       actClick("signTbm", { id: t.id });
@@ -4578,9 +4588,22 @@ const DP_SC = [
   { k: "14:02 · 평가표 한눈에", c: ["결재 단계 · ★★★ 위험 · 참여 기록", ""], skip: () => !dpRid(), run: async (at) => {
     sheet = { type: "ra", id: dpRid() };
     render();
+    await at(0.3);
+    const h = dpQ("#sheet .rvhead");
+    if (h) {
+      await dpShow(h);
+      dpMark(h, 900);
+    }
+    await at(1);
+    const tl = dpQ("#sheet .rvtiles");
+    if (tl) {
+      await dpShow(tl);
+      dpMark(tl, 900);
+    }
     await at(2);
     await dpTap('[data-act="raNext"]');
   } },
+  /* v12.15.7 설명 순서대로: 결재 단계 → ★★★·참여 기록 → 결재 */
   { k: "14:03 · 평가표 PDF", c: ["서명 · 승인 · 사진 · 의견이 자동으로", "다시 입력할 필요가 없어요"], skip: () => !dpRid(), run: async (at) => {
     sheet = null;
     printRa(S.ra[dpRid()]);
@@ -5918,6 +5941,27 @@ function wsKw(x) {
   const w = ms.replace(/[()①②③④⑤,.·]/g, " ").split(/\s+/).map((v) => v.replace(/(을|를|이|가|은|는|의|에|로|으로|와|과|도)$/, "")).find((v) => v.length >= 2 && !STOP.test(v) && !/^\d/.test(v));
   return w || "대책";
 }
+function wsKwOpts(t, i) {
+  const R = tbmRowsW(t);
+  const x = R.focus[i];
+  const k = wsKw(x);
+  const txt = wsNorm((x.hz || "") + (x.ms || ""));
+  pick.wkq = pick.wkq || {};
+  const sd = pick.wkq[t.id + ":" + i] || 0;
+  const h = (v) => {
+    let n = 7;
+    for (const c of String(v)) n = n * 31 + c.charCodeAt(0) >>> 0;
+    return n;
+  };
+  const pool = [...new Set(R.rows.map(wsKw).concat(WS_KW))].filter((w) => w && w !== k && !txt.includes(w) && !k.includes(w) && !w.includes(k) && w !== "대책");
+  const p = pool.sort((a, b) => h(a + "|" + sd + "|" + i) - h(b + "|" + sd + "|" + i));
+  const o = [k, p[0] || "환기", p[1] || "조명"];
+  const r = h(t.id + "|" + i + "|" + sd) % 3;
+  const z = o[0];
+  o[0] = o[r];
+  o[r] = z;
+  return { k, opts: o, ans: o.indexOf(k) };
+}
 function wsKwHi(ms, k) {
   const e = esc(ms || "");
   if (!k) return e;
@@ -5956,7 +6000,10 @@ function wTbmSteps(t) {
   if (cur.k === "work") body = '<div class="card metal"><h3>① 오늘 작업</h3><div class="kv"><b>현장</b><span>'.concat(esc(siteName(t.site)), "</span><b>작업</b><span>").concat((t.steps || []).map((c) => esc((LIB[c] || {}).n)).join(", ") || "-", "</span><b>작업위치</b><span>").concat(esc(t.loc || "-"), "</span><b>진행</b><span>").concat(esc(t.by)).concat(t.sup ? " (관리감독자)" : "", "</span><b>TBM</b><span>").concat(tbmSession(t)).concat(t.pm && tbmSession(t) === "오후" ? " · 오전 불참자 추가 서명" : "", "</span></div>\n  ").concat((t.docs || []).length ? '<div class="sec">오늘 함께 볼 자료</div><div class="list">'.concat(t.docs.map((id) => S.docs[id]).filter(Boolean).map((d) => '<div class="li click" data-act="openDoc" data-id="'.concat(d.id, '"><span class="pill">').concat(catName(d.cat), '</span><div class="t">').concat(esc(d.title), "</div></div>")).join(""), "</div>") : "", "\n  ").concat(tbmShareLine(t), '<button class="rcbig" style="text-align:center" data-act="sayTbm" data-id="').concat(t.id, '">🔊 오늘 위험 들어보기</button></div>').concat(next());
   else if (cur.k === "focus") {
     const x = R.focus[cur.i];
-    body = '<div class="card danger"><div class="muted">안전 중점사항 '.concat(cur.i + 1, " / ").concat(R.focus.length).concat(trUi("focus") ? " · 🌐 " + esc(trUi("focus")) : "", '</div><div style="margin:6px 0">').concat(stars(x.g), '</div><div class="rchz">').concat(wsNorm(x.ms).includes(wsKw(x)) ? esc(x.hz) : wsKwHi(x.hz, wsKw(x)), "</div>").concat(trl(x.hz), '<div class="rcms">🛡 대책: ').concat(wsKwHi(x.ms, wsKw(x)), "</div>").concat(trl(x.ms), '<div class="kwchip">🗣 말로 확인할 때: <b>“').concat(esc(wsKw(x)), ' 확인”</b><span class="muted small"> · “다음”만으로는 넘어가지 않아요</span></div><button class="rcbig" style="text-align:center" data-act="wsSay" data-i="').concat(cur.i, '">🔊 읽어주기</button></div>').concat(next("이 위험과 대책을 확인했어요 → 다음"));
+    body = '<div class="card danger"><div class="muted">안전 중점사항 '.concat(cur.i + 1, " / ").concat(R.focus.length).concat(trUi("focus") ? " · 🌐 " + esc(trUi("focus")) : "", '</div><div style="margin:6px 0">').concat(stars(x.g), '</div><div class="rchz">').concat(esc(x.hz), "</div>").concat(trl(x.hz), '<div class="rcms">🛡 대책: ').concat(esc(x.ms), "</div>").concat(trl(x.ms), '<div class="kwchip">🗣 위험과 대책을 읽고 <b>핵심 단어</b>를 고르거나 말해야 넘어가요<span class="muted small"> · “다음”만으로는 넘어가지 않아요</span></div><button class="rcbig" style="text-align:center" data-act="wsSay" data-i="').concat(cur.i, '">🔊 읽어주기</button></div>').concat((() => {
+      const q = wsKwOpts(t, cur.i);
+      return '<div class="card" style="border-color:var(--accent)"><h3>✋ 위 위험·대책에 나온 핵심 단어는?</h3><div class="muted small">맞는 단어를 눌러야 다음으로 넘어가요. 🎤 말로 “(핵심 단어) 확인”이라고 해도 돼요.</div>'.concat(q.opts.map((o, k) => '<button class="rcbig" style="text-align:center" data-act="wsKwPick" data-i="'.concat(cur.i, '" data-k="').concat(k, '">').concat("①②③"[k], " ").concat(esc(o), "</button>")).join(""), "</div>");
+    })());
   } else if (cur.k === "rest") body = '<div class="card"><h3>그 밖의 위험 '.concat(R.rest.length, '개</h3><div class="muted small">중점사항 외 오늘 체크된 위험이에요. 항목이 화면에 잠시(1~2초) 보이면 <b>읽음 ✓</b>, 🔊 이 단계 듣기를 끝까지 들어도 확인돼요.</div><div class="rcscroll" data-rk="ws:').concat(t.id, '"><div class="list">').concat(R.rest.map((x) => '<div class="li"><span>'.concat(stars(x.g), '</span><div class="t">').concat(esc(x.hz)).concat(trl(x.hz), '<div class="muted">대책: ').concat(esc(x.ms), "</div>").concat(trl(x.ms), "</div></div>")).join(""), '</div><div class="rcend">').concat((pick.rcRead || {})["ws:" + t.id] ? (pick.rcRT || {})["ws:" + t.id] && pick.rcRT["ws:" + t.id].how === "들음" ? "✓ 끝까지 들었어요" : "✓ 모두 읽었어요" : rcProgTxt("ws:" + t.id, R.rest.length) + " · 천천히 보거나 🔊 끝까지 들으면 확인돼요", "</div></div></div>").concat(t.adhoc ? "" : (() => {
     const x = tbmRaShare(t);
     return x ? '<details class="card"><summary><b>위험성평가 결과 전체 보기</b></summary>'.concat(x, "</details>") : "";
@@ -9254,6 +9301,10 @@ document.addEventListener("click", (e) => {
     wsNext() {
       const t = tbmOf(sess.site);
       if (!t) return;
+      if (wsCur(t).k === "focus") {
+        toast("대책 핵심어를 골라야 넘어가요");
+        return;
+      }
       if (el.dataset.rk && !(pick.rcRead || {})[el.dataset.rk]) {
         toast("항목을 천천히 읽거나 🔊 끝까지 들어 주세요");
         return;
@@ -9281,6 +9332,33 @@ document.addEventListener("click", (e) => {
       try {
         window.scrollTo(0, 0);
       } catch (e2) {
+      }
+    },
+    wsKwPick() {
+      const t = tbmOf(sess.site);
+      if (!t) return;
+      const c = wsCur(t);
+      if (c.k !== "focus" || c.i !== +el.dataset.i) return;
+      const q = wsKwOpts(t, c.i);
+      if (+el.dataset.k === q.ans) {
+        const T = cl(S.tbm[t.id]);
+        T.vconf = Object.assign({}, T.vconf);
+        T.vconf[sess.name] = (T.vconf[sess.name] || []).filter((v) => v.i !== c.i).concat([{ i: c.i, kw: q.k, said: "화면에서 핵심어 선택", via: "화면", ts: now() }]);
+        S.tbm[t.id] = T;
+        persist();
+        toast("맞아요! " + q.k + " 확인", true);
+        pick.wst = pick.wst || {};
+        pick.wst[t.id] = (pick.wst[t.id] || 0) + 1;
+        render();
+        try {
+          window.scrollTo(0, 0);
+        } catch (e2) {
+        }
+      } else {
+        pick.wkq = pick.wkq || {};
+        pick.wkq[t.id + ":" + c.i] = (pick.wkq[t.id + ":" + c.i] || 0) + 1;
+        toast("아쉬워요. 대책을 다시 읽고 골라 주세요");
+        render();
       }
     },
     wsPrev() {
