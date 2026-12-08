@@ -585,7 +585,7 @@ if(!ok)document.addEventListener('DOMContentLoaded',function(){old('이 브라�
 else window.addEventListener('load',function(){setTimeout(function(){var a=document.getElementById('app');if(a&&!a.innerHTML.replace(/\s/g,'')&&!document.querySelector('.pvwrap'))old('화면을 불러오지 못했어요. 브라우저를 업데이트하거나 다른 브라우저로 열어 주세요.')},3000)});})();</script>
 </head>
 <body>
-<header><div class="in"><button class="brand bl" data-act="brandOpen" aria-label="WINSAFE 소개"><span id="hdEm"></span><span><span class="w">WIN</span><span class="s">SAFE</span></span></button><span class="pill dark demo" id="appVer" style="background:rgba(30,34,38,.12);color:#1E2226"></span>
+<header><div class="in"><button class="brand bl" data-act="goHome" aria-label="WINSAFE 홈으로"><span id="hdEm"></span><span><span class="w">WIN</span><span class="s">SAFE</span></span></button><span class="pill dark demo" id="appVer" style="background:rgba(30,34,38,.12);color:#1E2226"></span>
 <div class="who" id="who"></div><div class="hdtools"><button class="icon" id="bigBtn" data-act="bigToggle" aria-label="큰 글씨" title="큰 글씨" hidden style="font-weight:800">가+</button><button class="icon" id="micBtn" data-act="voice" aria-label="음성 비서" title="음성" hidden>🎤</button><button class="icon" id="bell" data-act="notifs" aria-label="알림" title="알림" hidden>🔔<span class="badge" id="bellN" hidden></span></button><button class="icon" id="burger" data-act="menu" aria-label="전체 메뉴" title="메뉴" hidden>☰</button></div></div></header>
 <main class="wrap" id="app"></main>
 <nav class="tabs" id="tabs" hidden><div class="in" id="tabsIn"></div></nav>
@@ -1877,7 +1877,7 @@ const REQ10 = [["위험성평가 (근로자 참여 레벨업)", "회사 평가�
 const LEGACY = [["게시판", "☰ 게시판 → 안전보건 공지사항", "lib"], ["TBM (작성/진행중/종료)", "☰ TBM → TBM 탭 안 3칸", "tbm"], ["안전보건교육일지 (점검일지/정기교육/종료)", "☰ 안전보건교육일지", "edu"], ["근로계약서 (관리/일괄등록/노임기준 비교)", "☰ 근로계약서", "contracts"], ["작업관리 (팀/현장)", "☰ 작업관리", "work"], ["회원 (근로자/현장별/가입대기)", "☰ 회원", "members"], ["알림관리 (기기/푸시/알림톡)", "☰ 알림 관리", "notiflog"]];
 const REQ123 = [["메뉴 재정렬", "☰ 전체 메뉴를 큰 타일·검색으로 재정렬", "menu"], ["팀 관리", "작업관리에서 팀 추가·수정·근로자 배정", "work"], ["알림 3종", "회원별 기기 · 앱 푸시 · 알림톡 내역", "notiflog"], ["중처법 10개 항목", "시행령 제4·5조 10개 의무 점검·증빙", "duty"], ["위험성평가 사진", "평가표에 실시·TBM 전파 사진 첨부", "ra"], ["칭찬 화면", "완료 시 축하 카드·포인트·등급 표시", "home"], ["전자근로계약(필수 9항목·교부·본인 확인·판 관리·3년 보관)", "서명 기록·문서번호·교부·판(v2…)·종료 후 3년 보관·파기 검토·열람 기록", "contracts"], ["작업중지 오남용 방지·실명 신고(익명 삭제·상황 선택·관리자 판정·점수 조정)", "익명 삭제, 홈 1.5초 꾹 → 상황 칩 즉시 요청, 관리자 급박 판정, 요청 0점·판정 시 점수", "home"], ["건강검진 수검 관리", "수검 요청·확인서(결과 제외)·현황 타일·근로자 알림", "health"], ["중간관리자 동기부여(업무 부담 완화·성취감·인정)", "근로자 고마워요 · 대표 응원 · 성장 현장 배지 · 관리자 칭찬(누적 건수)", "home"], ["최고관리자 구성(대표이사=CSO, 안전보건실장)·결재 라인 설정", "최고관리자 2명·역할별 탭·결재 라인 끝 통일·☰ 설정에서 단계·직책 편집", "settings"]];
 const CHEER_PRESETS = ["수고 많으십니다", "빠른 조치 감사합니다", "현장 안전 최고입니다"];
-const APP_VERSION = "v12.15.10";
+const APP_VERSION = "v12.16.0";
 (() => {
   const el = document.getElementById("appVer");
   if (el) el.textContent = "시연판 " + APP_VERSION;
@@ -2405,8 +2405,8 @@ function posMatch(a, b) {
 function roleTabs() {
   if (!sess) return [];
   if (sess.role === "exec") return isCeo() ? [["dash", "대시보드"], ["appr", "결재"], ["duty", "이행 증빙"], ["lib", "안전보건"], ["menu", "메뉴"]] : [["dash", "대시보드"], ["appr", "결재"], ["check", "현장 점검"], ["lib", "안전보건"], ["menu", "메뉴"]];
-  if (sess.role === "worker" && isPending(me())) return [["home", "홈"], ["me", "내 정보"]];
-  if (sess.sup) return [["home", "홈"], ["tbm", "TBM"], ["ra", "위험성평가"], ["act", "조치 추적"], ["lib", "안전보건"]];
+  if (sess.role === "worker" && isPending(me())) return [["home", "내 업무"], ["me", "내 정보"]];
+  if (sess.sup) return [["cover", "홈"], ["tbm", "TBM"], ["ra", "위험성평가"], ["act", "조치 추적"], ["lib", "안전보건"]];
   return (ROLES[sess.role] || {}).tabs || [];
 }
 function mgrByPos(title, site2) {
@@ -2501,6 +2501,7 @@ let sess = (() => {
   return null;
 })();
 let tab = null, page = null, sheet = null, pick = {}, F = {};
+let homeView = !window.__noSplash;
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && sess && sess.at && Date.now() - sess.at > SESS_TTL) {
     sess = null;
@@ -2514,8 +2515,8 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 const ROLES = {
-  worker: { n: "근로자", d: "근로자 · 작업반장 · 협력업체", tabs: [["home", "홈"], ["tbm", "TBM"], ["report", "위험 신고"], ["lib", "안전보건"], ["me", "내 정보"]] },
-  mgr: { n: "중간관리자", d: "현장소장 · 공사PM · 현장 관리직", tabs: [["home", "홈"], ["tbm", "TBM"], ["ra", "위험성평가"], ["act", "조치"], ["lib", "안전보건"]] },
+  worker: { n: "근로자", d: "근로자 · 작업반장 · 협력업체", tabs: [["home", "내 업무"], ["tbm", "TBM"], ["report", "위험 신고"], ["lib", "안전보건"], ["me", "내 정보"]] },
+  mgr: { n: "중간관리자", d: "현장소장 · 공사PM · 현장 관리직", tabs: [["cover", "홈"], ["tbm", "TBM"], ["ra", "위험성평가"], ["act", "조치"], ["lib", "안전보건"]] },
   exec: { n: "최고관리자", d: "대표이사(CSO) · 안전보건실장", tabs: [["dash", "대시보드"], ["appr", "결재"], ["check", "현장 점검"], ["lib", "안전보건"], ["menu", "메뉴"]] },
   admin: { n: "앱 관리자", d: "시스템 설정 · 보안 · 알림 (전산·개발 담당, 비밀번호 필요)", tabs: [["sys", "조직·결재"], ["perm", "권한"], ["noti", "알림"], ["secu", "보안·기록"], ["dev", "개발"]] }
 };
@@ -2635,7 +2636,40 @@ const stopLevel = (it) => {
   return m >= ESC2 ? 2 : m >= ESC1 ? 1 : 0;
 };
 const overdue = (it) => it.kind === "hazard" && (it.status === "assigned" || it.status === "reopened") && it.due && it.due < now();
-const tbmOf = (s, d) => Object.values(S.tbm).find((x) => x.site === s && x.date === (d || today()));
+let curTbmId = null;
+const tbmOf = (s, d) => {
+  const L = Object.values(S.tbm).filter((x) => x.site === s && x.date === (d || today()));
+  if (L.length < 2) return L[0];
+  if (sess && sess.role === "worker") {
+    const m = L.filter((x) => inCrew(x, sess.name));
+    if (m.length) return m.find((x) => x.status !== "종료") || m[0];
+  }
+  const c = curTbmId && L.find((x) => x.id === curTbmId);
+  if (c) return c;
+  L.sort((a, b) => a.id < b.id ? -1 : 1);
+  return L.find((x) => x.status !== "종료") || L[0];
+};
+function inCrew(t, name) {
+  return !t || !Array.isArray(t.crew) || t.crew.includes(name);
+}
+function tbmCrew(t) {
+  if (!t) return [];
+  if (!Array.isArray(t.crew)) return workersOf(t.site);
+  return t.crew.map((n) => Object.values(S.workers).find((w) => w.name === n && !w.deleted) || { name: n, role: "", site: t.site });
+}
+function tbmOut(t) {
+  return tbmCrew(t).filter((w) => !((t.unsig || {})[w.name] && t.unsig[w.name].r === "미출근"));
+}
+function tbmTalkMsg(t) {
+  const hz = (t.items || []).find((x) => x.g === 3) || (t.items || [])[0];
+  return "[모의 알림톡 · 실제 발송 아님] " + siteName(t.site) + " · 작업: " + (t.steps || []).map((c) => (LIB[c] || {}).n).join(", ") + (t.loc ? " · 위치: " + t.loc : "") + (hz ? " · 중점 위험: " + hz.hz : "") + " · 서명 기한: 작업 시작 전 · TBM 탭에서 확인 후 서명해 주세요";
+}
+function tbmNotifyCrew(t, names) {
+  const L = names || tbmCrew(t).map((w) => w.name);
+  L.forEach((n) => notify({ name: n }, tbmTalkMsg(t), "TBM"));
+  t.talk = (t.talk || []).concat([{ ts: now(), to: L.slice(), by: sess ? sess.name : "" }]);
+  return L.length;
+}
 const tbmsOf = (s) => Object.values(S.tbm).filter((x) => x.site === s).sort((a, b) => b.date < a.date ? -1 : 1);
 const rasOf = (s) => Object.values(S.ra).filter((r) => r.site === s).sort((a, b) => b.ts - a.ts);
 const contractsOf = (wid) => Object.values(S.contracts).filter((k) => k.worker === wid).sort((a, b) => (b.ver || 0) - (a.ver || 0) || (b.signedTs || b.ts || 0) - (a.signedTs || a.ts || 0));
@@ -2787,7 +2821,7 @@ function unsignedFor(name, sid, from) {
   const s = S.sites[sid];
   from = from || s && s.opened || "2000-01-01";
   const out = [];
-  Object.values(S.tbm).filter((x) => x.site === sid && x.date === today() && x.status !== "평가 대기").forEach((x) => {
+  Object.values(S.tbm).filter((x) => x.site === sid && x.date === today() && x.status !== "평가 대기" && inCrew(x, name)).forEach((x) => {
     if (!acked("tbm", x.id, name)) out.push({ type: "tbm", id: x.id, date: x.date, label: "TBM · " + x.steps.map((c) => (LIB[c] || {}).n).join(", ") });
   });
   Object.values(S.edu).filter((e) => e.site === sid && e.date === today() && e.type !== "점검일지").forEach((e) => {
@@ -3091,7 +3125,7 @@ function tbmUnblock() {
     t.log = t.log || [];
     t.log.push({ ts: now(), m: "위험성평가 확인(근로자 확인·현장 결재) → TBM " + (t.stopped ? "재개" : "자동 시작") });
     n++;
-    notify({ site: t.site, role: "worker" }, "오늘 TBM이 시작되었습니다. 위험성평가 결과(★★★)를 확인하고 서명해 주세요", "TBM");
+    tbmNotifyCrew(t);
     notify({ site: t.site, role: "mgr" }, "위험성평가가 끝나 TBM이 시작되었습니다", "TBM");
   });
   if (n) persist();
@@ -3129,9 +3163,8 @@ function tbmReblock(sid, why) {
   return n;
 }
 function score(sid) {
-  const ws = workersOf(sid).length || 1;
   const last = tbmsOf(sid)[0];
-  const tbmRate = last ? Math.min(1, acksOf("tbm", last.id).length / ws) : 0;
+  const tbmRate = last ? Math.min(1, acksOf("tbm", last.id).length / (tbmCrew(last).length || 1)) : 0;
   const hz = items(sid).filter((i) => i.kind === "hazard");
   const act = hz.length ? hz.filter((i) => i.status === "done").length / hz.length : 1;
   const du = due(sid);
@@ -3347,6 +3380,7 @@ function render(bg) {
   $("#micBtn").hidden = !sess || sess.role === "admin";
   document.body.classList.toggle("notabs", !sess || $("#tabs").hidden && !sess);
   if (!sess) {
+    homeView = false;
     $("#tabs").hidden = true;
     $("#bell").hidden = true;
     $("#burger").hidden = true;
@@ -3384,7 +3418,7 @@ function render(bg) {
   }
   const R = ROLES[sess.role];
   const tabs = roleTabs();
-  if (!tab || !tabs.some((t) => t[0] === tab)) tab = tabs[0][0];
+  if (!tab || tab === "cover" || !tabs.some((t) => t[0] === tab)) tab = (tabs.find((t) => t[0] !== "cover") || tabs[0])[0];
   $("#who").innerHTML = esc(sess.name) + " · " + esc(sess.pos || R.n) + "<br>" + (sess.role === "exec" ? "전체 현장" : sess.role === "admin" ? "시스템 관리" : esc(siteName(sess.site)));
   $("#bell").hidden = false;
   const un = myNotifs().filter((n) => !n.read[sess.name]).length;
@@ -3393,11 +3427,20 @@ function render(bg) {
   $("#burger").hidden = sess.role === "worker" || sess.role === "admin" || !!sess.sup;
   $("#tabs").hidden = false;
   const badge = { act: items(sess.site).filter((i) => i.status === "new" || i.status === "requested" || overdue(i)).length, appr: apprList().length, lib: sess.role === "worker" ? docsFor(sess.site).filter((d) => d.required && !acked("doc", d.id + "@" + d.ver, sess.name)).length : 0, tbm: sess.role === "worker" ? unsignedFor(sess.name, sess.site).length : 0 };
-  $("#tabsIn").innerHTML = tabs.map(([k, n]) => '<button data-tab="'.concat(k, '" class="').concat(k === tab && !page ? "on" : "", '">').concat(n).concat(badge[k] ? '<span class="dot">'.concat(badge[k], "</span>") : "", "</button>")).join("");
+  $("#tabsIn").innerHTML = tabs.map(([k, n]) => '<button data-tab="'.concat(k, '" class="').concat((k === "cover" ? homeView : k === tab && !page && !homeView) ? "on" : "", '">').concat(n).concat(badge[k] ? '<span class="dot">'.concat(badge[k], "</span>") : "", "</button>")).join("");
+  if (homeView && !DP.on) {
+    app.innerHTML = alertBanner() + vSplash();
+    $("#sheet").innerHTML = "";
+    try {
+      vcBarRender();
+    } catch (x) {
+    }
+    return;
+  }
   let html = "";
   if (page) html = page === "menu" && sess.role !== "exec" ? back("닫기") + vMenu() : (PAGES[page] || (() => back() + '<div class="card">준비 중</div>'))();
   else {
-    const views = { worker: { home: wHome, tbm: wTbm, report: wReport, lib: vLib, me: wMe }, mgr: { home: mHome, tbm: mTbm, ra: mRa, act: mAct, lib: vLib }, exec: { dash: eDash, appr: eAppr, check: eCheck, duty: eDuty, lib: vLib, menu: vMenu }, admin: { sys: () => adminV12Card() + aSys(), perm: aPerm, noti: aNoti, secu: aSecu, dev: aDev } }[sess.role];
+    const views = { worker: { home: wHome, tbm: wTbm, report: wReport, lib: vLib, me: wMe }, mgr: { home: mHome, tbm: mgrTbmTab, ra: mRa, act: mAct, lib: vLib }, exec: { dash: eDash, appr: eAppr, check: eCheck, duty: eDuty, lib: vLib, menu: vMenu }, admin: { sys: () => adminV12Card() + aSys(), perm: aPerm, noti: aNoti, secu: aSecu, dev: aDev } }[sess.role];
     html = (views[tab] || (() => '<div class="card">준비 중</div>'))();
   }
   app.innerHTML = alertBanner() + html + demoFoot();
@@ -3424,6 +3467,32 @@ function render(bg) {
   if (page === "myContract") {
     initCSign();
     if ($("#sigPad") && !(sheet && sheet.type === "sig")) initSig();
+  }
+}
+function goHomeNav() {
+  if (DP.on) return;
+  try {
+    tbKeep();
+  } catch (x) {
+  }
+  try {
+    rdStop();
+  } catch (x) {
+  }
+  try {
+    vcStop("home");
+  } catch (x) {
+  }
+  if (sess) homeView = true;
+  else {
+    splashDone = false;
+    pick.brand = false;
+    pick.privacy = false;
+  }
+  render();
+  try {
+    window.scrollTo(0, 0);
+  } catch (x) {
   }
 }
 const back = (label) => '<button class="ghost" data-act="back">← '.concat(label || "뒤로", "</button>");
@@ -4370,11 +4439,11 @@ const DP_SC = [
   { k: "07:30 · 현장소장", c: ["출근, 오늘 TBM부터", ""], pre: dpToLogin, run: async (at) => {
     await at(0.5);
     await dpLogin("mgr", "김소장");
-    tab = "home";
+    tab = "tbm";
     render();
     window.scrollTo(0, 0);
   } },
-  { k: "07:32 · 현장소장", c: ["홈 맨 위의 큰 버튼으로 TBM 시작", "오늘 할 일이 한 화면에 모여 있어요"], run: async (at) => {
+  { k: "07:32 · 현장소장", c: ["로그인하면 바로 TBM 업무 화면", "맨 위 큰 버튼으로 TBM 시작"], run: async (at) => {
     await at(0.6);
     await dpPoint(".tbmbig", 3600);
     await at(4.4);
@@ -4385,6 +4454,16 @@ const DP_SC = [
     await dpType("#ciCode", siteCode("A"), 110);
     await at(1.3);
     await dpTap('[data-act="checkin"][data-v="QR"]');
+  } },
+  { k: "07:34 · 당일 투입 근로자", c: ["오늘 이 작업에 실제로 들어가는 근로자만 지정", "서명 요청 · 서명 현황 · 출력일보가 이 명단 기준"], run: async (at) => {
+    await at(0.3);
+    const cc = dpQ("#tbCrew");
+    if (cc) {
+      await dpShow(cc);
+      dpMark(cc, 2600);
+    }
+    await at(3);
+    await dpTap('[data-act="crewAll"]', false, 400);
   } },
   { k: "07:35 · 작업 전 확인", c: ["추락 방호망 · 안전 난간대 · 분전함 · 전선", "4가지를 눈으로 확인하고 체크"], run: async (at) => {
     await at(0.1);
@@ -4470,6 +4549,7 @@ const DP_SC = [
       P.chgKinds = P.chgKinds && P.chgKinds.length ? P.chgKinds : ["새 위험요인"];
       P.chgMemo = P.chgMemo || "강풍 예보 · 외부 자재 날림 우려";
       P.loc = P.loc || "101동 4층 데크";
+      if (!(P.crew || []).length) P.crew = workersOf("A").map((w) => w.name);
       document.querySelectorAll('input[data-act="tbHold"]').forEach((c) => {
         if (!c.checked) c.click();
       });
@@ -5299,6 +5379,7 @@ function dpStop() {
   if (!DP.on && !document.getElementById("dpEnd")) return;
   dpCleanup();
   splashDone = !!window.__noSplash || !!(sess && sess.role);
+  homeView = !!sess;
   render();
   try {
     window.scrollTo(0, 0);
@@ -5449,8 +5530,8 @@ function demoAs(r, nm) {
 const DEMO_STEPS = [
   { t: "첫 화면 · 역할 고르기", d: "역할 카드를 고르고 이름만 선택해 로그인합니다. 실제 앱은 아이디로, 근로자는 현장 QR로 바로 들어옵니다.", as: null, go: () => {
   }, hl: ".brole" },
-  { t: "현장소장 · 홈", d: "오늘 TBM, 평가 결재 대기, 새 신고를 한 화면에서 확인합니다.", as: ["mgr", "김소장"], go: () => {
-    tab = "home";
+  { t: "현장소장 · TBM 업무 화면", d: "로그인하면 바로 TBM 업무 화면입니다. 오늘 TBM, 평가 결재 대기, 새 신고를 한 화면에서 확인합니다. 로고나 '홈'을 누르면 공식 홈으로 갑니다.", as: ["mgr", "김소장"], go: () => {
+    tab = "tbm";
   }, hl: "#app .card" },
   { t: "현장소장 · TBM", d: "작업 단계를 고르면 위험성평가 결과(위험요인·대책)를 불러와 공유합니다. 기존 평가에 없는 새 위험이 있으면 수시 위험성평가로 연계하고, 평가가 없으면 작업 시작이 막힙니다.", go: () => {
     tab = "tbm";
@@ -5482,7 +5563,7 @@ const DEMO_STEPS = [
     tab = "me";
   }, hl: '[data-act="myHealth"]' },
   { t: "여러 현장 맡은 소장", d: "담당 현장을 한눈에 보고, 조치가 필요한 현장부터 확인합니다. 현장 전환은 한 번 누르면 됩니다.", as: ["mgr", "최소장"], go: () => {
-    tab = "home";
+    tab = "tbm";
   }, hl: "#msCard" },
   { t: "본사 PM", d: "담당 현장 전체의 결재 대기·TBM 미시작·기한 지난 평가를 걸러 보고, 어디서든 결재합니다.", as: ["pm", "한PM"], go: () => {
     tab = "home";
@@ -5652,14 +5733,14 @@ function vBrand() {
 }
 let splashDone = !!window.__noSplash;
 function vSplash() {
-  return '<div class="lhero lsplash"><div class="lh-l">'.concat(vBrandCover()).concat(vBrandFoot(), '<div class="bsplash"><button class="pri bstart" data-act="startApp">시작하기 <span aria-hidden="true">→</span></button><button class="bdemo" data-act="demoGuide">').concat(bIco("play", 18), ' 데모 체험</button></div></div><div class="lh-r" aria-hidden="true"></div></div>\n <div class="muted small" style="text-align:center;margin:6px 0 10px">WINSAFE 시연판 ').concat(APP_VERSION, " · 설치 없이 바로 사용 · 휴대폰 홈 화면에 추가할 수 있어요</div>");
+  return '<div class="lhero lsplash"><div class="lh-l">'.concat(vBrandCover()).concat(vBrandFoot(), '<div class="bsplash"><button class="pri bstart" data-act="startApp">' + (sess ? "업무 화면으로 돌아가기" : "시작하기") + ' <span aria-hidden="true">→</span></button><button class="bdemo" data-act="demoGuide">').concat(bIco("play", 18), ' 데모 체험</button></div></div><div class="lh-r" aria-hidden="true"></div></div>\n <div class="muted small" style="text-align:center;margin:6px 0 10px">WINSAFE 시연판 ').concat(APP_VERSION, " · 설치 없이 바로 사용 · 휴대폰 홈 화면에 추가할 수 있어요</div>");
 }
 function vLogin() {
   if (pick.brand) return vBrand();
   if (!splashDone) return vSplash();
   const r = pick.role || "worker";
   const sites = Object.values(S.sites).filter((s) => s.open);
-  return '<div class="lgpage"><div class="lgtop"><button class="ghost" data-act="toSplash">← 첫 화면</button>'.concat(bLockup(22), '</div><div class="card bmission"><h2>').concat(bMissionQ(), '</h2><div class="sub">').concat(esc(BRAND.missionSub), '</div>\n <div class="list brole">').concat(BRAND.roles.map(([k, n, m, ic]) => '<button class="role '.concat(k === r ? "on" : "", '" data-act="pickRole" data-r="').concat(k, '"><span class="ic">').concat(bIco(ic, 30), "</span><b>").concat(n, '</b><span class="muted">').concat(m, "</span></button>")).join(""), '</div>\n <div class="bpcrow"><div class="bact"><button class="role badm ').concat(r === "admin" ? "on" : "", '" data-act="pickRole" data-r="admin" title="').concat(esc(ROLES.admin.d), '"><span class="ic">').concat(bIco("gear", 20), '</span><b>앱 관리자</b></button><button class="role" data-act="demoGuide"><span class="ic">').concat(bIco("play", 20), '</span><b>데모 체험</b></button></div>\n <div class="lgform">').concat(r === "worker" ? '<label class="f">이름<select id="lgName">'.concat(Object.values(S.workers).filter((w) => !w.deleted).map((w) => '<option value="'.concat(esc(w.name), '">').concat(esc(w.name), " · ").concat(esc(w.role), "</option>")).join(""), "</select></label>") : r === "admin" ? '<label class="f">관리자 비밀번호<input id="lgPin" type="password" inputmode="numeric" autocomplete="off" placeholder="비밀번호"></label><div class="muted small">시연 비밀번호: 0000 · 실제 앱은 전산 담당자 계정과 2단계 인증으로 들어갑니다.</div>' : r === "mgr" || r === "pm" ? '<label class="f">이름<select id="lgName">'.concat(Object.values(S.managers).filter((m) => m.role === "mgr" && m.status === "승인" && r === "pm" === /PM/.test(m.pos || "")).map((m) => '<option value="'.concat(esc(m.name), '">').concat(esc(m.name), " · ").concat(esc(m.pos)).concat(m.rank ? " · " + esc(m.rank) : "", "</option>")).join(""), '</select></label><div class="muted small" style="grid-column:1/-1">현장은 로그인 후 앱 안에서 고릅니다 (담당 현장이 여러 곳이면 홈의 \'내 현장 한눈에\').</div>') : '<label class="f">이름<select id="lgName">'.concat(Object.values(S.managers).filter((m) => m.role === "exec" && m.status === "승인").map((m) => '<option value="'.concat(esc(m.name), '">').concat(esc(m.name), " · ").concat(esc(m.pos)).concat(m.rank ? " · " + esc(m.rank) : "", "</option>")).join(""), "</select></label>"), '\n <button class="pri wide" data-act="login">로그인</button></div></div>\n <div class="muted small" style="margin-top:10px;text-align:left">').concat(r === "admin" ? esc(ROLES.admin.d) + " · " : "", "실제 앱에서는 아이디로 로그인하면 권한이 정해지고, 근로자는 현장 QR로 바로 들어옵니다. 시연에서는 역할을 골라 들어갑니다. · WINSAFE 시연판 ").concat(APP_VERSION, '</div></div></div>\n <div class="card"><details class="demo" id="demoBox" ').concat(pick.demo ? "open" : "", '><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">시연 순서 보기</summary><div class="muted small" style="margin:4px 0 8px">\'데모 체험\'을 누르면 아래 순서 그대로 화면이 자동으로 진행됩니다. 발표 때 직접 시연할 때도 이 순서를 따라가면 됩니다.</div><div class="list small">\n ').concat([["현장소장", "로그인 → 홈 맨 위 '오늘 TBM 시작하기'"], ["현장소장", "현장 도착 확인(현장 번호) → 작업 전 확인 4가지 체크"], ["현장소장", "새 위험 확인 '있음' → 수시 위험성평가로 연결 · 작업 단계 고르면 위험요인 자동 불러오기(★★★) · Hold Point 확인"], ["현장소장", "TBM 시작(위험성평가 결과 공유) → 현장 점검: 부적합 항목만 사진"], ["근로자", "휴대폰으로 오늘 위험 확인 → ★★★ 위험을 하나씩 넘기며 확인 · 핵심어를 말해야 넘어감('다음'만으로는 안 됨) → 인증번호로 본인 확인 서명"], ["근로자", "위험 발견 → 작업중지 버튼 1.5초 꾹 → 위험 종류 선택 · 말로 입력 → 현장 전원 알림"], ["현장소장", "TBM 완료 · 수시 위험성평가는 감소대책 확인 후 따로 결재"], ["본사 PM", "원격 검토·결재 → 평가표 한눈에(결재 단계·★★★·참여 기록) → 평가표 PDF"], ["경영진", "전 현장의 오늘(작업중지·평가·조치 현황)을 한 화면으로"]].map(([w, t], i) => '<div class="li"><span class="pill org">'.concat(i + 1, '</span><div class="t"><b>').concat(w, "</b> · ").concat(t, "</div></div>")).join(""), '\n </div><div class="muted">역할은 헤더 ☰ 또는 근로자 \'내 정보\'에서 로그아웃해 바꿉니다. 데이터는 이 기기에만 저장되며 모두 예시입니다.</div></details></div>\n <button class="ghost wide" data-act="showPrivacy">개인정보 처리방침</button>');
+  return '<div class="lgpage"><div class="lgtop"><button class="ghost" data-act="toSplash">← 첫 화면</button>'.concat(bLockup(22), '</div><div class="card bmission"><h2>').concat(bMissionQ(), '</h2><div class="sub">').concat(esc(BRAND.missionSub), '</div>\n <div class="list brole">').concat(BRAND.roles.map(([k, n, m, ic]) => '<button class="role '.concat(k === r ? "on" : "", '" data-act="pickRole" data-r="').concat(k, '"><span class="ic">').concat(bIco(ic, 30), "</span><b>").concat(n, '</b><span class="muted">').concat(m, "</span></button>")).join(""), '</div>\n <div class="bpcrow"><div class="bact"><button class="role badm ').concat(r === "admin" ? "on" : "", '" data-act="pickRole" data-r="admin" title="').concat(esc(ROLES.admin.d), '"><span class="ic">').concat(bIco("gear", 20), '</span><b>앱 관리자</b></button><button class="role" data-act="demoGuide"><span class="ic">').concat(bIco("play", 20), '</span><b>데모 체험</b></button></div>\n <div class="lgform">').concat(r === "worker" ? '<label class="f">이름<select id="lgName">'.concat(Object.values(S.workers).filter((w) => !w.deleted).map((w) => '<option value="'.concat(esc(w.name), '">').concat(esc(w.name), " · ").concat(esc(w.role), "</option>")).join(""), "</select></label>") : r === "admin" ? '<label class="f">관리자 비밀번호<input id="lgPin" type="password" inputmode="numeric" autocomplete="off" placeholder="비밀번호"></label><div class="muted small">시연 비밀번호: 0000 · 실제 앱은 전산 담당자 계정과 2단계 인증으로 들어갑니다.</div>' : r === "mgr" || r === "pm" ? '<label class="f">이름<select id="lgName">'.concat(Object.values(S.managers).filter((m) => m.role === "mgr" && m.status === "승인" && r === "pm" === /PM/.test(m.pos || "")).map((m) => '<option value="'.concat(esc(m.name), '">').concat(esc(m.name), " · ").concat(esc(m.pos)).concat(m.rank ? " · " + esc(m.rank) : "", "</option>")).join(""), '</select></label><div class="muted small" style="grid-column:1/-1">현장은 로그인 후 앱 안에서 고릅니다 (담당 현장이 여러 곳이면 홈의 \'내 현장 한눈에\').</div>') : '<label class="f">이름<select id="lgName">'.concat(Object.values(S.managers).filter((m) => m.role === "exec" && m.status === "승인").map((m) => '<option value="'.concat(esc(m.name), '">').concat(esc(m.name), " · ").concat(esc(m.pos)).concat(m.rank ? " · " + esc(m.rank) : "", "</option>")).join(""), "</select></label>"), '\n <button class="pri wide" data-act="login">로그인</button></div></div>\n <div class="muted small" style="margin-top:10px;text-align:left">').concat(r === "admin" ? esc(ROLES.admin.d) + " · " : "", "실제 앱에서는 아이디로 로그인하면 권한이 정해지고, 근로자는 현장 QR로 바로 들어옵니다. 시연에서는 역할을 골라 들어갑니다. · WINSAFE 시연판 ").concat(APP_VERSION, '</div></div></div>\n <div class="card"><details class="demo" id="demoBox" ').concat(pick.demo ? "open" : "", '><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">시연 순서 보기</summary><div class="muted small" style="margin:4px 0 8px">\'데모 체험\'을 누르면 아래 순서 그대로 화면이 자동으로 진행됩니다. 발표 때 직접 시연할 때도 이 순서를 따라가면 됩니다.</div><div class="list small">\n ').concat([["현장소장", "로그인 → TBM 업무 화면 맨 위 '오늘 TBM 시작하기' → 당일 투입 근로자 지정"], ["현장소장", "현장 도착 확인(현장 번호) → 작업 전 확인 4가지 체크"], ["현장소장", "새 위험 확인 '있음' → 수시 위험성평가로 연결 · 작업 단계 고르면 위험요인 자동 불러오기(★★★) · Hold Point 확인"], ["현장소장", "TBM 시작(위험성평가 결과 공유) → 현장 점검: 부적합 항목만 사진"], ["근로자", "휴대폰으로 오늘 위험 확인 → ★★★ 위험을 하나씩 넘기며 확인 · 핵심어를 말해야 넘어감('다음'만으로는 안 됨) → 인증번호로 본인 확인 서명"], ["근로자", "위험 발견 → 작업중지 버튼 1.5초 꾹 → 위험 종류 선택 · 말로 입력 → 현장 전원 알림"], ["현장소장", "TBM 완료 · 수시 위험성평가는 감소대책 확인 후 따로 결재"], ["본사 PM", "원격 검토·결재 → 평가표 한눈에(결재 단계·★★★·참여 기록) → 평가표 PDF"], ["경영진", "전 현장의 오늘(작업중지·평가·조치 현황)을 한 화면으로"]].map(([w, t], i) => '<div class="li"><span class="pill org">'.concat(i + 1, '</span><div class="t"><b>').concat(w, "</b> · ").concat(t, "</div></div>")).join(""), '\n </div><div class="muted">역할은 헤더 ☰ 또는 근로자 \'내 정보\'에서 로그아웃해 바꿉니다. 데이터는 이 기기에만 저장되며 모두 예시입니다.</div></details></div>\n <button class="ghost wide" data-act="showPrivacy">개인정보 처리방침</button>');
 }
 function vJoin() {
   const sid = decodeURIComponent(location.hash.slice(6));
@@ -5687,6 +5768,8 @@ function wHome() {
 }
 function wTbm() {
   if (isPending(me())) return wPending();
+  const t00 = tbmOf(sess.site);
+  if (t00 && !inCrew(t00, sess.name)) return '<div class="card"><h3>오늘 TBM</h3><div class="muted">오늘 TBM 투입 근로자로 지정되지 않았어요. 오늘 작업에 들어간다면 현장소장에게 투입 지정을 요청해 주세요.</div></div>';
   const s = sess.site, t = tbmOf(s);
   const w = me();
   const k = w && contractOf(w.id);
@@ -5699,7 +5782,7 @@ function wTbm() {
     h += '<div class="card metal"><div class="row"><h3>오늘 TBM · '.concat(esc(t.date), '</h3><span class="sp pill ').concat(t.status === "종료" ? "dark" : "org", '">').concat(t.status, '</span></div><div class="muted">').concat(esc(S.sites[s].n), " · 작업: ").concat(t.steps.map((c) => esc((LIB[c] || {}).n)).join(", "), " · 진행 ").concat(esc(t.by), "</div></div>\n  ").concat(!k || k.status !== "체결" ? '<div class="banner warnb"><b>근로계약 미체결</b><div class="small">'.concat(k && (k.status === "서명대기" || k.status === "변경중") ? "'내 정보'에서 계약서에 서명해 주세요." : "관리자 계약 발송 후 서명해 주세요.", "</div></div>") : "", "\n  ").concat(isNew(w) ? '<div class="note"><b>신규·작업 변경 근로자</b> — 작업 전에 아래 위험성평가 결과를 꼭 확인하세요 (위험성평가 지침).</div>' : "");
     const canSign = !done && t.status !== "평가 대기" && t.date >= today();
     const RW = tbmRowsW(t);
-    if (canSign) h += wTbmSteps(t) + '<div class="muted" style="text-align:center">확인 '.concat(acksOf("tbm", t.id).length, "명 / 현장 인원 ").concat(workersOf(s).length, "명</div>");
+    if (canSign) h += wTbmSteps(t) + '<div class="muted" style="text-align:center">확인 '.concat(acksOf("tbm", t.id).length, "명 / 투입 인원 ").concat(tbmCrew(t).length, "명</div>");
     else h += '<div class="card danger"><h3>⚠ 안전 중점사항 ('.concat(RW.focus.length, ')</h3><div class="list">').concat(RW.focus.map((x) => '<div class="li"><span>'.concat(stars(x.g), '</span><div class="t"><div><b>').concat(esc(x.hz), "</b></div>").concat(trl(x.hz), '<div class="muted">대책: ').concat(esc(x.ms), "</div>").concat(trl(x.ms), "</div></div>")).join("") || '<div class="muted">상등급 위험 없음</div>', "</div></div>\n  ").concat(RW.rest.length ? '<details class="card"><summary><b>그 밖의 위험요인 '.concat(RW.rest.length, '건 보기</b></summary><div class="list">').concat(RW.rest.map((x) => '<div class="li"><span>'.concat(stars(x.g), '</span><div class="t"><div>').concat(esc(x.hz), '</div><div class="muted">대책: ').concat(esc(x.ms), "</div></div></div>")).join(""), "</div></details>") : "", "\n  ").concat(t.docs.length ? '<div class="card"><h3>오늘 함께 볼 자료</h3><div class="list">'.concat(t.docs.map((id) => S.docs[id]).filter(Boolean).map((d) => '<div class="li click" data-act="openDoc" data-id="'.concat(d.id, '"><span class="pill">').concat(catName(d.cat), '</span><div class="t">').concat(esc(d.title), "</div></div>")).join(""), "</div></div>") : "", "\n  ").concat((() => {
       const sh = (t.shared || []).map((id) => S.items[id]).filter(Boolean);
       if (!sh.length) return "";
@@ -5710,7 +5793,7 @@ function wTbm() {
     })(), "\n  ").concat(t.status === "평가 대기" || t.adhoc ? "" : (() => {
       const x = tbmRaShare(t);
       return x ? '<details class="card"><summary><b>위험성평가 결과 전체 보기</b></summary>'.concat(x, "</details>") : "";
-    })(), '\n  <div class="card ').concat(done ? "safeline" : "", '">').concat(t.status === "평가 대기" ? '<b>⏳ 위험성평가 대기 중</b><div class="muted">작업 시작 전 위험성평가가 끝나면 서명할 수 있어요. 그 전에는 작업을 시작하지 마세요.</div>' : done ? '<b>✓ 확인 완료했습니다.</b><div class="muted">위험성평가 결과를 공유받았다는 기록으로 저장되었습니다.'.concat((S.acks["tbm:" + t.id + ":" + sess.name] || {}).late ? " (사후 서명)" : "").concat((S.acks["tbm:" + t.id + ":" + sess.name] || {}).session === "오후" ? " (오후 TBM)" : "", "</div>") : '<div class="muted">지난 TBM은 서명할 수 없어요.</div>', '<div class="muted">확인 ').concat(acksOf("tbm", t.id).length, "명 / 현장 인원 ").concat(workersOf(s).length, "명</div></div>");
+    })(), '\n  <div class="card ').concat(done ? "safeline" : "", '">').concat(t.status === "평가 대기" ? '<b>⏳ 위험성평가 대기 중</b><div class="muted">작업 시작 전 위험성평가가 끝나면 서명할 수 있어요. 그 전에는 작업을 시작하지 마세요.</div>' : done ? '<b>✓ 확인 완료했습니다.</b><div class="muted">위험성평가 결과를 공유받았다는 기록으로 저장되었습니다.'.concat((S.acks["tbm:" + t.id + ":" + sess.name] || {}).late ? " (사후 서명)" : "").concat((S.acks["tbm:" + t.id + ":" + sess.name] || {}).session === "오후" ? " (오후 TBM)" : "", "</div>") : '<div class="muted">지난 TBM은 서명할 수 없어요.</div>', '<div class="muted">확인 ').concat(acksOf("tbm", t.id).length, "명 / 투입 인원 ").concat(tbmCrew(t).length, "명</div></div>");
   }
   if (uns.length) h += '<div class="card"><h3>오늘 미서명 '.concat(uns.length, '건</h3><div class="muted small">지난 날짜 문서는 서명할 수 없어요 (사후 서명 차단).</div><div class="list">').concat(uns.map((u) => '<div class="li"><div class="t"><div>'.concat(esc(u.label), '</div><div class="muted">').concat(u.date, '</div></div><button class="safe" data-act="signPast" data-type="').concat(u.type, '" data-id="').concat(u.id, '">').concat(CHECK_SVG, "서명</button></div>")).join(""), "</div></div>");
   return h;
@@ -5895,14 +5978,14 @@ function msRow(sid) {
   const t = tbmOf(sid);
   const sg = t ? acksOf("tbm", t.id).length : 0;
   const sp = supsOf(sid);
-  const home = mgrHomeSite() === sid;
+  const home = mgrKind() !== "pm" && mgrHomeSite() === sid;
   const cur = sess.site === sid;
   const ap = apprList().filter((x) => x.k === "ra" && S.ra[x.id] && S.ra[x.id].site === sid).length;
   const od = raDueAll(sid).filter((d) => d.days != null && d.days < 0).length;
   const nw = items(sid).filter((i) => i.status === "new").length;
   const tb = t ? t.status === "종료" ? tbmStagePill(t) : '<span class="pill org">TBM ' + esc(tbmStage(t)) + " · 서명 " + sg + "</span>" : '<span class="pill red">TBM 아직</span>';
-  const who = home ? "작성: 본인 (상주)" : sp.length ? "작성: 관리감독자 " + sp.map((x) => x.name).join(", ") : "관리감독자 미지정";
-  return '<div class="li'.concat(cur ? " cur" : "", '" data-msname="').concat(esc(siteName(sid)), '"><div class="t"><b>').concat(esc(siteName(sid)), "</b> ").concat(home ? '<span class="pill">상주</span>' : '<span class="pill">담당</span>').concat(cur ? ' <span class="pill ok">지금 보는 현장</span>' : "", '\n <div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px">').concat(tb).concat(ap ? '<span class="pill org">결재 대기 '.concat(ap, "</span>") : "").concat(od ? '<span class="pill red">평가 기한 지남 '.concat(od, "</span>") : "").concat(nw ? '<span class="pill warn">새 신고 '.concat(nw, "</span>") : "", '</div>\n <div class="muted small" style="margin-top:4px">').concat(esc(who), '</div></div>\n <div style="display:flex;flex-direction:column;gap:6px">').concat(cur ? "" : '<button class="pri" data-act="msGo" data-id="'.concat(sid, '">이 현장 보기</button>')).concat(!home && !sp.length ? '<button class="ghost" data-act="msSup" data-id="'.concat(sid, '">관리감독자 지정</button>') : "", "</div></div>");
+  const who = t && t.by ? "작성: " + t.by + (t.by === sess.name ? " (본인)" : "") : home ? "작성: 본인 (상주)" : sp.length ? "작성: 관리감독자 " + sp.map((x) => x.name).join(", ") : "관리감독자 미지정";
+  return '<div class="li'.concat(cur ? " cur" : "", '" data-msname="').concat(esc(siteName(sid)), '"><div class="t"><b>').concat(esc(siteName(sid)), "</b> ").concat(home ? '<span class="pill">상주</span>' : mgrKind() === "pm" ? '<span class="pill">담당 PM</span>' : '<span class="pill">담당</span>').concat(cur ? ' <span class="pill ok">지금 보는 현장</span>' : "", '\n <div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px">').concat(tb).concat(ap ? '<span class="pill org">결재 대기 '.concat(ap, "</span>") : "").concat(od ? '<span class="pill red">평가 기한 지남 '.concat(od, "</span>") : "").concat(nw ? '<span class="pill warn">새 신고 '.concat(nw, "</span>") : "", '</div>\n <div class="muted small" style="margin-top:4px">').concat(esc(who), '</div></div>\n <div style="display:flex;flex-direction:column;gap:6px">').concat(cur ? "" : '<button class="pri" data-act="msGo" data-id="'.concat(sid, '">이 현장 보기</button>')).concat(!home && !sp.length ? '<button class="ghost" data-act="msSup" data-id="'.concat(sid, '">관리감독자 지정</button>') : "", "</div></div>");
 }
 function msInfo(sid) {
   const t = tbmOf(sid);
@@ -6105,7 +6188,7 @@ function tbmQuizR(t) {
 }
 function tbmRaState(t) {
   const r = tbmAdhocRa(t);
-  if (r) return (raEffective(r) ? "완료 · " : "진행 중 · ") + raStatus(r) + (raWorkerStep(r) ? " · 근로자 " + Object.keys(r.wOk || {}).length + "/2명" : "");
+  if (r) return (raEffective(r) ? "완료 · " : "진행 중 · ") + raStatus(r) + (raWorkerStep(r) ? " · 근로자 " + Object.keys(r.wOk || {}).length + "/" + (r.partWorkers || []).length + "명" : "");
   if (t.chgAsk && t.chgAsk.st === "요청") return "판단 요청 중 (현장 관리자 확인 전)";
   if (t.chgAsk) return "관리자 확인: " + t.chgAsk.st;
   return t.chg && t.chg.has ? "수시평가 필요 (위험성평가 화면에서 작성)" : "해당 없음 · 새 위험요인 없음" + (t.chg && t.chg.why ? " (근거: " + t.chg.why + ")" : "");
@@ -6251,7 +6334,7 @@ function tbmGate(t, closed) {
   const L = [];
   const signed = new Set(acksOf("tbm", t.id).map((a) => a.name));
   const un = t.unsig || {};
-  const ws = workersOf(t.site);
+  const ws = tbmCrew(t);
   const pend = closed ? [] : ws.filter((w) => !signed.has(w.name) && !un[w.name]);
   const sig = { ok: signed.size > 0 && !pend.length, signed: signed.size, pend: pend.map((w) => w.name), total: ws.length, reason: Object.keys(un).length };
   if (!signed.size) L.push("근로자 서명이 없습니다. 서명을 받거나 미서명 사유를 기록해 주세요.");
@@ -6352,9 +6435,9 @@ function tbKeep() {
 function mgrTbmBig(s) {
   if (sess.role !== "mgr") return "";
   const t = tbmOf(s);
-  const lab = !t ? "📣 오늘 TBM 시작하기 (위험성평가 포함)" : t.status === "평가 대기" ? "📣 오늘 TBM · 평가 대기 확인" : t.status === "종료" ? "📣 오늘 TBM 완료 · 보기" : "📣 TBM 진행 중 · 서명 " + acksOf("tbm", t.id).length + "/" + workersOf(s).length;
+  const lab = !t ? "📣 오늘 TBM 시작하기 (위험성평가 포함)" : t.status === "평가 대기" ? "📣 오늘 TBM · 평가 대기 확인" : t.status === "종료" ? "📣 오늘 TBM 완료 · 보기" : "📣 TBM 진행 중 · 서명 " + acksOf("tbm", t.id).length + "/" + tbmCrew(t).length;
   const L = supsOf(s);
-  return '<button class="pri wide rcbig tbmbig" style="text-align:center;font-size:19px;margin-bottom:10px" data-act="goTab" data-p="tbm">'.concat(lab, "</button>").concat(sess.sup ? '<div class="card" style="border:2px solid var(--safe)"><b>🦺 관리감독자 화면 · '.concat(esc(siteName(s)), '</b><div class="muted small">TBM·위험성평가 작성만 할 수 있어요. 결재는 현장소장이 해요.</div><button data-act="supBack">근로자 화면으로</button></div>') : '<div class="card metal"><div class="row"><span style="font-size:20px">🦺</span><div><b>관리감독자 '.concat(L.length, '명</b><div class="muted small">').concat(L.map((x) => esc(x.name)).join(", ") || "소장 부재 시 작성할 팀장·반장을 지정하세요", '</div></div><button class="sp" data-act="go" data-p="sups">').concat(canDesignate() ? "지정" : "보기", "</button></div></div>"));
+  return '<button class="pri wide rcbig tbmbig" style="text-align:center;font-size:19px;margin-bottom:10px" data-act="tbmJump">'.concat(lab, "</button>").concat(sess.sup ? '<div class="card" style="border:2px solid var(--safe)"><b>🦺 관리감독자 화면 · '.concat(esc(siteName(s)), '</b><div class="muted small">TBM·위험성평가 작성만 할 수 있어요. 결재는 현장소장이 해요.</div><button data-act="supBack">근로자 화면으로</button></div>') : '<div class="card metal"><div class="row"><span style="font-size:20px">🦺</span><div><b>관리감독자 '.concat(L.length, '명</b><div class="muted small">').concat(L.map((x) => esc(x.name)).join(", ") || "소장 부재 시 작성할 팀장·반장을 지정하세요", '</div></div><button class="sp" data-act="go" data-p="sups">').concat(canDesignate() ? "지정" : "보기", "</button></div></div>"));
 }
 function tbmRunExtra(t) {
   const r = tbmAdhocRa(t);
@@ -6485,21 +6568,46 @@ function bcMgrLine(i) {
   const st = bcStats(b);
   return '<div class="small">📢 전원 알림 '.concat(st.n, "명 · 확인 ").concat(st.ack, " · 미확인 ").concat(st.left - st.fail, " · 실패 ").concat(st.fail, ' <button class="ghost" data-act="go" data-p="bcLog" style="min-height:0;padding:2px 8px">기록</button> <button class="ghost" data-act="bcResend" data-id="').concat(b.id, '" style="min-height:0;padding:2px 8px">미확인 재발송</button></div>');
 }
+function mgrTbmTab() {
+  return (pick.tchip || "write") === "write" ? mHome() + mTbm() : mTbm();
+}
+function tbmTodaySwitch(s) {
+  if (sess.role !== "mgr") return "";
+  const L = Object.values(S.tbm).filter((x) => x.site === s && x.date === today()).sort((a, b) => a.id < b.id ? -1 : 1);
+  if (!L.length) return "";
+  const cur = tbmOf(s);
+  return '<div class="card"><div class="row"><b>오늘 TBM ' + L.length + '건</b><span class="sp muted small">작업구역·공종·작업팀이 다르면 따로 작성해요</span></div><div class="chips">' + L.map((x) => '<button class="chip' + (!pick.tbNew && cur && cur.id === x.id ? " on" : "") + '" data-act="tbmPick" data-id="' + x.id + '">' + esc(x.team || "팀 미입력") + " · " + esc(tbmStage(x)) + "</button>").join("") + '<button class="chip' + (pick.tbNew ? " on" : "") + '" data-act="tbmNewTeam">+ 다른 작업팀 TBM</button></div></div>';
+}
+function tbCrewCard(s, P) {
+  const W = workersOf(s), sel = new Set(P.crew || []);
+  const prev = tbmsOf(s).find((x) => x.date < today() && Array.isArray(x.crew));
+  const prevN = prev ? prev.crew.filter((n) => W.some((w) => w.name === n)) : [];
+  return '<div class="card" id="tbCrew"><div class="row"><h3>당일 투입 근로자</h3><span class="sp pill ' + (sel.size ? "ok" : "red") + '">투입 ' + sel.size + "명 / 등록 " + W.length + '명</span></div><div class="muted small">오늘 이 작업에 실제로 들어가는 근로자만 고르세요. 서명 요청·서명 현황·출역(출력일보)은 지정한 인원 기준이에요. 1인 작업도 작성할 수 있지만 단독작업 안전기준이 면제되지는 않아요.</div><div class="row nogap" style="gap:6px;flex-wrap:wrap;margin:6px 0">' + (prevN.length ? '<button data-act="crewPrev">전일 명단 불러오기 (' + prevN.length + "명)</button>" : "") + '<button data-act="crewAll">전체 선택</button><button data-act="crewNone">전체 해제</button></div><div class="chips">' + W.map((w) => '<button class="chip' + (sel.has(w.name) ? " on" : "") + '" aria-pressed="' + sel.has(w.name) + '" data-act="crewTg" data-n="' + esc(w.name) + '">' + (sel.has(w.name) ? "✓ " : "") + esc(w.name) + "</button>").join("") + "</div></div>";
+}
+function tbmCrewCard(t) {
+  if (sess.role !== "mgr" || !Array.isArray(t.crew)) return "";
+  const W = workersOf(t.site).filter((w) => !t.crew.includes(w.name));
+  const late = t.status === "종료" ? (t.crewAdd || []).filter((x) => x.ts > (t.closedTs || 0) && !acked("tbm", t.id, x.name)) : [];
+  const sg = acksOf("tbm", t.id).filter((a) => t.crew.includes(a.name)).length;
+  const un = Object.keys(t.unsig || {}).filter((n) => t.crew.includes(n) && !acked("tbm", t.id, n)).length;
+  return '<div class="card"><div class="row"><h3>투입 인원 · 서명 현황</h3></div><div class="kv"><b>투입 지정</b><span>' + t.crew.length + "명</span><b>서명 완료</b><span>" + sg + "/" + t.crew.length + "명 (" + Math.round(sg / (t.crew.length || 1) * 100) + "%)</span><b>미서명 사유 기록</b><span>" + un + "명 (서명으로 치지 않음)</span><b>출력일보 반영</b><span>" + tbmOut(t).length + '명 (미출근 제외)</span></div>' + (late.length ? '<div class="banner warnb"><b>추가 인원 확인 대기 ' + late.length + '명</b><div class="small">' + late.map((x) => esc(x.name)).join(", ") + " · 기존 완료 기록은 그대로 두고 추가 인원의 확인·서명만 받아요.</div></div>" : "") + (W.length ? '<div class="row nogap" style="gap:6px;flex-wrap:wrap;margin-top:6px"><select id="crewAddSel" aria-label="추가할 근로자">' + W.map((w) => '<option value="' + esc(w.name) + '">' + esc(w.name) + "</option>").join("") + '</select><input id="crewAddWhy" placeholder="추가 사유 (예: 오후 합류)" style="flex:1;min-width:140px"><button data-act="crewAdd" data-id="' + t.id + '">같은 작업에 인원 추가</button></div>' : "") + ((t.crewLog || []).length ? '<div class="muted small" style="margin-top:6px">변경 이력: ' + t.crewLog.slice(-4).map((l) => hm(l.ts) + " " + esc(l.m) + " (" + esc(l.by) + ")").join(" · ") + "</div>" : "") + '<div class="muted small">작업구역·공종·작업내용이 바뀌면 인원 추가 대신 <button class="ghost" style="min-height:0;padding:2px 6px" data-act="tbmNewTeam">다른 작업팀 TBM</button>을 작성하세요.</div></div>';
+}
 function mTbm() {
   var _a;
   const s = sess.site;
   const chip = pick.tchip || "write";
-  const head = '<div class="card metal"><h2>TBM · '.concat(esc(siteName(s)), '</h2><div class="muted">현재 현장 건만 표시합니다.</div><div class="chips">').concat([["write", "TBM 작성"], ["run", "진행 중 TBM"], ["done", "종료된 TBM"]].map(([k, n]) => '<button class="chip '.concat(chip === k ? "on" : "", '" data-act="tchip" data-v="').concat(k, '">').concat(n, "</button>")).join(""), "</div></div>");
+  const head = '<div class="card metal" id="tbmMain"><h2>TBM · '.concat(esc(siteName(s)), '</h2><div class="muted">현재 현장 건만 표시합니다.</div><div class="chips">').concat([["write", "TBM 작성"], ["run", "진행 중 TBM"], ["done", "종료된 TBM"]].map(([k, n]) => '<button class="chip '.concat(chip === k ? "on" : "", '" data-act="tchip" data-v="').concat(k, '">').concat(n, "</button>")).join(""), "</div></div>");
   if (chip === "run" || chip === "done") {
     const L = tbmsOf(s).filter((t2) => chip === "run" ? t2.status !== "종료" : t2.status === "종료");
     const d = F.tbmDate || today();
     return head + '<div class="card"><label class="f">날짜로 보기 (앱을 다시 열면 오늘로 돌아옵니다)<input type="date" id="tbmDate" value="'.concat(d, '" data-act="tbmDate"></label>\n   ').concat((() => {
       const t2 = tbmOf(s, d);
-      return t2 ? "<b>".concat(d, ' TBM</b><div class="muted">').concat(esc(t2.team || "-"), " · ").concat(t2.steps.map((c) => esc((LIB[c] || {}).n)).join(", "), " · 확인 ").concat(acksOf("tbm", t2.id).length, "/").concat(workersOf(s).length, " · ").concat(t2.status, '</div><div class="row">').concat(inclPhoneUi(), '<button data-act="printTbm" data-id="').concat(t2.id, '">TBM 일지 출력</button><button data-act="csvTbm" data-id="').concat(t2.id, '">엑셀(CSV)</button>').concat(sess.role !== "worker" ? '<button class="ghost" data-act="delTbm" data-id="'.concat(t2.id, '">삭제</button>') : "", "</div>") : '<div class="muted">'.concat(d, "에 작성된 TBM이 없습니다.</div>");
-    })(), '</div>\n  <div class="card"><div class="list">').concat(L.map((t2) => '<div class="li"><div class="t"><div>'.concat(t2.date, " · ").concat(esc(t2.team || "-"), " · ").concat(t2.steps.map((c) => esc((LIB[c] || {}).n)).join(", "), '</div><div class="muted">작성 ').concat(esc(t2.by), " · 확인 ").concat(acksOf("tbm", t2.id).length, "/").concat(workersOf(s).length).concat(acksOf("tbm", t2.id).filter((a) => a.late).length ? " · 사후 서명 " + acksOf("tbm", t2.id).filter((a) => a.late).length + "명" : "", '</div></div><span class="pill ').concat(t2.status === "종료" ? "dark" : "org", '">').concat(t2.status, "</span>").concat(chip === "done" ? '<button data-act="printTbm" data-id="'.concat(t2.id, '">출력</button>') : "", "</div>")).join("") || '<div class="muted">없습니다.</div>', "</div></div>");
+      return t2 ? "<b>".concat(d, ' TBM</b><div class="muted">').concat(esc(t2.team || "-"), " · ").concat(t2.steps.map((c) => esc((LIB[c] || {}).n)).join(", "), " · 확인 ").concat(acksOf("tbm", t2.id).length, "/").concat(tbmCrew(t2).length, " · ").concat(t2.status, '</div><div class="row">').concat(inclPhoneUi(), '<button data-act="printTbm" data-id="').concat(t2.id, '">TBM 일지 출력</button><button data-act="csvTbm" data-id="').concat(t2.id, '">엑셀(CSV)</button>').concat(sess.role !== "worker" ? '<button class="ghost" data-act="delTbm" data-id="'.concat(t2.id, '">삭제</button>') : "", "</div>") : '<div class="muted">'.concat(d, "에 작성된 TBM이 없습니다.</div>");
+    })(), '</div>\n  <div class="card"><div class="list">').concat(L.map((t2) => '<div class="li"><div class="t"><div>'.concat(t2.date, " · ").concat(esc(t2.team || "-"), " · ").concat(t2.steps.map((c) => esc((LIB[c] || {}).n)).join(", "), '</div><div class="muted">작성 ').concat(esc(t2.by), " · 확인 ").concat(acksOf("tbm", t2.id).length, "/").concat(tbmCrew(t2).length).concat(acksOf("tbm", t2.id).filter((a) => a.late).length ? " · 사후 서명 " + acksOf("tbm", t2.id).filter((a) => a.late).length + "명" : "", '</div></div><span class="pill ').concat(t2.status === "종료" ? "dark" : "org", '">').concat(t2.status, "</span>").concat(chip === "done" ? '<button data-act="printTbm" data-id="'.concat(t2.id, '">출력</button>') : "", "</div>")).join("") || '<div class="muted">없습니다.</div>', "</div></div>");
   }
   const t = tbmOf(s);
-  if (!t) {
+  const headX = head + tbmTodaySwitch(s);
+  if (!t || pick.tbNew) {
     const P = pick.tb = pick.tb || { g: S.sites[s].g, steps: [], pre: [false, false, false, false], hold: {}, docs: [], team: "" };
     const hk = holdKeys(P.steps);
     hk.forEach((k) => {
@@ -6508,21 +6616,21 @@ function mTbm() {
     const preOk = P.pre.every(Boolean), holdOk = hk.every((k) => P.hold[k].every((v, i) => v || !hpRequired(k, i))), ok = preOk && holdOk && P.steps.length;
     const y = tbmsOf(s).find((x) => x.date < today());
     const todayDocs = docsFor(s).filter((d) => d.cat === "NOTICE" || d.cat === "EDUCATION").slice(0, 5);
-    return head + onsiteCard(s) + '<div class="card metal"><div class="kv"><b>현장</b><span>'.concat(esc(S.sites[s].n), "</span><b>일자</b><span>").concat(today(), "</span><b>작성자</b><span>").concat(esc(sess.name), "</span><b>승인자</b><span>").concat(esc(((_a = Object.values(S.managers).find((m) => m.role === "mgr" && m.name !== sess.name && m.status === "승인" && m.site === s)) == null ? void 0 : _a.name) || "-"), '</span></div>\n  <label class="f">팀명').concat(teamSelect(s, P.team, 'id="tbTeam" data-act="tbTeam"'), '</label><label class="f">작업위치 (동·층·구역)<input id="tbLoc" maxlength="40" placeholder="예: 101동 3층 동측" value="').concat(esc(P.loc || ""), '">').concat(micBtn("tbLoc"), "</label>\n  ").concat(y ? '<button data-act="copyPrev" data-id="'.concat(y.id, '">전일 복사 (').concat(y.date, ": ").concat(y.steps.map((c) => esc((LIB[c] || {}).n)).join(", "), ')</button><div class="muted">작업·첨부 자료를 복사합니다. 안전 확인은 오늘 다시 해야 합니다.</div>') : "", '</div>\n  <div class="card"><div class="sec">1. 작업 전 확인사항 (수시 위험성평가표 Rev.4)</div>').concat(FORMS.preWorkChecks.map((c, i) => '<label class="ck"><input type="checkbox" data-act="tbPre" data-i="'.concat(i, '" ').concat(P.pre[i] ? "checked" : "", "><span>").concat(esc(c.item), ' <span class="muted">· ').concat(c.kind, "</span></span></label>")).join(""), '</div>\n  <div class="card"><div class="sec">2. 공종</div><div class="chips">').concat(GROUPS.map((g) => '<button class="chip '.concat(P.g === g ? "on" : "", '" data-act="tbG" data-g="').concat(esc(g), '">').concat(esc(g), "</button>")).join(""), '</div>\n  <div class="sec">3. 오늘 작업 (회사 최초 위험성평가표에서 자동 불러오기)</div><div class="chips">').concat(Object.entries(LIB).filter(([k, v]) => v.g === P.g).map(([k, v]) => '<button class="chip '.concat(P.steps.includes(k) ? "on" : "", '" data-act="tbStep" data-k="').concat(k, '">').concat(esc(v.n), " <small>(").concat(v.h.length, ")</small></button>")).join(""), "</div>\n  ").concat(P.steps.length ? '<div class="muted">불러온 위험요인 '.concat(tbmItems(P.steps).length, "개 · ★★★ ").concat(tbmItems(P.steps).filter((x) => x.g === 3).length, "개</div>") : "", "\n  </div>\n  ").concat(P.steps.length ? tbChgCard(s, P) : "", "\n  ").concat(P.steps.length ? tbAdhocCard(s, P) : "", "\n  ").concat(P.steps.length ? raTbmBanner(s, P.steps, tbChgObj(P), null, tbInteg(s, P)) : "", "\n  ").concat(hk.length ? '<div class="card '.concat(holdOk ? "safeline" : "danger", '"><div class="sec">4. Hold Point (확인 전 작업 시작 불가)</div>').concat(hk.map((k) => "<b>".concat(FORMS.holdPoints[k].n, "</b>").concat(FORMS.holdPoints[k].checks.map((c, i) => '<label class="ck"><input type="checkbox" data-act="tbHold" data-k="'.concat(k, '" data-i="').concat(i, '" ').concat(P.hold[k][i] ? "checked" : "", "><span>").concat(esc(c)).concat(hpRequired(k, i) ? "" : ' <span class="muted small">(참고 · 핵심 외)</span>', "</span></label>")).join(""))).join(""), "\n   ").concat(holdOk ? "" : '<div class="banner"><b>Hold Point 미확인 — 작업 시작 불가</b><button data-act="holdStop">확인 못 한 채 작업 중이면: 작업중지 요청 만들기</button></div>', "</div>") : "", '\n  <div class="card"><div class="sec">').concat(hk.length ? 5 : 4, '. 함께 공유할 자료 (선택)</div><div class="chips">').concat(todayDocs.map((d) => '<button class="chip '.concat(P.docs.includes(d.id) ? "on" : "", '" data-act="tbDoc" data-id="').concat(d.id, '">').concat(esc(d.title.slice(0, 18)), "</button>")).join(""), "</div></div>\n  ").concat(!preOk ? '<div class="note">작업 전 확인사항 4개를 모두 체크해야 TBM을 시작할 수 있습니다.</div>' : "", "\n  ").concat(P.steps.length && !P.chg ? '<div class="note">작업 변경 여부(변경 없음/변경 있음)를 골라 주세요.</div>' : "", "\n  ").concat((() => {
+    return headX + onsiteCard(s) + tbCrewCard(s, P) + '<div class="card metal"><div class="kv"><b>현장</b><span>'.concat(esc(S.sites[s].n), "</span><b>일자</b><span>").concat(today(), "</span><b>작성자</b><span>").concat(esc(sess.name), "</span><b>승인자</b><span>").concat(esc(((_a = Object.values(S.managers).find((m) => m.role === "mgr" && m.name !== sess.name && m.status === "승인" && m.site === s)) == null ? void 0 : _a.name) || "-"), '</span></div>\n  <label class="f">팀명').concat(teamSelect(s, P.team, 'id="tbTeam" data-act="tbTeam"'), '</label><label class="f">작업위치 (동·층·구역)<input id="tbLoc" maxlength="40" placeholder="예: 101동 3층 동측" value="').concat(esc(P.loc || ""), '">').concat(micBtn("tbLoc"), "</label>\n  ").concat(y ? '<button data-act="copyPrev" data-id="'.concat(y.id, '">전일 복사 (').concat(y.date, ": ").concat(y.steps.map((c) => esc((LIB[c] || {}).n)).join(", "), ')</button><div class="muted">작업·첨부 자료를 복사합니다. 안전 확인은 오늘 다시 해야 합니다.</div>') : "", '</div>\n  <div class="card"><div class="sec">1. 작업 전 확인사항 (수시 위험성평가표 Rev.4)</div>').concat(FORMS.preWorkChecks.map((c, i) => '<label class="ck"><input type="checkbox" data-act="tbPre" data-i="'.concat(i, '" ').concat(P.pre[i] ? "checked" : "", "><span>").concat(esc(c.item), ' <span class="muted">· ').concat(c.kind, "</span></span></label>")).join(""), '</div>\n  <div class="card"><div class="sec">2. 공종</div><div class="chips">').concat(GROUPS.map((g) => '<button class="chip '.concat(P.g === g ? "on" : "", '" data-act="tbG" data-g="').concat(esc(g), '">').concat(esc(g), "</button>")).join(""), '</div>\n  <div class="sec">3. 오늘 작업 (회사 최초 위험성평가표에서 자동 불러오기)</div><div class="chips">').concat(Object.entries(LIB).filter(([k, v]) => v.g === P.g).map(([k, v]) => '<button class="chip '.concat(P.steps.includes(k) ? "on" : "", '" data-act="tbStep" data-k="').concat(k, '">').concat(esc(v.n), " <small>(").concat(v.h.length, ")</small></button>")).join(""), "</div>\n  ").concat(P.steps.length ? '<div class="muted">불러온 위험요인 '.concat(tbmItems(P.steps).length, "개 · ★★★ ").concat(tbmItems(P.steps).filter((x) => x.g === 3).length, "개</div>") : "", "\n  </div>\n  ").concat(P.steps.length ? tbChgCard(s, P) : "", "\n  ").concat(P.steps.length ? tbAdhocCard(s, P) : "", "\n  ").concat(P.steps.length ? raTbmBanner(s, P.steps, tbChgObj(P), null, tbInteg(s, P)) : "", "\n  ").concat(hk.length ? '<div class="card '.concat(holdOk ? "safeline" : "danger", '"><div class="sec">4. Hold Point (확인 전 작업 시작 불가)</div>').concat(hk.map((k) => "<b>".concat(FORMS.holdPoints[k].n, "</b>").concat(FORMS.holdPoints[k].checks.map((c, i) => '<label class="ck"><input type="checkbox" data-act="tbHold" data-k="'.concat(k, '" data-i="').concat(i, '" ').concat(P.hold[k][i] ? "checked" : "", "><span>").concat(esc(c)).concat(hpRequired(k, i) ? "" : ' <span class="muted small">(참고 · 핵심 외)</span>', "</span></label>")).join(""))).join(""), "\n   ").concat(holdOk ? "" : '<div class="banner"><b>Hold Point 미확인 — 작업 시작 불가</b><button data-act="holdStop">확인 못 한 채 작업 중이면: 작업중지 요청 만들기</button></div>', "</div>") : "", '\n  <div class="card"><div class="sec">').concat(hk.length ? 5 : 4, '. 함께 공유할 자료 (선택)</div><div class="chips">').concat(todayDocs.map((d) => '<button class="chip '.concat(P.docs.includes(d.id) ? "on" : "", '" data-act="tbDoc" data-id="').concat(d.id, '">').concat(esc(d.title.slice(0, 18)), "</button>")).join(""), "</div></div>\n  ").concat(!preOk ? '<div class="note">작업 전 확인사항 4개를 모두 체크해야 TBM을 시작할 수 있습니다.</div>' : "", "\n  ").concat(P.steps.length && !P.chg ? '<div class="note">작업 변경 여부(변경 없음/변경 있음)를 골라 주세요.</div>' : "", "\n  ").concat((() => {
       const nI = tbInteg(s, P) ? tbSelOf(s, P).length : 0;
       const need = P.steps.length && P.chg && (nI ? raNeedWhyInteg(s, P.steps).length > 0 : raNeedForSteps(s, P.steps, tbChgObj(P)));
-      return '<button class="pri wide" data-act="startTbm" '.concat(ok && P.chg ? "" : 'disabled data-why="'.concat(!P.steps.length ? "오늘 할 작업을 먼저 골라 주세요" : !preOk ? "작업 전 확인사항(추락 방호망·안전난간 등)을 모두 확인해 주세요" : !holdOk ? "Hold Point 핵심 확인 항목을 모두 체크해 주세요" : "아래 새 위험요인 확인에서 없음·있음·판단 어려움 중 하나를 골라 주세요", '"'), ">").concat(need ? "평가 대기로 저장 (평가 후 자동 시작)" : nI ? "TBM 시작 · 오늘 위험성평가 " + nI + "개 (수시평가) 근로자에게 공유" : "TBM 시작하고 근로자에게 공유", "</button>");
+      return '<button class="pri wide" data-act="startTbm" '.concat(ok && P.chg && (P.crew || []).length ? "" : 'disabled data-why="'.concat(!(P.crew || []).length ? "맨 위 '당일 투입 근로자'에서 오늘 작업할 근로자를 1명 이상 골라 주세요" : !P.steps.length ? "오늘 할 작업을 먼저 골라 주세요" : !preOk ? "작업 전 확인사항(추락 방호망·안전난간 등)을 모두 확인해 주세요" : !holdOk ? "Hold Point 핵심 확인 항목을 모두 체크해 주세요" : "아래 새 위험요인 확인에서 없음·있음·판단 어려움 중 하나를 골라 주세요", '"'), ">").concat(need ? "평가 대기로 저장 (평가 후 자동 시작)" : nI ? "TBM 시작 · 오늘 위험성평가 " + nI + "개 (수시평가) 근로자에게 공유" : "TBM 시작하고 근로자에게 공유", "</button>");
     })());
   }
-  if (t.status === "평가 대기") return head + '<div class="card danger"><div class="row"><h3>TBM · '.concat(esc(t.date), '</h3><span class="sp pill red">평가 대기</span></div><div class="muted">작업: ').concat(t.steps.map((c) => esc((LIB[c] || {}).n)).join(", "), " · ").concat(t.chg && t.chg.has ? "작업 변경: " + esc(t.chg.kinds.join("·")) : "변경 없음", "</div></div>").concat(raTbmBanner(s, t.steps, t.chg, t.id), '<div class="note">평가를 상신하고 참여 근로자 확인(휴대폰 인증)과 현장소장 결재까지 끝나면 이 TBM이 자동으로 시작되고 근로자에게 알림이 가요. 그 전에는 근로자 서명을 받을 수 없어요.</div>').concat(acksOf("tbm", t.id).length || (t.stopAcks || []).length || t.stopped ? "" : '<button class="ghost" data-act="delTbm" data-id="'.concat(t.id, '">이 TBM 지우고 다시 작성</button>'));
+  if (t.status === "평가 대기") return headX + '<div class="card danger"><div class="row"><h3>TBM · '.concat(esc(t.date), '</h3><span class="sp pill red">평가 대기</span></div><div class="muted">작업: ').concat(t.steps.map((c) => esc((LIB[c] || {}).n)).join(", "), " · ").concat(t.chg && t.chg.has ? "작업 변경: " + esc(t.chg.kinds.join("·")) : "변경 없음", "</div></div>").concat(raTbmBanner(s, t.steps, t.chg, t.id), '<div class="note">평가를 상신하고 참여 근로자 확인(휴대폰 인증)과 현장소장 결재까지 끝나면 이 TBM이 자동으로 시작되고 근로자에게 알림이 가요. 그 전에는 근로자 서명을 받을 수 없어요.</div>').concat(acksOf("tbm", t.id).length || (t.stopAcks || []).length || t.stopped ? "" : '<button class="ghost" data-act="delTbm" data-id="'.concat(t.id, '">이 TBM 지우고 다시 작성</button>'));
   const cs = acksOf("tbm", t.id);
-  const ws = workersOf(s);
+  const ws = tbmCrew(t);
   const missing = ws.filter((w) => !acked("tbm", t.id, w.name));
   const noK = ws.filter((w) => {
     const k = contractOf(w.id);
     return !k || k.status !== "체결";
   });
-  return head + '<div class="card metal"><div class="row"><h3>'.concat(esc(t.date), '</h3><span class="sp">').concat(tbmStagePill(t), '</span></div><div class="muted">팀 ').concat(esc(t.team || "-"), " · 작업: ").concat(t.steps.map((c) => esc((LIB[c] || {}).n)).join(", "), " · 작성 ").concat(esc(t.by), " · 승인 ").concat(esc(t.approver || "-"), '</div>\n <div class="row"><span class="tile" style="padding:8px 12px"><span class="v">').concat(cs.length, "/").concat(ws.length, '</span></span><span class="muted">명 확인</span></div>\n <div class="muted">미확인: ').concat(missing.map((w) => esc(w.name) + (isNew(w) ? ' <span class="pill warn">신규</span>' : "")).join(", ") || "없음", "</div>\n ").concat(noK.length ? '<div class="banner warnb"><b>근로계약 미체결 '.concat(noK.length, '명</b><div class="small">').concat(noK.map((w) => esc(w.name)).join(", "), "</div></div>") : "", "\n ").concat(raTbmBanner(s, t.steps, null, t.id)).concat(tbmRunExtra(t)).concat(tbmGateCard(t), '\n <div class="grid2"><button data-act="qr">QR 크게 보기</button>').concat(tbmEndBtn(t), "</div>\n ").concat(acksOf("tbm", t.id).length || (t.stopAcks || []).length ? '<div class="muted small">서명 기록이 있어 이 TBM은 삭제할 수 없어요 (기록 보관)</div>' : '<button class="ghost" data-act="delTbm" data-id="'.concat(t.id, '">TBM 삭제 (삭제 후 다시 작성 가능)</button>'), "</div>\n ").concat(tbmCheckView(t));
+  return headX + tbmCrewCard(t) + '<div class="card metal"><div class="row"><h3>'.concat(esc(t.date), '</h3><span class="sp">').concat(tbmStagePill(t), '</span></div><div class="muted">팀 ').concat(esc(t.team || "-"), " · 작업: ").concat(t.steps.map((c) => esc((LIB[c] || {}).n)).join(", "), " · 작성 ").concat(esc(t.by), " · 승인 ").concat(esc(t.approver || "-"), '</div>\n <div class="row"><span class="tile" style="padding:8px 12px"><span class="v">').concat(cs.length, "/").concat(ws.length, '</span></span><span class="muted">명 확인</span></div>\n <div class="muted">미확인: ').concat(missing.map((w) => esc(w.name) + (isNew(w) ? ' <span class="pill warn">신규</span>' : "")).join(", ") || "없음", "</div>\n ").concat(noK.length ? '<div class="banner warnb"><b>근로계약 미체결 '.concat(noK.length, '명</b><div class="small">').concat(noK.map((w) => esc(w.name)).join(", "), "</div></div>") : "", "\n ").concat(raTbmBanner(s, t.steps, null, t.id)).concat(tbmRunExtra(t)).concat(tbmGateCard(t), '\n <div class="grid2"><button data-act="qr">QR 크게 보기</button>').concat(tbmEndBtn(t), "</div>\n ").concat(acksOf("tbm", t.id).length || (t.stopAcks || []).length ? '<div class="muted small">서명 기록이 있어 이 TBM은 삭제할 수 없어요 (기록 보관)</div>' : '<button class="ghost" data-act="delTbm" data-id="'.concat(t.id, '">TBM 삭제 (삭제 후 다시 작성 가능)</button>'), "</div>\n ").concat(tbmCheckView(t));
 }
 function tbmView(t) {
   return '<div class="card"><h3>위험요인 '.concat(t.items.length, '개 (★★★ 먼저)</h3><div class="list">').concat(t.items.map((x) => '<div class="li"><span>'.concat(stars(x.g), '</span><div class="t"><div>').concat(esc(x.hz), '</div><div class="muted">').concat(esc(x.step), " · 대책: ").concat(esc(x.ms), "</div></div></div>")).join(""), "</div></div>");
@@ -6597,7 +6705,7 @@ function eDash() {
   }).join(""), '</tbody></table></div></div>\n <div class="grid2"><button class="tile" data-act="go" data-p="missing"><span class="muted">현장별 미작성 현황</span><b>TBM·교육일지·계약서 ›</b></button><button class="tile" data-act="go" data-p="duty"><span class="muted">중처법 이행 점검</span><b>10개 의무 현황 ›</b></button></div>\n ').concat(trendCard(), '\n  <div class="card"><h3>현장별 현황</h3><div class="tbl"><table><thead><tr><th>현장</th><th>공종</th><th>오늘 TBM</th><th>미처리 신고</th><th>기한 초과</th><th>작업중지</th></tr></thead><tbody>').concat(Object.values(S.sites).filter((s) => s.open).map((s) => {
     const t = tbmOf(s.id);
     const it = items(s.id);
-    return "<tr><td>".concat(esc(s.n), "</td><td>").concat(esc(s.g), "</td><td>").concat(t ? acksOf("tbm", t.id).length + "/" + workersOf(s.id).length : "미시작", "</td><td>").concat(it.filter((i) => i.status === "new").length, "</td><td>").concat(it.filter(overdue).length, "</td><td>").concat(it.filter(stopOpen).length, "</td></tr>");
+    return "<tr><td>".concat(esc(s.n), "</td><td>").concat(esc(s.g), "</td><td>").concat(t ? acksOf("tbm", t.id).length + "/" + tbmCrew(t).length : "미시작", "</td><td>").concat(it.filter((i) => i.status === "new").length, "</td><td>").concat(it.filter(overdue).length, "</td><td>").concat(it.filter(stopOpen).length, "</td></tr>");
   }).join(""), "</tbody></table></div></div>");
 }
 function trendCard() {
@@ -6605,7 +6713,7 @@ function trendCard() {
   const sites = Object.values(S.sites).filter((x) => x.open);
   const rate = (sid, d) => {
     const t = tbmOf(sid, d);
-    return t ? Math.min(1, acksOf("tbm", t.id).length / (workersOf(sid).length || 1)) : 0;
+    return t ? Math.min(1, acksOf("tbm", t.id).length / (tbmCrew(t).length || 1)) : 0;
   };
   const eduRate = sites.map((x) => {
     const ws = workersOf(x.id).length || 1;
@@ -6711,7 +6819,7 @@ function vMenu() {
     { t: "사람 관리", hide: !can("people"), items: [
       { ico: "👥", n: "회원", d: "근로자 · 현장별 근로자 · 가입대기", act: "go", p: "members", badge: B.members },
       { ico: "📝", n: "근로계약서", d: "기준표 · 일괄 마법사 · 필수 9항 · 노임 확인", act: "go", p: "contracts", badge: B.contracts },
-      { ico: "📊", n: "출역·임금 집계", d: "TBM 서명 = 출역일 · 노임신고 준비 엑셀", act: "go", p: "payroll" },
+      { ico: "📊", n: "출역·임금 집계", d: "투입 지정·출근 = 출역일 (미출근 제외, 하루 1회) · TBM 서명은 안전 확인 지표 · 노임신고 준비 엑셀", act: "go", p: "payroll" },
       { ico: "🧹", n: "평가 항목·Hold Point 정비", d: "제외 후보 표시 · 안전보건관리실 검증 후 적용", act: "go", p: "libFix" },
       { ico: "🏅", n: "안전 점수·포상", d: "항목별 가중치 · 우수 근로자 포상 후보", act: "go", p: "reward" },
       { ico: "🦺", n: "관리감독자 지정", d: "현장별 팀장·반장 · 소장 부재 시 작성", act: "go", p: "sups", hide: isExec },
@@ -7196,7 +7304,7 @@ function raSheet() {
   return '<div class="row"><h2>'.concat(r.type, " 위험성평가표</h2>").concat(!edit ? '<button class="sp ghost" data-act="raFullT">📱 간단히 보기</button>' : "", '<button class="').concat(edit ? "sp" : "", '" data-act="closeSheet">닫기</button></div>').concat(cardBtn).concat(raWorkerStep(r) ? '<div class="banner warnb"><b>👷 근로자 참여 확인 '.concat((r.partWorkers || []).filter((n) => (r.wOk || {})[n]).length, "/").concat((r.partWorkers || []).length || 1, '</b><div class="small">실제 작업 근로자가 각자 휴대폰에서 휴대폰 인증번호로 본인 확인 후 의견을 남기면 다음 결재(').concat(esc(line[r.step] || ""), ")로 넘어가요.</div>").concat((r.partWorkers || []).length ? '<div class="small">'.concat(r.partWorkers.map((n) => "".concat((r.wOk || {})[n] ? "✅" : "⏳", " ").concat(esc(n)).concat(((r.wOk || {})[n] || {}).note ? " · 💬 " + esc(r.wOk[n].note) : "")).join("<br>"), "</div>") : "").concat(sess.role === "mgr" ? '<div class="row"><button data-act="raWorkerRemind">미확인 근로자 다시 알림</button></div>' : "", "</div>") : "", "\n ").concat(edit ? "" : '<div class="note">🔒 <b>'.concat(raIsDone(r) ? "결재가 끝난 평가표라 고칠 수 없어요." : r.step >= 1 ? "결재 진행 중이라 고칠 수 없어요. 반려되면 다시 고칠 수 있어요." : "보기 전용입니다.", "</b>").concat(mgr && r.site === sess.site && (raIsDone(r) || r.step >= 1) ? '<div class="muted small">새 평가는 TBM에서 작업 변경을 확인하거나 [수시 평가]로 항목별로 다시 작성해요.</div>' : "", "</div>"), '\n <div class="card metal"><div class="row"><span class="pill ').concat(raIsDone(r) ? "ok" : "org", '">').concat(raStatus(r), '</span><span class="muted">').concat(esc(siteName(r.site)), " · ").concat(dstr(r.ts), " · ").concat(esc(r.by), '</span></div>\n <div class="kv"><b>평가 구분</b><span>').concat(FORMS.types.map((x) => (x === r.type ? "■ " : "□ ") + x).join("  "), "</span><b>공종명</b><span>").concat(esc(r.g), "</span><b>작업부위</b><span>").concat(esc(r.part || "-"), "</span><b>작업기간</b><span>").concat(esc(r.period || "-"), "</span><b>작성 참여자</b><span>").concat(r.parts.map(esc).join(", ") || "-", "</span><b>결재</b><span>").concat(r.type === "수시" ? "" : "작성(현장소장) → ").concat(line.join(" → "), "</span></div>\n ").concat(r.step >= 1 || raIsDone(r) ? apprMarksHtml(line, raIsDone(r) ? line.length + 1 : r.step) : "", '\n <div class="muted">출처: 회사 최초 위험성평가표 ').concat(r.g === "철골공사" ? "철골공사 Rev.0" : "데크플레이트 Rev.01", " · ").concat(FORMS.grade.note, '</div></div>\n <div class="note">근로자 참여 (자동 집계): 최근 TBM 서명 ').concat(tbmN, "명 · 근로자 신고 반영 ").concat(sus.length, "건").concat((r.reqIds || []).length ? " · <b>🙋 근로자 요청 참여 ".concat(r.reqIds.length, "건</b>") : "").concat(r.chgKey ? " · <b>TBM 연계 수시평가 (작업 변경)</b>" : "", "</div>\n ").concat(r.type === "수시" ? '<div class="card"><h3>작업 전 확인사항</h3>'.concat(edit ? '<div class="muted">현장에서 직접 확인하고 하나씩 눌러 체크하세요. 4개 모두 체크해야 결재를 올릴 수 있어요.</div>' : "").concat(FORMS.preWorkChecks.map((c, i) => edit ? '<label class="ck"><input type="checkbox" data-act="raPre" data-i="'.concat(i, '" ').concat((r.pre || [])[i] ? "checked" : "", "><span>").concat(esc(c.item), " · ").concat(c.kind, "</span></label>") : '<div class="ck" style="display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)"><span>'.concat((r.pre || [])[i] ? "✅" : "⬜", "</span><span>").concat(esc(c.item), " · ").concat(c.kind, "</span></div>")).join(""), "</div>") : "", "\n ").concat(r.feedback && r.feedback.length ? '<div class="card"><h3>전회차 FEEDBACK · 이행 상태</h3><div class="tbl"><table><thead><tr><th>관리대상 작업</th><th>위험요인</th><th>안전대책</th><th>이행 상태</th><th>추가 보완</th><th>조치 일자</th><th>이행 결과</th></tr></thead><tbody>'.concat(r.feedback.map((f, fi) => "<tr><td>".concat(esc(f.work), "</td><td>").concat(esc(f.hz), "</td><td>").concat(esc(f.ms), '</td><td><select data-act="fbSet" data-i="').concat(fi, '" data-f="state" ').concat(edit ? "" : 'disabled data-why="결재 중이거나 끝난 평가라 바꿀 수 없어요 (보기 전용)"', ">").concat(["", "이행", "부분 이행", "미이행"].map((x) => "<option ".concat(f.state === x ? "selected" : "", ">").concat(x, "</option>")).join(""), '</select></td><td><input data-act="fbSet" data-i="').concat(fi, '" data-f="add" value="').concat(esc(f.add || ""), '" ').concat(edit ? "" : 'disabled data-why="결재 중이거나 끝난 평가라 바꿀 수 없어요 (보기 전용)"', '></td><td><input type="date" data-act="fbSet" data-i="').concat(fi, '" data-f="date" value="').concat(esc(f.date || ""), '" ').concat(edit ? "" : 'disabled data-why="결재 중이거나 끝난 평가라 바꿀 수 없어요 (보기 전용)"', '></td><td><input data-act="fbSet" data-i="').concat(fi, '" data-f="result" value="').concat(esc(f.result || ""), '" ').concat(edit ? "" : 'disabled data-why="결재 중이거나 끝난 평가라 바꿀 수 없어요 (보기 전용)"', "></td></tr>")).join(""), "</tbody></table></div></div>") : "", '\n <div class="card"><h3>위험요인 ').concat(r.rows.length, '개</h3><div class="muted">위험성 = 빈도 × 강도 (자동). ★★★ 허용불가는 주황 바탕.</div>\n ').concat(!edit && !pick.raTbl ? raRowsCards(r) + '<button class="ghost wide" data-act="raTblT">📄 원본 표로 보기</button></div>' : "").concat(!edit && !pick.raTbl ? "<div hidden>" : "").concat(!edit && pick.raTbl ? '<button class="ghost" data-act="raTblT">📱 세로 카드로 보기</button>' : "").concat(edit ? '<div class="note small">세로 화면이 편하면 위의 📱 현장 확인(카드)으로 하나씩 하세요. 기한·완료일은 회차 기간과 조치 시각으로 자동 입력돼요.</div>' : "", '\n <div class="tbl"><table style="min-width:980px"><thead><tr><th>작업단계</th><th>유해·위험요인</th><th>빈도</th><th>강도</th><th>위험성</th><th>감소대책</th><th>잔여 빈도</th><th>잔여 강도</th><th>잔여</th><th>조치자</th><th>조치</th><th>확인</th><th>조치 사진</th><th>조치기한·완료 (자동)</th><th>점검 의견 (특이사항)</th></tr></thead><tbody>\n ').concat(r.rows.map((x, i) => {
     const g = gradeOf(x.f, x.s), rg = gradeOf(x.rf, x.rs);
     return '<tr class="'.concat(g === 3 ? "hot" : "", '"><td>').concat(esc(x.step), "</td><td>").concat(esc(x.hz), "</td><td>").concat(sel(x.f, 'data-act="raSet" data-i="'.concat(i, '" data-f="f"')), "</td><td>").concat(sel(x.s, 'data-act="raSet" data-i="'.concat(i, '" data-f="s"')), "</td><td>").concat(stars(g), '<div class="muted">').concat(g === 3 ? "허용불가" : g === 2 ? "조건부" : "허용", "</div></td><td>").concat(esc(x.ms), "</td><td>").concat(sel(x.rf, 'data-act="raSet" data-i="'.concat(i, '" data-f="rf"')), "</td><td>").concat(sel(x.rs, 'data-act="raSet" data-i="'.concat(i, '" data-f="rs"')), "</td><td>").concat(stars(rg), "</td><td>").concat(esc(x.who || ""), "</td><td>").concat(x.src && S.items[x.src] ? '<span class="click" data-act="raOpenItem" data-id="'.concat(x.src, '">').concat(raRowA(x) ? "✅" : "⏳", '<div class="muted" style="font-size:11px">조치 추적 ').concat(esc(statusName(S.items[x.src])), "</div></span>") : '<input type="checkbox" data-act="raCk" data-i="'.concat(i, '" data-f="a" ').concat(x.a ? "checked" : "", " ").concat(edit ? "" : 'disabled data-why="결재 중이거나 끝난 평가라 바꿀 수 없어요 (보기 전용)"', ' aria-label="조치" style="width:22px;min-height:0;accent-color:var(--safe)">'), '</td><td><input type="checkbox" data-act="raCk" data-i="').concat(i, '" data-f="b" ').concat(x.b ? "checked" : "", " ").concat(edit ? "" : 'disabled data-why="결재 중이거나 끝난 평가라 바꿀 수 없어요 (보기 전용)"', ' aria-label="확인" style="width:22px;min-height:0;accent-color:var(--safe)"></td><td>').concat(x.ph ? '<img src="'.concat(x.ph, '" alt="조치 사진" style="width:56px;height:42px;object-fit:cover;border-radius:6px">') : "").concat(x.how ? '<div class="muted" style="font-size:10px">'.concat(esc(x.how), "</div>") : "").concat(x.voice ? '<div class="muted" style="font-size:10px">🎤 음성 입력'.concat(x.voiceOk ? " · 확인" : "", "</div>") : "").concat(edit && !x.src ? '<label class="muted" style="font-size:11px;display:block">'.concat(x.ph ? "다시" : needPh(x) ? "📷 필수" : "📷 선택", '<input type="file" accept="image/*" capture="environment" data-rarowph="').concat(i, '" style="width:90px"></label>') : !x.ph && !x.src ? '<span class="muted">-</span>' : x.src ? '<span class="muted" style="font-size:11px">조치 추적 사진</span>' : "", '</td><td><span class="small">기한 ').concat(esc(raRowDue(r, x)), "</span>").concat(x.aTs ? '<div class="small">완료 '.concat(dstr(x.aTs), "</div>") : "").concat(x.chk ? '<div class="muted small">점검 '.concat(esc(x.chk), "</div>") : "", '</td><td><label class="muted" style="font-size:11px;white-space:nowrap;display:block"><input type="checkbox" data-act="raCk" data-i="').concat(i, '" data-f="nc" ').concat(x.nc ? "checked" : "", " ").concat(edit && !x.src ? "" : "disabled" + (x.src ? ' data-why="근로자 신고에서 온 항목은 조치 추적 화면에서 처리돼요"' : ' data-why="결재 중이거나 끝난 평가라 바꿀 수 없어요 (보기 전용)"'), ' aria-label="부적합" style="width:18px;min-height:0">부적합</label><input data-act="raSet" data-i="').concat(i, '" data-f="note" value="').concat(esc(x.note || ""), '" ').concat(edit ? "" : 'disabled data-why="결재 중이거나 끝난 평가라 바꿀 수 없어요 (보기 전용)"', "></td></tr>");
-  }).join(""), "\n ").concat(sus.map((i) => "<tr><td>수시 (근로자 신고)</td><td>".concat(esc(i.text), "</td><td>").concat(LV[i.freq], "</td><td>").concat(LV[i.sev], "</td><td>").concat(stars(i.grade), "</td><td>").concat(esc(i.act || "조치 중"), '</td><td colspan="3">').concat(i.status === "done" ? "조치 완료" : "-", "</td><td>").concat(esc(i.assignee || ""), "</td><td>").concat(i.status === "done" ? "✓" : "", "</td><td>").concat(i.status === "done" ? "✓" : "", "</td><td></td><td></td><td></td></tr>")).join(""), '\n </tbody></table></div><div class="muted">').concat(photoRule() === "항목별" ? "항목마다 현장 사진을 올리고" : "부적합 항목은 현장 사진을 올리고", ' 조치·확인을 각각 체크해요. 신고에서 온 항목은 조치 추적에서 실제 완료돼야 조치 완료로 표시돼요.</div></div>\n <div class="card"><h3>참여 근로자 (실제 작업 근로자 2명 이상)</h3>').concat(edit ? (() => {
+  }).join(""), "\n ").concat(sus.map((i) => "<tr><td>수시 (근로자 신고)</td><td>".concat(esc(i.text), "</td><td>").concat(LV[i.freq], "</td><td>").concat(LV[i.sev], "</td><td>").concat(stars(i.grade), "</td><td>").concat(esc(i.act || "조치 중"), '</td><td colspan="3">').concat(i.status === "done" ? "조치 완료" : "-", "</td><td>").concat(esc(i.assignee || ""), "</td><td>").concat(i.status === "done" ? "✓" : "", "</td><td>").concat(i.status === "done" ? "✓" : "", "</td><td></td><td></td><td></td></tr>")).join(""), '\n </tbody></table></div><div class="muted">').concat(photoRule() === "항목별" ? "항목마다 현장 사진을 올리고" : "부적합 항목은 현장 사진을 올리고", ' 조치·확인을 각각 체크해요. 신고에서 온 항목은 조치 추적에서 실제 완료돼야 조치 완료로 표시돼요.</div></div>\n <div class="card"><h3>참여 근로자 (실제 작업 근로자 2명 이상 · 1인 작업은 1명)</h3>').concat(edit ? (() => {
     const el2 = raEligible(r);
     const others = workersOf(r.site).map((w) => w.name).filter((n) => !el2.includes(n));
     return '<div class="sec">이 작업 근로자 (TBM 서명·작업 팀)</div><div class="chips">'.concat(el2.map((n) => '<button class="chip '.concat((r.partWorkers || []).includes(n) ? "on" : "", '" data-act="raPW" data-n="').concat(esc(n), '">').concat(esc(n), "</button>")).join("") || '<span class="muted">연결된 TBM·팀이 없어요</span>', '</div>\n <details><summary class="muted small">다른 근로자 추가 (사유 필요)</summary><div class="chips">').concat(others.map((n) => '<button class="chip '.concat((r.partWorkers || []).includes(n) ? "on" : "", '" data-act="raPW" data-n="').concat(esc(n), '" data-other="1">').concat(esc(n), "</button>")).join(""), "</div></details>\n ").concat(Object.entries(r.pwReason || {}).filter(([n]) => (r.partWorkers || []).includes(n)).map(([n, x]) => '<div class="muted small">※ '.concat(esc(n), ": ").concat(esc(x), "</div>")).join(""), '<div class="muted small">상신하면 각자 휴대폰으로 휴대폰 인증번호·의견 요청이 가요.</div>');
@@ -8176,7 +8284,12 @@ document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-act],[data-tab]");
   if (!el) return;
   if (el.tagName === "INPUT" || el.tagName === "SELECT" || el.tagName === "TEXTAREA") return;
+  if (el.dataset.tab === "cover" && !el.dataset.act) {
+    goHomeNav();
+    return;
+  }
   if (el.dataset.tab && !el.dataset.act) {
+    homeView = false;
     tab = el.dataset.tab;
     page = null;
     sheet = null;
@@ -8233,8 +8346,81 @@ document.addEventListener("click", (e) => {
       render();
       demoStart();
     },
+    goHome() {
+      goHomeNav();
+    },
+    crewTg() {
+      const P = pick.tb;
+      if (!P) return;
+      tbKeep();
+      const n = el.dataset.n;
+      P.crew = (P.crew || []).includes(n) ? P.crew.filter((x) => x !== n) : [...P.crew || [], n];
+      render(true);
+    },
+    crewAll() {
+      const P = pick.tb;
+      if (!P) return;
+      tbKeep();
+      P.crew = workersOf(sess.site).map((w) => w.name);
+      render(true);
+    },
+    crewNone() {
+      const P = pick.tb;
+      if (!P) return;
+      tbKeep();
+      P.crew = [];
+      render(true);
+    },
+    crewPrev() {
+      const P = pick.tb;
+      if (!P) return;
+      tbKeep();
+      const prev = tbmsOf(sess.site).find((x) => x.date < today() && Array.isArray(x.crew));
+      const W = workersOf(sess.site);
+      P.crew = prev ? prev.crew.filter((n) => W.some((w) => w.name === n)) : [];
+      toast("전일 명단 " + P.crew.length + "명을 불러왔어요. 오늘 실제 투입 인원인지 확인해 주세요");
+      render(true);
+    },
+    crewAdd() {
+      const t = S.tbm[id];
+      if (!t || !Array.isArray(t.crew)) return;
+      const n = val("crewAddSel"), why = (val("crewAddWhy") || "").trim();
+      if (!n) return;
+      if (why.length < 2) {
+        toast("추가 사유를 적어 주세요");
+        return;
+      }
+      t.crew = [...t.crew, n];
+      t.crewAdd = (t.crewAdd || []).concat([{ name: n, ts: now(), by: sess.name, why }]);
+      t.crewLog = (t.crewLog || []).concat([{ ts: now(), by: sess.name, m: n + " 추가 (" + why + ")" }]);
+      tbmNotifyCrew(t, [n]);
+      persist();
+      toast(n + "님을 추가하고 서명 요청(모의 알림톡)을 보냈어요. 기존 서명은 그대로예요", true);
+      render(true);
+    },
+    tbmPick() {
+      curTbmId = id;
+      pick.tbNew = false;
+      pick.tb = null;
+      render();
+    },
+    tbmNewTeam() {
+      curTbmId = null;
+      pick.tbNew = true;
+      pick.tb = null;
+      render();
+      try {
+        window.scrollTo(0, 0);
+      } catch (x) {
+      }
+    },
+    tbmJump() {
+      const m = document.getElementById("tbmMain");
+      if (m) m.scrollIntoView({ behavior: "smooth", block: "start" });
+    },
     startApp() {
       splashDone = true;
+      homeView = false;
       render();
       try {
         scrollTo(0, 0);
@@ -8287,6 +8473,8 @@ document.addEventListener("click", (e) => {
     },
     brandOpen() {
       if (sess) {
+        pick.brandFromHome = homeView;
+        homeView = false;
         page = "brand";
         sheet = null;
       } else {
@@ -8299,7 +8487,11 @@ document.addEventListener("click", (e) => {
       }
     },
     brandClose() {
-      if (sess && page === "brand") page = null;
+      if (sess && page === "brand") {
+        page = null;
+        if (pick.brandFromHome) homeView = true;
+        pick.brandFromHome = false;
+      }
       pick.brand = false;
       render();
       try {
@@ -9452,8 +9644,11 @@ document.addEventListener("click", (e) => {
     },
     copyPrev() {
       const y = S.tbm[id];
-      pick.tb = { g: (LIB[y.steps[0]] || {}).g || S.sites[sess.site].g, steps: [...y.steps], pre: [false, false, false, false], hold: {}, docs: [...y.docs || []], team: y.team || "" };
-      toast("전일 작업을 복사했습니다. 안전 확인은 오늘 다시 체크하세요");
+      tbKeep();
+      const P0 = pick.tb || {};
+      const W = workersOf(sess.site);
+      pick.tb = Object.assign({}, P0, { g: (LIB[y.steps[0]] || {}).g || S.sites[sess.site].g, steps: [...y.steps], pre: [false, false, false, false], hold: {}, docs: [...y.docs || []], team: P0.team || y.team || "", loc: P0.loc || y.loc || "", crew: (P0.crew || []).length ? P0.crew : Array.isArray(y.crew) ? y.crew.filter((n) => W.some((w) => w.name === n)) : [] });
+      toast("전일 작업을 복사했습니다. 이미 입력한 내용은 그대로 두었고, 안전 확인·서명·결재는 오늘 새로 진행해요");
       render();
     },
     holdStop() {
@@ -9493,6 +9688,12 @@ document.addEventListener("click", (e) => {
         }
       }
       if (P.chg === "ask") P.chgMemo = (val("tbChgMemo") || P.chgMemo || "").trim();
+      if (!(P.crew || []).length) {
+        toast("오늘 투입 근로자를 1명 이상 지정해 주세요");
+        const c0 = document.getElementById("tbCrew");
+        if (c0) c0.scrollIntoView({ block: "center" });
+        return;
+      }
       if (offGate(s)) return;
       const chg = tbChgObj(P);
       const C = tbCands(s, P);
@@ -9505,7 +9706,10 @@ document.addEventListener("click", (e) => {
         t.adhoc = { rows: selL.map((c) => ({ key: c.key, src: c.src, hz: c.hz, ms: c.ms, g: c.g, step: c.step || "", item: c.item || null, voice: !!c.voice })), focus: tbFocus(C, P) };
         t.log.push({ ts: now(), m: "오늘 TBM 확인 항목 " + selL.length + "개 (위험성평가 결과 공유) · 안전 중점사항 " + t.adhoc.focus.length + "개" + (t.onsite.ok ? "" : " · 작성자 현장 도착 미확인") });
       }
+      t.crew = (P.crew || []).slice();
+      t.crewLog = [{ ts: now(), by: sess.name, m: "투입 지정 " + t.crew.length + "명" }];
       S.tbm[t.id] = t;
+      curTbmId = t.id;
       if (integ && chg.has) raFromTbmAuto(t);
       if (chg.ask) notify({ site: s, role: "mgr" }, "TBM 새 위험 판단 요청 (" + sess.name + ")" + (chg.memo ? ": " + chg.memo : "") + " · 확인 전까지 관련 작업 보류", "TBM");
       if (need) {
@@ -9516,10 +9720,10 @@ document.addEventListener("click", (e) => {
         render();
         return;
       }
-      notify({ site: s, role: "worker" }, "오늘 TBM이 시작되었습니다. 위험성평가 결과(★★★)를 확인하고 서명해 주세요", "TBM");
+      const nN = tbmNotifyCrew(t);
       pick = { tchip: "write" };
       persist();
-      toast("TBM을 시작했습니다");
+      toast("TBM을 시작했습니다 · 투입 " + nN + "명에게 모의 알림톡(서명 요청)을 보냈어요");
       render();
     },
     checkin() {
@@ -9995,7 +10199,7 @@ document.addEventListener("click", (e) => {
       const id2 = uid("sv");
       S.supervisors[id2] = { id: id2, site: sess.site, name: n, wid: w.id, title: val("supTitle") || w.role || "반장", by: sess.name, ts: now(), on: true };
       logAccess("관리감독자 지정", siteName(sess.site) + " · " + n, false);
-      notify({ name: n }, '관리감독자로 지정되었어요. 홈에서 "관리감독자 화면"으로 TBM·위험성평가를 작성할 수 있어요', "회원");
+      notify({ name: n }, '관리감독자로 지정되었어요. TBM 탭에서 TBM·위험성평가를 작성할 수 있어요', "회원");
       persist();
       toast(n + "님을 관리감독자로 지정했어요", true);
       render();
@@ -12226,7 +12430,7 @@ document.addEventListener("click", (e) => {
       const prev = S.photoAssign[ref];
       if (prev && prev !== who) notify({ name: prev }, "📷 담당이 바뀌어 사진 부탁이 취소됐어요: " + n, "사진");
       S.photoAssign[ref] = who;
-      notify({ name: who }, "📷 사진 부탁: " + n + " (홈 화면에서 바로 찍을 수 있어요)", "사진");
+      notify({ name: who }, "📷 사진 부탁: " + n + " (TBM 화면 오늘 찍을 사진 칸에서 바로 찍을 수 있어요)", "사진");
       sheet = null;
       persist();
       toast(who + "님에게 부탁했어요", true);
@@ -13506,6 +13710,7 @@ document.addEventListener("click", (e) => {
       printHTML("사진 대지", "<h1>위험 신고·조치 사진 대지</h1><table><tr><th>No</th><th>현장 · 내용</th><th>개선 전</th><th>개선 후</th><th>조치 내용</th></tr>".concat(L.map((i, n) => "<tr><td>".concat(n + 1, "</td><td>").concat(esc(siteName(i.site)), "<br>").concat(esc(i.text || "작업중지"), "<br><small>").concat(dstr(i.ts), " · ").concat(esc(i.loc || ""), '</small></td><td style="width:200px;height:120px">').concat(i.photo ? '<img src="'.concat(i.photo, '">') : "(사진 없음)", '</td><td style="width:200px">').concat(i.donePhoto ? '<img src="'.concat(i.donePhoto, '">') : "(사진 없음)", "</td><td>").concat(esc(i.act || "조치 중"), "</td></tr>")).join(""), "</table>"));
     }
   };
+  if (homeView && sess && !["goHome", "brandOpen", "demoGuide", "closeSheet"].includes(a)) homeView = false;
   if (H[a]) H[a]();
 });
 PAGES.raQuick = function() {
@@ -13873,9 +14078,16 @@ function contractAutoCard(sid) {
 }
 function workDaysOf(name, ym) {
   const set = /* @__PURE__ */ new Set();
+  Object.values(S.tbm).forEach((t) => {
+    if (!Array.isArray(t.crew) || !t.crew.includes(name) || !t.date || t.date.slice(0, 7) !== ym) return;
+    const u = (t.unsig || {})[name];
+    if (u && u.r === "미출근") return;
+    set.add(t.date);
+  });
   Object.values(S.acks).forEach((a) => {
     if (a.type !== "tbm" || a.name !== name) return;
     const t = S.tbm[a.target];
+    if (t && Array.isArray(t.crew)) return;
     const d = t ? t.date : dstr(a.ts);
     if (d && d.slice(0, 7) === ym) set.add(d);
   });
@@ -14363,7 +14575,7 @@ function raSubmitCheck(r) {
   const na = r.rows.filter((x) => !x.src && !x.a).length;
   if (na) out.push("조치 완료가 안 된 항목 " + na + "건이 있어요");
   const pw = (r.partWorkers || []).length;
-  if ((r.type === "수시" || r.type === "최초" || raLine(r).some((x) => posNorm(x) === "근로자")) && pw < 2) out.push("실제 작업 근로자 2명 이상을 참여자로 골라 주세요");
+  if ((r.type === "수시" || r.type === "최초" || raLine(r).some((x) => posNorm(x) === "근로자")) && pw < raMinW(r)) out.push("실제 작업 근로자 " + raMinW(r) + "명 이상을 참여자로 골라 주세요 (해당 작업 인원이 1명이면 1명)");
   const el3 = raEligible(r);
   const noR = (r.partWorkers || []).filter((n) => !el3.includes(n) && !(r.pwReason || {})[n]);
   if (noR.length) out.push(noR.join(", ") + ": 이 작업 근로자가 아니에요. 사유를 적어 주세요");
@@ -14741,7 +14953,7 @@ function duty3Detail() {
   Object.values(S.sites).filter((x) => x.open).forEach((st) => {
     const L = rasOf(st.id).filter((r) => raEffective(r) && r.type !== "상시");
     if (!L.some((r) => r.type === "최초")) out.push(st.n + ": 유효한 최초 위험성평가 없음");
-    if (!L.some((r) => r.ts >= hs && (r.partWorkers || []).length >= 2 && (r.partWorkers || []).every((n) => (r.wOk || {})[n]))) out.push(st.n + ": 이번 반기에 근로자 확인(2명 이상)을 마친 위험성평가 없음");
+    if (!L.some((r) => r.ts >= hs && (r.partWorkers || []).length >= raMinW(r) && (r.partWorkers || []).every((n) => (r.wOk || {})[n]))) out.push(st.n + ": 이번 반기에 근로자 확인을 마친 위험성평가 없음");
     const un = L.reduce((a, r) => a + r.rows.filter((x) => gradeOf(x.f, x.s) === 3 && !raRowA(x)).length, 0);
     if (un) out.push(st.n + ": ★★★ 위험 " + un + "건 조치 미완료");
   });
@@ -16144,7 +16356,7 @@ function raCardSheet() {
       const lo = R2.filter((x) => !x.src && gradeOf(x.f, x.s) < 3), hi = R2.filter((x) => !x.src && gradeOf(x.f, x.s) === 3), sr = R2.filter((x) => x.src), vo = R2.filter((x) => x.voice);
       const ph = (R2.find((x) => x.ph) || {}).ph;
       return '<tr class="click" data-act="rcJumpG" data-g="'.concat(gi, '"><td>').concat(esc(g2.step), "</td><td>").concat(ph ? '<img src="'.concat(ph, '" alt="" style="width:48px;height:36px;object-fit:cover;border-radius:4px">') : "⚠ 없음", "</td><td>").concat(lo.filter(raRowDone).length, "/").concat(lo.length).concat((lo.find((x) => x.read) || {}).read ? '<div class="small muted">'.concat(esc(rcReadTxt(lo.find((x) => x.read).read, lo.length)), "</div>") : "", "</td><td>").concat(hi.length ? hi.filter(raRowDone).length + "/" + hi.length : "-", "</td><td>").concat(sr.length ? sr.filter(raRowDone).length + "/" + sr.length : "-", "</td><td>").concat(vo.length ? vo.filter((x) => x.voiceOk).length + "/" + vo.length + " 확인" : "-", "</td></tr>");
-    }).join(""), '</tbody></table></div>\n   <label class="ck"><input type="checkbox" id="rcReview" ').concat(pick.rcReview === r.id ? "checked" : "", '><span>단계별 사진과 ★★★ 개별 확인 내역을 검토했어요</span></label></div>\n  <div class="card"><h3>참여 근로자 (2명 이상)</h3><div class="muted small">상신하면 각자 휴대폰으로 확인 요청이 가요.</div><div class="chips">').concat(el2.map((n) => '<button class="chip '.concat((r.partWorkers || []).includes(n) ? "on" : "", '" data-act="raPW" data-n="').concat(esc(n), '">').concat(esc(n), "</button>")).join("") || '<span class="muted">연결된 TBM·팀이 없어요</span>', '</div>\n  <details><summary class="muted small">다른 근로자 추가 (사유 필요)</summary><div class="chips">').concat(others.map((n) => '<button class="chip '.concat((r.partWorkers || []).includes(n) ? "on" : "", '" data-act="raPW" data-n="').concat(esc(n), '" data-other="1">').concat(esc(n), "</button>")).join(""), '</div></details></div>\n  <div class="card"><label class="f">현장 의견 (선택)<textarea id="rcOp" placeholder="말로 입력해도 돼요">').concat(esc(r.opinion || ""), "</textarea></label>").concat(micBtn("rcOp"), "</div>\n  ").concat((() => {
+    }).join(""), '</tbody></table></div>\n   <label class="ck"><input type="checkbox" id="rcReview" ').concat(pick.rcReview === r.id ? "checked" : "", '><span>단계별 사진과 ★★★ 개별 확인 내역을 검토했어요</span></label></div>\n  <div class="card"><h3>참여 근로자 (2명 이상 · 1인 작업은 1명)</h3><div class="muted small">상신하면 각자 휴대폰으로 확인 요청이 가요.</div><div class="chips">').concat(el2.map((n) => '<button class="chip '.concat((r.partWorkers || []).includes(n) ? "on" : "", '" data-act="raPW" data-n="').concat(esc(n), '">').concat(esc(n), "</button>")).join("") || '<span class="muted">연결된 TBM·팀이 없어요</span>', '</div>\n  <details><summary class="muted small">다른 근로자 추가 (사유 필요)</summary><div class="chips">').concat(others.map((n) => '<button class="chip '.concat((r.partWorkers || []).includes(n) ? "on" : "", '" data-act="raPW" data-n="').concat(esc(n), '" data-other="1">').concat(esc(n), "</button>")).join(""), '</div></details></div>\n  <div class="card"><label class="f">현장 의견 (선택)<textarea id="rcOp" placeholder="말로 입력해도 돼요">').concat(esc(r.opinion || ""), "</textarea></label>").concat(micBtn("rcOp"), "</div>\n  ").concat((() => {
       const c = raSubmitCheck(r).filter((t) => !/사진|조치|확인/.test(t) || /신고|작업중지/.test(t));
       return c.length ? '<div class="note">상신 전에 필요한 것<br>'.concat(c.map(esc).join("<br>"), "</div>") : "";
     })(), '<button class="pri wide rcbig" style="text-align:center" data-act="rcSubmit" ').concat(miss.length ? 'disabled data-why="위에 나온 상신 전에 필요한 것을 먼저 채워 주세요"' : "", ">결재 상신 (").concat(esc(raLine(r).join(" → ")), ')</button><button class="wide" data-act="rcGo" data-d="-1">◀ 이전 단계</button>');
@@ -16301,12 +16513,16 @@ function pinFail(w) {
   persist();
 }
 const teamIdByName = (sid, n) => (Object.values(S.teams).find((t) => t.site === sid && t.name === n) || {}).id;
+function raMinW(r) {
+  return Math.min(2, Math.max(1, raEligible(r).length));
+}
 function raEligible(r) {
   const out = /* @__PURE__ */ new Set();
   const day = dstr(r.ts);
   const T = Object.values(S.tbm).filter((t) => t.site === r.site && (r.chgKey && t.chg && t.chg.key === r.chgKey || (t.date === day || t.date === today()) && (t.steps || []).some((st) => raCoversStep(r, st))));
   T.forEach((t) => {
     acksOf("tbm", t.id).forEach((a) => out.add(a.name));
+    if (Array.isArray(t.crew)) t.crew.forEach((n) => out.add(n));
     const tid = teamIdByName(r.site, t.team);
     if (tid) workersOf(r.site).filter((w) => w.team === tid).forEach((w) => out.add(w.name));
   });
@@ -16581,7 +16797,7 @@ const EVSEC = [
     return [d.no, d.title, st, evStr(dutyAuto(d))];
   })) },
   { k: "ra", t: "위험성평가", html: () => evTbl(["구분", "현장", "공종", "작업부위", "작성일", "항목 수", "★★★", "결재 상태"], evRas().map((r) => [r.type, siteName(r.site), r.g, r.part || "", dstr(r.ts), r.rows.length, r.rows.filter((x) => gradeOf(x.f, x.s) === 3).length, raStatus(r)])) + '<p style="font-size:10px">※ 평가표 원본(항목별 빈도·강도·대책·사진)은 위험성평가 화면에서 개별 출력</p>' },
-  { k: "tbm", t: "TBM(작업 전 안전점검회의) 실시 현황", html: () => evTbl(["일자", "현장", "작업", "서명 인원", "상태"], evTbms().map((t) => [t.date, siteName(t.site), t.steps.map((c) => (LIB[c] || {}).n).join(", "), acksOf("tbm", t.id).length + "/" + workersOf(t.site).length, t.status])) },
+  { k: "tbm", t: "TBM(작업 전 안전점검회의) 실시 현황", html: () => evTbl(["일자", "현장", "작업", "서명 인원", "상태"], evTbms().map((t) => [t.date, siteName(t.site), t.steps.map((c) => (LIB[c] || {}).n).join(", "), acksOf("tbm", t.id).length + "/" + tbmCrew(t).length, t.status])) },
   { k: "edu", t: "안전보건교육 실시 현황", html: () => evTbl(["일자", "현장", "구분", "시간", "강사", "서명 인원", "상태"], evEdus().map((e) => [e.date, siteName(e.site), e.type, e.hours + "시간", e.teacher, acksOf("edu", e.id).length + "/" + workersOf(e.site).length, e.status])) },
   { k: "checks", t: "경영진·임원 안전점검", hq: 1, html: () => evTbl(["일시", "현장", "점검자", "불량", "의견"], evChecks().map((c) => [dt(c.ts), siteName(c.site), c.by, Object.values(c.res).filter((v) => v === "불량").length + "건", c.note || ""])) },
   { k: "stops", t: EVDOC.stops.t, html: () => evTbl(EVDOC.stops.h, EVDOC.stops.rows()) },
