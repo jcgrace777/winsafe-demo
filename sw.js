@@ -1,5 +1,5 @@
-// WIN SAFE v12.15.8 서비스 워커 (기능을 바꾸면 APP_VERSION과 이 캐시 이름을 함께 올립니다)
-const CACHE = 'winsafe-v103';
+// WIN SAFE v12.15.9 서비스 워커 (기능을 바꾸면 APP_VERSION과 이 캐시 이름을 함께 올립니다)
+const CACHE = 'winsafe-v104';
 const ASSETS = [
   './',
   './index.html',
