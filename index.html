@@ -1876,7 +1876,7 @@ const REQ10 = [["위험성평가 (근로자 참여 레벨업)", "회사 평가�
 const LEGACY = [["게시판", "☰ 게시판 → 안전보건 공지사항", "lib"], ["TBM (작성/진행중/종료)", "☰ TBM → TBM 탭 안 3칸", "tbm"], ["안전보건교육일지 (점검일지/정기교육/종료)", "☰ 안전보건교육일지", "edu"], ["근로계약서 (관리/일괄등록/노임기준 비교)", "☰ 근로계약서", "contracts"], ["작업관리 (팀/현장)", "☰ 작업관리", "work"], ["회원 (근로자/현장별/가입대기)", "☰ 회원", "members"], ["알림관리 (기기/푸시/알림톡)", "☰ 알림 관리", "notiflog"]];
 const REQ123 = [["메뉴 재정렬", "☰ 전체 메뉴를 큰 타일·검색으로 재정렬", "menu"], ["팀 관리", "작업관리에서 팀 추가·수정·근로자 배정", "work"], ["알림 3종", "회원별 기기 · 앱 푸시 · 알림톡 내역", "notiflog"], ["중처법 10개 항목", "시행령 제4·5조 10개 의무 점검·증빙", "duty"], ["위험성평가 사진", "평가표에 실시·TBM 전파 사진 첨부", "ra"], ["칭찬 화면", "완료 시 축하 카드·포인트·등급 표시", "home"], ["전자근로계약(필수 9항목·교부·본인 확인·판 관리·3년 보관)", "서명 기록·문서번호·교부·판(v2…)·종료 후 3년 보관·파기 검토·열람 기록", "contracts"], ["작업중지 오남용 방지·실명 신고(익명 삭제·상황 선택·관리자 판정·점수 조정)", "익명 삭제, 홈 1.5초 꾹 → 상황 칩 즉시 요청, 관리자 급박 판정, 요청 0점·판정 시 점수", "home"], ["건강검진 수검 관리", "수검 요청·확인서(결과 제외)·현황 타일·근로자 알림", "health"], ["중간관리자 동기부여(업무 부담 완화·성취감·인정)", "근로자 고마워요 · 대표 응원 · 성장 현장 배지 · 관리자 칭찬(누적 건수)", "home"], ["최고관리자 구성(대표이사=CSO, 안전보건실장)·결재 라인 설정", "최고관리자 2명·역할별 탭·결재 라인 끝 통일·☰ 설정에서 단계·직책 편집", "settings"]];
 const CHEER_PRESETS = ["수고 많으십니다", "빠른 조치 감사합니다", "현장 안전 최고입니다"];
-const APP_VERSION = "v12.15.5";
+const APP_VERSION = "v12.15.6";
 (() => {
   const el = document.getElementById("appVer");
   if (el) el.textContent = "시연판 " + APP_VERSION;
@@ -2481,14 +2481,13 @@ let sess = (() => {
     if (cover) history.replaceState(null, "", location.pathname + location.search.replace(/([?&])cover(=[^&]*)?&?/, "$1").replace(/[?&]$/, "") + location.hash);
   } catch (e) {
   }
-  const ok = !!(s0 && !cover && sessTabOk() && s0.at && Date.now() - s0.at < SESS_TTL);
-  if (s0 && !ok) {
+  if (s0) {
     try {
       localStorage.setItem(SKEY, "null");
     } catch (e) {
     }
   }
-  return ok ? s0 : null;
+  return null;
 })();
 let tab = null, page = null, sheet = null, pick = {}, F = {};
 document.addEventListener("visibilitychange", () => {
@@ -3784,9 +3783,9 @@ function dpFindText(box, txt) {
 }
 async function dpSettle(el) {
   let p = null;
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 24; i++) {
     const r = dpRect(el);
-    if (r && p && Math.abs(r.top - p.top) < 1.5 && Math.abs(r.left - p.left) < 1.5) return r;
+    if (i >= 3 && r && p && Math.abs(r.top - p.top) < 1.5 && Math.abs(r.left - p.left) < 1.5) return r;
     p = r;
     await dpReal(DP.ff ? 5 : 40);
   }
@@ -3842,6 +3841,17 @@ async function dpShow(el, block) {
   }
   await dpSettle(el);
 }
+function dpHidden(el, r) {
+  try {
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return false;
+    const L = document.elementsFromPoint(x, y);
+    const t = L.find((e) => !(e.classList && (e.classList.contains("dpBox") || e.classList.contains("pvTap"))) && !/^(pv|dp)/.test(e.id || "") && !(e.closest && e.closest("#pvCap,#pvCard,#dpCtl,#pvMic")));
+    return !!t && t !== el && !el.contains(t) && !t.contains(el);
+  } catch (e) {
+    return false;
+  }
+}
 function dpMark(el, ms) {
   if (DP.ff || !el) return;
   if (el.tagName === "INPUT" && /checkbox|radio/.test(el.type)) {
@@ -3851,18 +3861,24 @@ function dpMark(el, ms) {
   if (!dpRect(el)) return;
   const r0 = dpRect(el);
   dpTrace({ i: DP.i, t: +((dpNow() - (DP.sceneT0 || 0)) / 1e3).toFixed(2), a: el.getAttribute("data-act") || el.id || el.className || el.tagName, x: Math.round(r0.left + r0.width / 2), y: Math.round(r0.top + r0.height / 2), w: Math.round(r0.width), h: Math.round(r0.height), vis: r0.top >= 0 && r0.bottom <= innerHeight && r0.left >= 0 && r0.right <= innerWidth, mark: 1 });
+  document.querySelectorAll(".dpBox").forEach((x) => x.remove());
   const b = document.createElement("div");
   b.className = "dpBox";
   document.body.appendChild(b);
   const g = DP.gen, end = dpNow() + (ms || 1200);
   (function f() {
     if (!b.isConnected) return;
-    const r = el.isConnected ? dpRect(el) : null;
+    if (!el.isConnected) {
+      b.remove();
+      return;
+    }
+    const r = dpRect(el);
     if (!r || DP.gen !== g || !DP.on || dpNow() > end) {
       b.classList.add("out");
       setTimeout(() => b.remove(), 200);
       return;
     }
+    b.style.visibility = dpHidden(el, r) ? "hidden" : "";
     const pd = r.width < 60 || r.height < 30 ? 6 : 4;
     b.style.left = r.left - pd + "px";
     b.style.top = r.top - pd + "px";
@@ -4289,7 +4305,7 @@ const DP_SC = [
       if (b) b.click();
     }
     await at(6.6);
-    const hn = dpQ(".banner.warnb") || dpQ(".note");
+    const hn = [...document.querySelectorAll(".banner.warnb")].find((b) => /수시 위험성평가/.test(b.textContent)) || dpQ(".note");
     if (hn) {
       await dpShow(hn);
       dpMark(hn, 2600);
@@ -5398,7 +5414,7 @@ function vLogin() {
   if (!splashDone) return vSplash();
   const r = pick.role || "worker";
   const sites = Object.values(S.sites).filter((s) => s.open);
-  return '<div class="lgpage"><div class="lgtop"><button class="ghost" data-act="toSplash">← 첫 화면</button>'.concat(bLockup(22), '</div><div class="card bmission"><h2>').concat(bMissionQ(), '</h2><div class="sub">').concat(esc(BRAND.missionSub), '</div>\n <div class="list brole">').concat(BRAND.roles.map(([k, n, m, ic]) => '<button class="role '.concat(k === r ? "on" : "", '" data-act="pickRole" data-r="').concat(k, '"><span class="ic">').concat(bIco(ic, 30), "</span><b>").concat(n, '</b><span class="muted">').concat(m, "</span></button>")).join(""), '</div>\n <div class="bpcrow"><div class="bact"><button class="role badm ').concat(r === "admin" ? "on" : "", '" data-act="pickRole" data-r="admin" title="').concat(esc(ROLES.admin.d), '"><span class="ic">').concat(bIco("gear", 20), '</span><b>앱 관리자</b></button><button class="role" data-act="demoGuide"><span class="ic">').concat(bIco("play", 20), '</span><b>데모 체험</b></button></div>\n <div class="lgform">').concat(r === "worker" ? '<label class="f">이름<select id="lgName">'.concat(Object.values(S.workers).filter((w) => !w.deleted).map((w) => '<option value="'.concat(esc(w.name), '">').concat(esc(w.name), " · ").concat(esc(w.role), "</option>")).join(""), "</select></label>") : r === "admin" ? '<label class="f">관리자 비밀번호<input id="lgPin" type="password" inputmode="numeric" autocomplete="off" placeholder="비밀번호"></label><div class="muted small">시연 비밀번호: 0000 · 실제 앱은 전산 담당자 계정과 2단계 인증으로 들어갑니다.</div>' : r === "mgr" || r === "pm" ? '<label class="f">이름<select id="lgName">'.concat(Object.values(S.managers).filter((m) => m.role === "mgr" && m.status === "승인" && r === "pm" === /PM/.test(m.pos || "")).map((m) => '<option value="'.concat(esc(m.name), '">').concat(esc(m.name), " · ").concat(esc(m.pos)).concat(m.rank ? " · " + esc(m.rank) : "", "</option>")).join(""), '</select></label><div class="muted small" style="grid-column:1/-1">현장은 로그인 후 앱 안에서 고릅니다 (담당 현장이 여러 곳이면 홈의 \'내 현장 한눈에\').</div>') : '<label class="f">이름<select id="lgName">'.concat(Object.values(S.managers).filter((m) => m.role === "exec" && m.status === "승인").map((m) => '<option value="'.concat(esc(m.name), '">').concat(esc(m.name), " · ").concat(esc(m.pos)).concat(m.rank ? " · " + esc(m.rank) : "", "</option>")).join(""), "</select></label>"), '\n <button class="pri wide" data-act="login">로그인</button></div></div>\n <div class="muted small" style="margin-top:10px;text-align:left">').concat(r === "admin" ? esc(ROLES.admin.d) + " · " : "", "실제 앱에서는 아이디로 로그인하면 권한이 정해지고, 근로자는 현장 QR로 바로 들어옵니다. 시연에서는 역할을 골라 들어갑니다. · WINSAFE 시연판 ").concat(APP_VERSION, '</div></div></div>\n <div class="card"><details class="demo" id="demoBox" ').concat(pick.demo ? "open" : "", '><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">시연 순서 (약 8분) 보기</summary><div class="list small">\n ').concat(["소장: TBM 작성 → 새 위험요인 확인 (없음·있음·판단 어려움) → 있음이면 수시 위험성평가로 연계 · 평가가 없으면 '평가 대기' (작업 시작 불가)", "소장: 수시평가 → 항목별 확인 · 사진 → 상신 → 근로자 2명 휴대폰 인증 확인 → 현장소장 결재 → TBM 자동 시작", "근로자: 위험성평가 결과(★★★) 확인 → 휴대폰 인증번호로 본인 확인 서명", "근로자: 작업중지 1.5초 꾹 · 다칠 뻔했어요 보고 · 참여 요청", "소장: 상시평가 (순회점검 사진 · 근로자 2명 참여 확인) → 본사 확인", "대표: 대시보드 새 지표 → 중처법 관리대장 → 증빙 묶음 PDF"].map((s, i) => '<div class="li"><span class="pill org">'.concat(i + 1, '</span><div class="t">').concat(s, "</div></div>")).join(""), '\n </div><div class="muted">역할은 헤더 ☰ 또는 근로자 \'내 정보\'에서 로그아웃해 바꿉니다. 데이터는 이 기기에만 저장되며 모두 예시입니다.</div></details></div>\n <button class="ghost wide" data-act="showPrivacy">개인정보 처리방침</button>');
+  return '<div class="lgpage"><div class="lgtop"><button class="ghost" data-act="toSplash">← 첫 화면</button>'.concat(bLockup(22), '</div><div class="card bmission"><h2>').concat(bMissionQ(), '</h2><div class="sub">').concat(esc(BRAND.missionSub), '</div>\n <div class="list brole">').concat(BRAND.roles.map(([k, n, m, ic]) => '<button class="role '.concat(k === r ? "on" : "", '" data-act="pickRole" data-r="').concat(k, '"><span class="ic">').concat(bIco(ic, 30), "</span><b>").concat(n, '</b><span class="muted">').concat(m, "</span></button>")).join(""), '</div>\n <div class="bpcrow"><div class="bact"><button class="role badm ').concat(r === "admin" ? "on" : "", '" data-act="pickRole" data-r="admin" title="').concat(esc(ROLES.admin.d), '"><span class="ic">').concat(bIco("gear", 20), '</span><b>앱 관리자</b></button><button class="role" data-act="demoGuide"><span class="ic">').concat(bIco("play", 20), '</span><b>데모 체험</b></button></div>\n <div class="lgform">').concat(r === "worker" ? '<label class="f">이름<select id="lgName">'.concat(Object.values(S.workers).filter((w) => !w.deleted).map((w) => '<option value="'.concat(esc(w.name), '">').concat(esc(w.name), " · ").concat(esc(w.role), "</option>")).join(""), "</select></label>") : r === "admin" ? '<label class="f">관리자 비밀번호<input id="lgPin" type="password" inputmode="numeric" autocomplete="off" placeholder="비밀번호"></label><div class="muted small">시연 비밀번호: 0000 · 실제 앱은 전산 담당자 계정과 2단계 인증으로 들어갑니다.</div>' : r === "mgr" || r === "pm" ? '<label class="f">이름<select id="lgName">'.concat(Object.values(S.managers).filter((m) => m.role === "mgr" && m.status === "승인" && r === "pm" === /PM/.test(m.pos || "")).map((m) => '<option value="'.concat(esc(m.name), '">').concat(esc(m.name), " · ").concat(esc(m.pos)).concat(m.rank ? " · " + esc(m.rank) : "", "</option>")).join(""), '</select></label><div class="muted small" style="grid-column:1/-1">현장은 로그인 후 앱 안에서 고릅니다 (담당 현장이 여러 곳이면 홈의 \'내 현장 한눈에\').</div>') : '<label class="f">이름<select id="lgName">'.concat(Object.values(S.managers).filter((m) => m.role === "exec" && m.status === "승인").map((m) => '<option value="'.concat(esc(m.name), '">').concat(esc(m.name), " · ").concat(esc(m.pos)).concat(m.rank ? " · " + esc(m.rank) : "", "</option>")).join(""), "</select></label>"), '\n <button class="pri wide" data-act="login">로그인</button></div></div>\n <div class="muted small" style="margin-top:10px;text-align:left">').concat(r === "admin" ? esc(ROLES.admin.d) + " · " : "", "실제 앱에서는 아이디로 로그인하면 권한이 정해지고, 근로자는 현장 QR로 바로 들어옵니다. 시연에서는 역할을 골라 들어갑니다. · WINSAFE 시연판 ").concat(APP_VERSION, '</div></div></div>\n <div class="card"><details class="demo" id="demoBox" ').concat(pick.demo ? "open" : "", '><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">시연 순서 보기</summary><div class="muted small" style="margin:4px 0 8px">\'데모 체험\'을 누르면 아래 순서 그대로 화면이 자동으로 진행됩니다. 발표 때 직접 시연할 때도 이 순서를 따라가면 됩니다.</div><div class="list small">\n ').concat([["현장소장", "로그인 → 홈 맨 위 '오늘 TBM 시작하기'"], ["현장소장", "현장 도착 확인(현장 번호) → 작업 전 확인 4가지 체크"], ["현장소장", "새 위험 확인 '있음' → 수시 위험성평가로 연결 · 작업 단계 고르면 위험요인 자동 불러오기(★★★) · Hold Point 확인"], ["현장소장", "TBM 시작(위험성평가 결과 공유) → 현장 점검: 부적합 항목만 사진"], ["근로자", "휴대폰으로 오늘 위험 확인 → ★★★ 위험을 하나씩 넘기며 확인 · 핵심어를 말해야 넘어감('다음'만으로는 안 됨) → 인증번호로 본인 확인 서명"], ["근로자", "위험 발견 → 작업중지 버튼 1.5초 꾹 → 위험 종류 선택 · 말로 입력 → 현장 전원 알림"], ["현장소장", "TBM 완료 · 수시 위험성평가는 감소대책 확인 후 따로 결재"], ["본사 PM", "원격 검토·결재 → 평가표 한눈에(결재 단계·★★★·참여 기록) → 평가표 PDF"], ["경영진", "전 현장의 오늘(작업중지·평가·조치 현황)을 한 화면으로"]].map(([w, t], i) => '<div class="li"><span class="pill org">'.concat(i + 1, '</span><div class="t"><b>').concat(w, "</b> · ").concat(t, "</div></div>")).join(""), '\n </div><div class="muted">역할은 헤더 ☰ 또는 근로자 \'내 정보\'에서 로그아웃해 바꿉니다. 데이터는 이 기기에만 저장되며 모두 예시입니다.</div></details></div>\n <button class="ghost wide" data-act="showPrivacy">개인정보 처리방침</button>');
 }
 function vJoin() {
   const sid = decodeURIComponent(location.hash.slice(6));
@@ -8115,8 +8131,14 @@ document.addEventListener("click", (e) => {
       page = null;
       sheet = null;
       tab = null;
+      splashDone = !!window.__noSplash;
       render();
+      try {
+        scrollTo(0, 0);
+      } catch (x) {
+      }
     },
+    /* 로그아웃하면 메인 커버로 */
     reset() {
       if (!ask("예시 데이터를 처음 상태로 되돌릴까요? (테스트한 내용이 지워집니다)")) return;
       seed();
