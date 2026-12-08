@@ -1876,7 +1876,7 @@ const REQ10 = [["위험성평가 (근로자 참여 레벨업)", "회사 평가�
 const LEGACY = [["게시판", "☰ 게시판 → 안전보건 공지사항", "lib"], ["TBM (작성/진행중/종료)", "☰ TBM → TBM 탭 안 3칸", "tbm"], ["안전보건교육일지 (점검일지/정기교육/종료)", "☰ 안전보건교육일지", "edu"], ["근로계약서 (관리/일괄등록/노임기준 비교)", "☰ 근로계약서", "contracts"], ["작업관리 (팀/현장)", "☰ 작업관리", "work"], ["회원 (근로자/현장별/가입대기)", "☰ 회원", "members"], ["알림관리 (기기/푸시/알림톡)", "☰ 알림 관리", "notiflog"]];
 const REQ123 = [["메뉴 재정렬", "☰ 전체 메뉴를 큰 타일·검색으로 재정렬", "menu"], ["팀 관리", "작업관리에서 팀 추가·수정·근로자 배정", "work"], ["알림 3종", "회원별 기기 · 앱 푸시 · 알림톡 내역", "notiflog"], ["중처법 10개 항목", "시행령 제4·5조 10개 의무 점검·증빙", "duty"], ["위험성평가 사진", "평가표에 실시·TBM 전파 사진 첨부", "ra"], ["칭찬 화면", "완료 시 축하 카드·포인트·등급 표시", "home"], ["전자근로계약(필수 9항목·교부·본인 확인·판 관리·3년 보관)", "서명 기록·문서번호·교부·판(v2…)·종료 후 3년 보관·파기 검토·열람 기록", "contracts"], ["작업중지 오남용 방지·실명 신고(익명 삭제·상황 선택·관리자 판정·점수 조정)", "익명 삭제, 홈 1.5초 꾹 → 상황 칩 즉시 요청, 관리자 급박 판정, 요청 0점·판정 시 점수", "home"], ["건강검진 수검 관리", "수검 요청·확인서(결과 제외)·현황 타일·근로자 알림", "health"], ["중간관리자 동기부여(업무 부담 완화·성취감·인정)", "근로자 고마워요 · 대표 응원 · 성장 현장 배지 · 관리자 칭찬(누적 건수)", "home"], ["최고관리자 구성(대표이사=CSO, 안전보건실장)·결재 라인 설정", "최고관리자 2명·역할별 탭·결재 라인 끝 통일·☰ 설정에서 단계·직책 편집", "settings"]];
 const CHEER_PRESETS = ["수고 많으십니다", "빠른 조치 감사합니다", "현장 안전 최고입니다"];
-const APP_VERSION = "v12.15.7";
+const APP_VERSION = "v12.15.8";
 (() => {
   const el = document.getElementById("appVer");
   if (el) el.textContent = "시연판 " + APP_VERSION;
@@ -3490,11 +3490,16 @@ function dpSleep(ms) {
 }
 function dpReal(ms) {
   const g = DP.gen;
-  return new Promise((res, rej) => setTimeout(() => {
-    if (!DP.on) return rej(DP_ABORT);
-    if (DP.gen !== g) return rej(DP_SEEK);
-    res();
-  }, ms));
+  return new Promise((res, rej) => {
+    (function w(d) {
+      setTimeout(() => {
+        if (!DP.on) return rej(DP_ABORT);
+        if (DP.gen !== g) return rej(DP_SEEK);
+        if (DP.pausedAt) return w(60);
+        res();
+      }, d);
+    })(ms);
+  });
 }
 function dpB64(b) {
   const s = atob(b), u = new Uint8Array(s.length);
@@ -3580,6 +3585,7 @@ function dpNarStop() {
   } catch (e) {
   }
   DP.narSrc = null;
+  DP.narK = null;
   try {
     const g = DP.bgmG.gain, t = DP.ac.currentTime;
     g.cancelScheduledValues(t);
@@ -3599,6 +3605,8 @@ function dpPlay(k) {
     s.connect(DP.narG);
     s.start(0);
     DP.narSrc = s;
+    DP.narAt = ac.currentTime;
+    DP.narK = k;
     const g = DP.bgmG.gain, t = ac.currentTime;
     g.cancelScheduledValues(t);
     g.setTargetAtTime(0.11, t, 0.06);
@@ -3781,11 +3789,11 @@ function dpFindText(box, txt) {
   });
   return best;
 }
-async function dpSettle(el) {
+async function dpSettle(el, sc) {
   let p = null;
   for (let i = 0; i < 24; i++) {
     const r = dpRect(el);
-    if (i >= 3 && r && p && Math.abs(r.top - p.top) < 1.5 && Math.abs(r.left - p.left) < 1.5) return r;
+    if (i >= (sc ? 3 : 1) && r && p && Math.abs(r.top - p.top) < 1.5 && Math.abs(r.left - p.left) < 1.5) return r;
     p = r;
     await dpReal(DP.ff ? 5 : 40);
   }
@@ -3829,7 +3837,9 @@ function dpVisible(el) {
 }
 async function dpShow(el, block) {
   if (!el) return;
+  let sc = false;
   if (!dpVisible(el)) {
+    sc = true;
     try {
       el.scrollIntoView({ block: block || "center", behavior: DP.ff ? "auto" : "smooth" });
     } catch (e) {
@@ -3839,15 +3849,36 @@ async function dpShow(el, block) {
       }
     }
   }
-  await dpSettle(el);
+  await dpSettle(el, sc);
+}
+function dpSig(el) {
+  try {
+    const a = [...el.attributes].filter((x) => /^(id|data-act|data-k|data-v|data-i|data-r|data-s|data-for|data-id)$/.test(x.name)).map((x) => "[" + x.name + '="' + CSS.escape(x.value) + '"]').join("");
+    const c = [...el.classList].filter((x) => !/^(on|h|out|sel)$/.test(x)).map((x) => "." + CSS.escape(x)).join("");
+    return { q: el.tagName.toLowerCase() + c + a, t: (el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 30), inSheet: !!(el.closest && el.closest("#sheet")) };
+  } catch (e) {
+    return null;
+  }
+}
+function dpRefind(g) {
+  if (!g) return null;
+  try {
+    const L = [...document.querySelectorAll(g.q)].filter((e) => !!(e.closest && e.closest("#sheet")) === g.inSheet);
+    return L.find((e) => (e.textContent || "").replace(/\s+/g, " ").trim().slice(0, 30) === g.t) || (L.length === 1 ? L[0] : null);
+  } catch (e) {
+    return null;
+  }
 }
 function dpHidden(el, r) {
   try {
     const x = r.left + r.width / 2, y = r.top + r.height / 2;
     if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return false;
     const L = document.elementsFromPoint(x, y);
-    const t = L.find((e) => !(e.classList && (e.classList.contains("dpBox") || e.classList.contains("pvTap"))) && !/^(pv|dp)/.test(e.id || "") && !(e.closest && e.closest("#pvCap,#pvCard,#dpCtl,#pvMic")));
-    return !!t && t !== el && !el.contains(t) && !t.contains(el);
+    const t = L.find((e) => !(e.classList && (e.classList.contains("dpBox") || e.classList.contains("pvTap"))) && !/^(pv|dp)/.test(e.id || "") && !(e.closest && e.closest("#pvCap,#pvCard,#dpCtl,#pvMic,#toast,#cheer,.toast")));
+    const sh = document.getElementById("sheet");
+    if (sh && sh.firstElementChild && !sh.contains(el)) return true;
+    if (!t || t === el || el.contains(t) || t.contains(el)) return false;
+    return !!(sh && sh.contains(t) && !sh.contains(el));
   } catch (e) {
     return false;
   }
@@ -3860,17 +3891,22 @@ function dpMark(el, ms) {
   }
   if (!dpRect(el)) return;
   const r0 = dpRect(el);
-  dpTrace({ i: DP.i, t: +((dpNow() - (DP.sceneT0 || 0)) / 1e3).toFixed(2), a: el.getAttribute("data-act") || el.id || el.className || el.tagName, x: Math.round(r0.left + r0.width / 2), y: Math.round(r0.top + r0.height / 2), w: Math.round(r0.width), h: Math.round(r0.height), vis: r0.top >= 0 && r0.bottom <= innerHeight && r0.left >= 0 && r0.right <= innerWidth, mark: 1 });
+  dpTrace({ i: DP.i, t: +(DP.sceneTime ? DP.sceneTime() : (dpNow() - (DP.sceneT0 || 0)) / 1e3).toFixed(2), a: el.getAttribute("data-act") || el.id || el.className || el.tagName, x: Math.round(r0.left + r0.width / 2), y: Math.round(r0.top + r0.height / 2), w: Math.round(r0.width), h: Math.round(r0.height), vis: r0.top >= 0 && r0.bottom <= innerHeight && r0.left >= 0 && r0.right <= innerWidth, mark: 1 });
   document.querySelectorAll(".dpBox").forEach((x) => x.remove());
   const b = document.createElement("div");
   b.className = "dpBox";
   document.body.appendChild(b);
   const g = DP.gen, end = dpNow() + (ms || 1200);
+  const sig = dpSig(el);
   (function f() {
     if (!b.isConnected) return;
     if (!el.isConnected) {
-      b.remove();
-      return;
+      const n = dpRefind(sig);
+      if (n) el = n;
+      else {
+        b.remove();
+        return;
+      }
     }
     const r = dpRect(el);
     if (!r || DP.gen !== g || !DP.on || dpNow() > end) {
@@ -4012,9 +4048,13 @@ function dpSpeak(text) {
   m.innerHTML = "<small>🗣 근로자가 말함</small>“" + esc(text) + "”";
   m.style.display = "block";
   const g = DP.gen;
-  setTimeout(() => {
-    if (DP.gen === g) m.style.display = "none";
-  }, 2600);
+  (function hide() {
+    setTimeout(() => {
+      if (DP.gen !== g) return;
+      if (DP.pausedAt) return hide();
+      m.style.display = "none";
+    }, 2600);
+  })();
 }
 function dpPtr(el, type) {
   let e;
@@ -4052,13 +4092,39 @@ async function dpHold(sel) {
       await dpSleep(450);
       f.classList.add("on");
     }
-    dpPtr(el, "pointerdown");
-    const step = (STOP_HOLD_MS + 60) / 3;
-    for (const t of ["0.5초", "1.0초", "1.5초 ✓"]) {
-      await dpReal(step);
-      if (c) c.textContent = t;
+    const STEP = (STOP_HOLD_MS + 60) / 3, lab = ["0.5초", "1.0초", "1.5초 ✓"];
+    let done = false;
+    while (!done) {
+      const cur = () => dpQ(sel) || el;
+      dpPtr(cur(), "pointerdown");
+      let k = 0, cut = false;
+      while (k < 3) {
+        const t0 = performance.now();
+        while (performance.now() - t0 < STEP) {
+          await new Promise((r2) => setTimeout(r2, 25));
+          if (!DP.on) throw DP_ABORT;
+          if (DP.pausedAt) {
+            cut = true;
+            break;
+          }
+        }
+        if (cut) break;
+        k++;
+        if (c) c.textContent = lab[k - 1];
+      }
+      if (cut) {
+        dpPtr(cur(), "pointercancel");
+        if (c) c.textContent = "꾹 누르는 중…";
+        while (DP.pausedAt) {
+          await new Promise((r2) => setTimeout(r2, 60));
+          if (!DP.on) throw DP_ABORT;
+        }
+        await dpReal(200);
+        continue;
+      }
+      done = true;
     }
-    dpPtr(el, "pointerup");
+    dpPtr(dpQ(sel) || el, "pointerup");
     await dpReal(250);
     const gw = (typeof stopGhostUntil === "number" ? stopGhostUntil : 0) - performance.now() + 40;
     if (gw > 0) await dpReal(gw);
@@ -4081,7 +4147,10 @@ function dpFakeSR() {
       let i = 0;
       const me2 = this;
       const sp = () => Math.max(1, dpSpd());
+      const g0 = DP.gen;
       setTimeout(function tick() {
+        if (!DP.on || DP.gen !== g0) return;
+        if (DP.pausedAt) return setTimeout(tick, 80);
         i = Math.min(P.length, i + 2);
         const cur = P.slice(0, i).join("");
         const fin = i >= P.length;
@@ -4166,6 +4235,44 @@ async function dpWalk(slow) {
     } else return;
   }
 }
+function dpByText(sel, re) {
+  return [...document.querySelectorAll(sel)].find((e) => re.test(e.textContent || "")) || null;
+}
+function dpWsFast() {
+  const t = tbmOf(sess && sess.site);
+  if (!t) return;
+  try {
+    if (sheet && sheet.type === "voice") {
+      sheet = null;
+      VO.on = false;
+      render();
+    }
+  } catch (e) {
+  }
+  for (let k = 0; k < 25; k++) {
+    const c = wsCur(t).k;
+    if (c === "sign") break;
+    if (c === "quiz") {
+      const q = rwQuiz(tbmQuizR(t));
+      if (!q.ok) {
+        actClick("wsQuiz", { k: q.ans });
+        continue;
+      }
+    }
+    if (c === "rest") rcMarkRead("ws:" + t.id);
+    if (c === "focus") {
+      const w = wsCur(t);
+      actClick("wsKwPick", { i: w.i, k: wsKwOpts(t, w.i).ans });
+      continue;
+    }
+    actClick("wsNext");
+  }
+  document.querySelectorAll(".dpBox,.pvTap").forEach((e) => e.remove());
+  try {
+    window.scrollTo(0, 0);
+  } catch (e) {
+  }
+}
 function dpTid() {
   const t = tbmOf("A");
   return t && t.id;
@@ -4233,10 +4340,10 @@ const DP_SC = [
     window.scrollTo(0, 0);
   } },
   { k: "07:32 · 현장소장", c: ["홈 맨 위의 큰 버튼으로 TBM 시작", "오늘 할 일이 한 화면에 모여 있어요"], run: async (at) => {
-    await at(1);
-    await dpPoint(".tbmbig", 2600);
-    await at(3.9);
-    await dpTap(".tbmbig");
+    await at(0.6);
+    await dpPoint(".tbmbig", 3600);
+    await at(4.4);
+    await dpTap(".tbmbig", false, 450);
   } },
   { k: "07:33 · 현장 도착 확인", c: ["현장에 있는 사람이 작성합니다", "현장 번호로 도착을 확인 (대리 작성 방지)"], run: async (at) => {
     await at(0.2);
@@ -4247,13 +4354,14 @@ const DP_SC = [
   { k: "07:35 · 작업 전 확인", c: ["추락 방호망 · 안전 난간대 · 분전함 · 전선", "4가지를 눈으로 확인하고 체크"], run: async (at) => {
     await at(0.1);
     await dpGlide('input[data-act="tbPre"][data-i="0"]');
-    const T = [0.95, 1.95, 2.85, 3.55];
+    const T = [0.9, 1.8, 2.5, 3.1];
     for (let i = 0; i < 4; i++) {
       await at(T[i]);
-      await dpTap('input[data-act="tbPre"][data-i="' + i + '"]', true, 350);
+      await dpTap('input[data-act="tbPre"][data-i="' + i + '"]', true, 300);
     }
-    await at(5.6);
-    await dpTap('[data-act="tbStep"]');
+    await at(6.6);
+    const st = dpQ('[data-act="tbStep"]');
+    if (st) st.click();
   } },
   { k: "07:37 · 새 위험 확인", c: ["기존 평가에 없는 새 위험이 있나요?", "있음 → 수시 위험성평가로 연결"], run: async (at) => {
     await at(0.2);
@@ -4263,22 +4371,49 @@ const DP_SC = [
       await at(0.9);
       await dpPoint(q.parentElement, 2400);
     }
-    await at(3.9);
-    await dpTap('[data-act="tbChg"][data-v="yes"]', false, 500);
-    await at(5);
-    await dpTap('[data-act="tbChgKind"][data-k="새 위험요인"]', false, 400);
-    await at(5.7);
-    await dpType("#tbChgMemo", "강풍 예보 · 외부 자재 날림 우려", 45);
-    await at(7.4);
-    await dpType("#tbLoc", "101동 4층 데크", 35);
+    await at(3.4);
+    await dpTap('[data-act="tbChg"][data-v="yes"]', false, 400);
+    await at(4);
+    await dpTap('[data-act="tbChgKind"][data-k="새 위험요인"]', false, 300);
+    await at(4.5);
+    await dpType("#tbChgMemo", "강풍 예보 · 외부 자재 날림 우려", 38);
+    const lo = dpQ("#tbLoc");
+    if (lo && !lo.value) {
+      lo.value = "101동 4층 데크";
+      dpFire(lo, "input");
+      dpFire(lo, "change");
+      try {
+        tbKeep();
+      } catch (e) {
+      }
+    }
+    await at(6.1);
+    const nt = dpByText(".note", /이어받아/);
+    if (nt) {
+      await dpShow(nt);
+      dpMark(nt, 3200);
+    }
   } },
+  /* v12.15.8 '수시 위험성평가로 연결' 설명 때 해당 안내를 표시 */
   { k: "07:39 · 위험요인 자동 불러오기", c: ["작업 단계를 고르면 위험이 알아서 나옵니다", "★★★ 고위험은 오늘 꼭 다룰 항목으로"], run: async (at) => {
-    await dpGlide('[data-act="tbSel3"]');
-    await at(0.6);
-    await dpTap('[data-act="tbSel3"]');
-    await at(3.5);
+    await at(0.2);
+    const sc = dpQ('[data-act="tbStep"].on') || dpQ('[data-act="tbStep"].pri') || dpQ('[data-act="tbStep"]');
+    if (sc) {
+      await dpShow(sc);
+      dpMark(sc, 1500);
+    }
+    await at(1.8);
+    const fr = dpQ('input[data-act="tbSel"]');
+    const lst = fr && (fr.closest(".list") || fr.closest(".card"));
+    if (lst) {
+      await dpShow(fr);
+      dpMark(lst.querySelector("label") || fr, 1600);
+    }
+    await at(3.7);
+    await dpTap('[data-act="tbSel3"]', false, 400);
+    await at(5.2);
     const k1 = pick.tb ? (tbCands("A", pick.tb).filter((c) => !c.lock && !pick.tb.sel[c.key])[0] || {}).key : null;
-    if (k1) await dpTap('input[data-act="tbSel"][data-k="' + k1 + '"]', true);
+    if (k1) await dpTap('input[data-act="tbSel"][data-k="' + k1 + '"]', true, 350);
   } },
   { k: "07:41 · Hold Point", c: ["양중·크레인 등 멈춰서 확인할 지점", ""], skip: () => !dpQ('input[data-act="tbHold"]'), run: async (at) => {
     const hs = [...document.querySelectorAll('input[data-act="tbHold"]')].map((e) => e.getAttribute("data-k"));
@@ -4309,26 +4444,38 @@ const DP_SC = [
       const b = dpQ('[data-act="startTbm"]');
       if (b) b.click();
     }
-    await at(6.6);
+    await at(4);
+    const ms = dpByText(".card h3", /대책 이행 확인/);
+    if (ms) {
+      const hd = ms.closest(".row") || ms;
+      await dpShow(hd);
+      dpMark(hd, 1900);
+    }
+    await at(6.3);
     const hn = [...document.querySelectorAll(".banner.warnb")].find((b) => /수시 위험성평가/.test(b.textContent)) || dpQ(".note");
     if (hn) {
       await dpShow(hn);
-      dpMark(hn, 2600);
+      dpMark(hn, 5400);
     }
   } },
+  /* v12.15.7 '새 위험은 수시 위험성평가로' 설명이 끝날 때까지 표시 */
   { k: "07:45 · 현장 점검", c: ["문제 있는 항목만 사진 한 장", "부적합만 사진 · 나머지는 체크로 끝"], run: async (at) => {
     const tid = dpTid();
     const k0 = tid ? tbmRowsW(S.tbm[tid]).rows[0].key : null;
-    await at(0.1);
-    await dpTap('[data-act="tbChkAll"][data-s="am"]', false, 400);
     if (k0) {
-      await at(1);
-      await dpTap('[data-act="tbNc"][data-k="' + k0 + '"]');
-      await at(2.5);
+      await at(0.3);
+      await dpTap('[data-act="tbNc"][data-k="' + k0 + '"]', false, 450);
+      await at(1.7);
       dpPhoto('input[data-tbnc="' + k0 + '"]');
-      await at(3.3);
-      await dpGlide('input[data-tbnc="' + k0 + '"]');
+      await at(2.3);
+      const ph = dpQ('input[data-tbnc="' + k0 + '"]');
+      if (ph) {
+        await dpShow(ph);
+        dpMark(ph.closest("label") || ph, 1100);
+      }
     }
+    await at(3.6);
+    await dpTap('[data-act="tbChkAll"][data-s="am"]', false, 400);
   } },
   { k: "07:50 · 근로자 박근로(예시)", c: ["휴대폰으로 오늘의 위험 확인", ""], pre: dpToLogin, run: async (at) => {
     await at(0.3);
@@ -4390,10 +4537,14 @@ const DP_SC = [
       await dpTap('[data-act="vcListen"]', false, 350);
       await at(2.75);
       await dpTap('[data-act="vcDraftGo"]', false, 350);
-      await at(4);
-      await dpWalk(260);
+      await at(4.6);
+      const rs = dpQ("#vcBar .vcbar");
+      if (rs) dpMark(rs, 2600);
+      await at(7.6);
+      dpWsFast();
     }
   },
+  /* v12.15.8 나머지 단계는 다음 장면(서명) 전에 조용히 진행 — 서명 설명과 화면이 맞게 */
   { k: "07:54 · 확인 서명", top: 1, c: ["인증번호로 본인 확인 서명", ""], run: async (at) => {
     await dpWalk(300);
     await at(0.1);
@@ -4532,9 +4683,9 @@ const DP_SC = [
   } },
   { k: "10:21 · 말로 입력", top: 1, c: ["글쓰기가 어려워도 말하면 글로", "🎤 말로 입력 → 말하기 → 확인"], skip: () => !dpQ('[data-act="dict"][data-for="shText"]'), run: async (at) => {
     await dpGlide("#shText");
-    await at(1.9);
-    await dpPoint('[data-act="dict"][data-for="shText"]', 900);
-    await at(2.4);
+    await at(2.5);
+    await dpPoint('[data-act="dict"][data-for="shText"]', 800);
+    await at(3);
     dpSpeak("5층 외부 비계 쪽 강풍으로 자재가 날릴 것 같아요");
     await dpTap('[data-act="dict"][data-for="shText"]', false, 300);
     await at(4.4);
@@ -4545,6 +4696,12 @@ const DP_SC = [
   { k: "10:22 · 현장 전원 알림", top: 1, c: ["소장과 같은 현장 모두에게 즉시", "누가 확인했는지도 기록돼요"], run: async (at) => {
     await at(0.1);
     if (dpQ('[data-act="stopDetail"]')) await dpTap('[data-act="stopDetail"]', false, 500);
+    await at(3.2);
+    const lg = dpQ("#sheet .log");
+    if (lg) {
+      await dpShow(lg);
+      dpMark(lg, 2600);
+    }
   } },
   { k: "11:00 · 현장소장", c: ["TBM 완료 · 수시 위험성평가는 따로 결재", "감소대책 확인 후 결재"], pre: dpToLogin, run: async (at) => {
     await at(0.2);
@@ -4588,20 +4745,20 @@ const DP_SC = [
   { k: "14:02 · 평가표 한눈에", c: ["결재 단계 · ★★★ 위험 · 참여 기록", ""], skip: () => !dpRid(), run: async (at) => {
     sheet = { type: "ra", id: dpRid() };
     render();
-    await at(0.3);
+    await at(0.5);
     const h = dpQ("#sheet .rvhead");
     if (h) {
       await dpShow(h);
-      dpMark(h, 900);
+      dpMark(h, 1500);
     }
-    await at(1);
+    await at(2);
     const tl = dpQ("#sheet .rvtiles");
     if (tl) {
       await dpShow(tl);
-      dpMark(tl, 900);
+      dpMark(tl, 2e3);
     }
-    await at(2);
-    await dpTap('[data-act="raNext"]');
+    await at(4.4);
+    await dpTap('[data-act="raNext"]', false, 450);
   } },
   /* v12.15.7 설명 순서대로: 결재 단계 → ★★★·참여 기록 → 결재 */
   { k: "14:03 · 평가표 PDF", c: ["서명 · 승인 · 사진 · 의견이 자동으로", "다시 입력할 필요가 없어요"], skip: () => !dpRid(), run: async (at) => {
@@ -4741,12 +4898,20 @@ async function dpScene(i) {
   DP.sceneT0 = t0;
   dpPlay(sc.k);
   dpCtlUpd();
-  const at = (s) => {
-    const w = t0 + s * 1e3 - dpNow();
-    return w > 0 ? dpSleep(w) : Promise.resolve();
-  };
+  const ac = DP.ac, useA = () => !DP.ff && dpSpd() === 1 && ac && DP.narSrc && DP.narK === sc.k && ac.state === "running";
+  const st = () => useA() ? ac.currentTime - DP.narAt : (dpNow() - t0) / 1e3;
+  DP.sceneTime = st;
+  const at = (s) => new Promise((res, rej) => {
+    (function chk2() {
+      if (!DP.on) return rej(DP_ABORT);
+      if (DP.gen !== g) return rej(DP_SEEK);
+      const r = s - st();
+      if (r <= 0 && !DP.pausedAt) return res();
+      setTimeout(chk2, Math.min(60, Math.max(8, (r > 0 ? r : 0.06) * 1e3 / dpSpd())));
+    })();
+  });
   await sc.run(at);
-  dpTrace({ i, end: +((dpNow() - t0) / 1e3).toFixed(2), dur: +dpDur(i).toFixed(2) });
+  dpTrace({ i, end: +st().toFixed(2), dur: +dpDur(i).toFixed(2) });
   await at(dpDur(i));
 }
 async function dpLoop() {
@@ -4866,7 +5031,7 @@ function dpCtlUpd() {
   const r = document.getElementById("dpRange"), tm = document.getElementById("dpTime");
   if (!r || DP.drag) return;
   const i = DP.i || 0;
-  const within = DP.ff ? 0 : Math.min(dpDur(i), Math.max(0, (dpNow() - (DP.sceneT0 || 0)) / 1e3));
+  const within = DP.ff ? 0 : Math.min(dpDur(i), Math.max(0, DP.sceneTime ? DP.sceneTime() : (dpNow() - (DP.sceneT0 || 0)) / 1e3));
   const t = DP.target != null ? dpStartAt(DP.target) : dpStartAt(i) + within;
   r.value = Math.round(t * 10);
   if (tm) tm.textContent = dpFmt(t) + " / " + dpFmt(dpTotal());
