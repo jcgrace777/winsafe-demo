@@ -397,7 +397,7 @@ body.big #app,body.big #sheet{zoom:1.18}
 .kwhi{background:#FFE3D1;color:#B83E00;border-radius:4px;padding:0 3px}.kwchip{margin:10px 0 4px;padding:9px 12px;border-radius:10px;background:#FFF4EC;border:1px dashed #FF9A5C;font-size:15px;line-height:1.45}
 
 /* v12.9.4 PC 첫 화면: 영상 오프닝처럼 스카이라인이 화면 가득, 왼쪽 브랜드·핵심가치, 오른쪽 로그인 카드 (휴대폰은 기존 순서 그대로) */
-.lhero{display:flex;flex-direction:column}.lh-l,.lh-r{display:contents}
+.lhcopy{display:none}.lhero{display:flex;flex-direction:column}.lh-l,.lh-r{display:contents}
 .lhero .bcover{order:1}.lhero .bgoal{order:2}.lhero .bmission{order:3}.lhero .bfoot{order:4}
 @media screen and (min-width:1024px){
  .wrap:has(.lhero){max-width:none!important;padding-left:0!important;padding-right:0!important}
@@ -429,6 +429,11 @@ body.big #app,body.big #sheet{zoom:1.18}
 .lgtop .ghost{min-height:44px;white-space:nowrap;padding:0 14px;flex:none}
 @media screen and (min-width:1024px){
  .lsplash .lh-l{max-width:760px}
+ .wrap:has(.lsplash) .lhero{margin-bottom:4px}
+ .lsplash .lhcopy{display:block!important;position:absolute;left:0;right:0;bottom:8px;z-index:2;text-align:center;font:600 11.5px/1.3 Pretendard,'Noto Sans KR',sans-serif;letter-spacing:.2px;color:rgba(47,52,58,.78);text-shadow:0 1px 2px rgba(255,255,255,.85);pointer-events:none}
+ .wrap:has(.lsplash)>.muted.small{margin:2px auto 0!important;font-size:12px}
+ .wrap:has(.lsplash) .demo-foot{padding:2px 10px 8px;line-height:1.5}
+ .wrap:has(.lsplash) .demo-foot .small,.wrap:has(.lsplash) .demo-foot .copy{display:inline;margin-left:10px}
  .lsplash .bsplash{display:flex;gap:14px;margin:26px 0 0}
  .lsplash .bsplash .bstart{min-width:240px;font-size:20px;min-height:60px;box-shadow:0 10px 24px rgba(255,90,0,.28)}
  .lsplash .bsplash .bdemo{min-width:170px;min-height:60px;background:rgba(255,255,255,.85);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -564,12 +569,14 @@ body.dprec #pvCard .sky{bottom:0!important}
 #dpVeil span{background:rgba(47,52,58,.88);color:#fff;font:800 17px Pretendard,'Noto Sans KR',sans-serif;padding:14px 26px;border-radius:16px}
 #dpPause{position:fixed;top:0;right:0;bottom:0;left:0;z-index:100005;display:flex;align-items:center;justify-content:center;background:rgba(30,34,38,.28);pointer-events:none}
 #dpPause span{background:rgba(47,52,58,.85);color:#fff;font:800 18px Pretendard,'Noto Sans KR',sans-serif;padding:14px 24px;border-radius:16px}
-#dvWrap{position:fixed;inset:0;z-index:100050;background:#0E1114;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))}
-#dvWrap video{flex:1;min-height:0;width:100%;max-width:100%;object-fit:contain;background:#000;border-radius:10px}
-#dvWrap .dvmsg{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);max-width:min(92vw,520px);background:rgba(20,24,28,.94);color:#fff;border:1px solid #3A4048;border-radius:14px;padding:16px 18px;text-align:center;font:600 14px/1.6 Pretendard,'Noto Sans KR',sans-serif;word-break:keep-all}
-#dvWrap .dvbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
-#dvWrap .dvbar button{min-height:44px;margin:0;padding:0 18px;border-radius:12px;border:1px solid #3A4048;background:#22272D;color:#fff;font:800 15px Pretendard,'Noto Sans KR',sans-serif;cursor:pointer}
-#dvWrap .dvbar button.pri{background:linear-gradient(180deg,#FF7A2E,#FF5A00);border-color:#FF5A00}
+#dvWrap{position:fixed;inset:0;z-index:100050;background:#000;height:100vh;height:100dvh;overflow:hidden}
+#dvWrap video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#dvWrap .dvbar{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;max-width:calc(100% - 20px);transition:opacity .3s;z-index:2}
+#dvWrap.idle .dvbar{opacity:0;pointer-events:none}
+#dvWrap .dvbar button{min-height:40px;margin:0;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(20,24,28,.72);color:#fff;font:800 14px Pretendard,'Noto Sans KR',sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#dvWrap .dvbar button.pri{background:rgba(255,90,0,.92);border-color:#FF5A00}
+#dvWrap .dvmsg .dvbar{position:static;justify-content:center;margin-top:10px;opacity:1;pointer-events:auto}
+#dvWrap .dvmsg{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);max-width:min(92vw,520px);background:rgba(20,24,28,.94);color:#fff;border:1px solid #3A4048;border-radius:14px;padding:16px 18px;text-align:center;font:600 14px/1.6 Pretendard,'Noto Sans KR',sans-serif;word-break:keep-all;z-index:3}
 #dpEnd{position:fixed;left:0;right:0;bottom:calc(64px + 0px);bottom:calc(64px + env(safe-area-inset-bottom));z-index:100012;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:0 16px;font-family:Pretendard,'Noto Sans KR',sans-serif}
 #dpEnd button{min-height:48px;margin:0;padding:0 20px;border-radius:14px;border:1px solid #D5DAE0;background:#fff;color:#2F343A;font:800 15px Pretendard,'Noto Sans KR',sans-serif;box-shadow:0 6px 16px rgba(30,34,38,.16);cursor:pointer}
 @media(max-width:560px){#dpEnd{gap:6px;padding:0 8px;flex-wrap:nowrap}#dpEnd button{min-height:40px;padding:0 11px;font-size:13.5px;border-radius:12px;white-space:nowrap}}
@@ -1883,7 +1890,7 @@ const REQ10 = [["위험성평가 (근로자 참여 레벨업)", "회사 평가�
 const LEGACY = [["게시판", "☰ 게시판 → 안전보건 공지사항", "lib"], ["TBM (작성/진행중/종료)", "☰ TBM → TBM 탭 안 3칸", "tbm"], ["안전보건교육일지 (점검일지/정기교육/종료)", "☰ 안전보건교육일지", "edu"], ["근로계약서 (관리/일괄등록/노임기준 비교)", "☰ 근로계약서", "contracts"], ["작업관리 (팀/현장)", "☰ 작업관리", "work"], ["회원 (근로자/현장별/가입대기)", "☰ 회원", "members"], ["알림관리 (기기/푸시/알림톡)", "☰ 알림 관리", "notiflog"]];
 const REQ123 = [["메뉴 재정렬", "☰ 전체 메뉴를 큰 타일·검색으로 재정렬", "menu"], ["팀 관리", "작업관리에서 팀 추가·수정·근로자 배정", "work"], ["알림 3종", "회원별 기기 · 앱 푸시 · 알림톡 내역", "notiflog"], ["중처법 10개 항목", "시행령 제4·5조 10개 의무 점검·증빙", "duty"], ["위험성평가 사진", "평가표에 실시·TBM 전파 사진 첨부", "ra"], ["칭찬 화면", "완료 시 축하 카드·포인트·등급 표시", "home"], ["전자근로계약(필수 9항목·교부·본인 확인·판 관리·3년 보관)", "서명 기록·문서번호·교부·판(v2…)·종료 후 3년 보관·파기 검토·열람 기록", "contracts"], ["작업중지 오남용 방지·실명 신고(익명 삭제·상황 선택·관리자 판정·점수 조정)", "익명 삭제, 홈 1.5초 꾹 → 상황 칩 즉시 요청, 관리자 급박 판정, 요청 0점·판정 시 점수", "home"], ["건강검진 수검 관리", "수검 요청·확인서(결과 제외)·현황 타일·근로자 알림", "health"], ["중간관리자 동기부여(업무 부담 완화·성취감·인정)", "근로자 고마워요 · 대표 응원 · 성장 현장 배지 · 관리자 칭찬(누적 건수)", "home"], ["최고관리자 구성(대표이사=CSO, 안전보건실장)·결재 라인 설정", "최고관리자 2명·역할별 탭·결재 라인 끝 통일·☰ 설정에서 단계·직책 편집", "settings"]];
 const CHEER_PRESETS = ["수고 많으십니다", "빠른 조치 감사합니다", "현장 안전 최고입니다"];
-const APP_VERSION = "v12.16.10";
+const APP_VERSION = "v12.16.14";
 (() => {
   const el = document.getElementById("appVer");
   if (el) el.textContent = "시연판 " + APP_VERSION;
@@ -3303,7 +3310,7 @@ function heroFit() {
   const top = h.getBoundingClientRect().top + (window.scrollY || 0);
   const H = Math.max(260, innerHeight - top);
   const W = innerWidth;
-  const IH = Math.min(W / 2.76, H * 0.64);
+  const IH = Math.min(W / 2.76, H * 0.9);
   h.style.setProperty("--hih", IH.toFixed(1) + "px");
   h.style.setProperty("--hfd", IH < W / 2.76 - 2 ? "7%" : "0%");
   h.style.minHeight = "0";
@@ -5306,6 +5313,10 @@ function dvClose() {
     w.querySelector("video").pause();
   } catch (e) {
   }
+  try {
+    if (document.fullscreenElement) document.exitFullscreen();
+  } catch (e) {
+  }
   w.remove();
   document.removeEventListener("keydown", dvKey);
 }
@@ -5327,7 +5338,7 @@ function dvOpen() {
   w.id = "dvWrap";
   w.setAttribute("role", "dialog");
   w.setAttribute("aria-label", "WINSAFE 데모 영상");
-  w.innerHTML = '<video controls playsinline webkit-playsinline preload="auto"></video><div class="dvmsg" hidden></div><div class="dvbar"><button class="pri" data-dv="close">✕ 닫기</button><button data-dv="live">앱 화면에서 직접 실행</button></div>';
+  w.innerHTML = '<video controls playsinline webkit-playsinline preload="auto"></video><div class="dvmsg" hidden></div><div class="dvbar"><button data-dv="full">⛶ 전체 화면</button><button data-dv="live">직접 실행</button><button class="pri" data-dv="close">✕ 닫기</button></div>';
   document.body.appendChild(w);
   const v = w.querySelector("video"), msg = w.querySelector(".dvmsg");
   let si = 0, done = false, timer = 0;
@@ -5360,10 +5371,21 @@ function dvOpen() {
     msg.innerHTML = "<b>데모 영상을 불러오지 못했어요</b><br>" + why.map(esc).join("<br>") + '<br><span class="small">' + esc(APP_VERSION) + " · " + (navigator.serviceWorker && navigator.serviceWorker.controller ? "SW" : "noSW") + '</span><div class="dvbar"><button class="pri" data-dv="retry">다시 시도</button></div>';
   };
   v.addEventListener("error", () => next("오류 " + (v.error ? v.error.code : "?")));
+  let idleT = 0;
+  const wake = () => {
+    w.classList.remove("idle");
+    clearTimeout(idleT);
+    idleT = setTimeout(() => {
+      if (!v.paused) w.classList.add("idle");
+    }, 3e3);
+  };
+  ["pointerdown", "mousemove", "touchstart"].forEach((ev) => w.addEventListener(ev, wake, { passive: true }));
+  v.addEventListener("pause", wake);
   v.addEventListener("playing", () => {
     done = true;
     clearTimeout(timer);
     msg.hidden = true;
+    wake();
   });
   v.addEventListener("loadeddata", () => clearTimeout(timer));
   v.addEventListener("ended", () => {
@@ -5380,6 +5402,14 @@ function dvOpen() {
     if (a === "live") {
       dvClose();
       dpStart();
+    } else if (a === "full") {
+      try {
+        if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        else if (w.requestFullscreen) w.requestFullscreen().catch(() => v.webkitEnterFullscreen && v.webkitEnterFullscreen());
+        else if (w.webkitRequestFullscreen) w.webkitRequestFullscreen();
+        else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+      } catch (x) {
+      }
     } else if (a === "retry") {
       si = 0;
       done = false;
@@ -5907,7 +5937,7 @@ function vBrand() {
 }
 let splashDone = !!window.__noSplash;
 function vSplash() {
-  return '<div class="lhero lsplash"><div class="lh-l">'.concat(vBrandCover()).concat(vBrandFoot(), '<div class="bsplash"><button class="pri bstart" data-act="startApp">' + (sess ? "업무 화면으로 돌아가기" : "시작하기") + ' <span aria-hidden="true">→</span></button><button class="bdemo" data-act="demoGuide">').concat(bIco("play", 18), ' 데모 체험</button></div></div><div class="lh-r" aria-hidden="true"></div></div>\n <div class="muted small" style="text-align:center;margin:6px 0 10px">WINSAFE 시연판 ').concat(APP_VERSION, " · 설치 없이 바로 사용 · 휴대폰 홈 화면에 추가할 수 있어요</div>");
+  return '<div class="lhero lsplash"><div class="lh-l">'.concat(vBrandCover()).concat(vBrandFoot(), '<div class="bsplash"><button class="pri bstart" data-act="startApp">' + (sess ? "업무 화면으로 돌아가기" : "시작하기") + ' <span aria-hidden="true">→</span></button><button class="bdemo" data-act="demoGuide">').concat(bIco("play", 18), ' 데모 체험</button></div></div><div class="lh-r" aria-hidden="true"></div><div class="lhcopy">© 2026 WINHITECH CO., LTD. All rights reserved.</div></div>\n <div class="muted small" style="text-align:center;margin:6px 0 10px">WINSAFE 시연판 ').concat(APP_VERSION, " · 설치 없이 바로 사용 · 휴대폰 홈 화면에 추가할 수 있어요</div>");
 }
 function vLogin() {
   if (pick.brand) return vBrand();
