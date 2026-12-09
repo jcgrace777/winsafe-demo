@@ -1882,7 +1882,7 @@ const REQ10 = [["위험성평가 (근로자 참여 레벨업)", "회사 평가�
 const LEGACY = [["게시판", "☰ 게시판 → 안전보건 공지사항", "lib"], ["TBM (작성/진행중/종료)", "☰ TBM → TBM 탭 안 3칸", "tbm"], ["안전보건교육일지 (점검일지/정기교육/종료)", "☰ 안전보건교육일지", "edu"], ["근로계약서 (관리/일괄등록/노임기준 비교)", "☰ 근로계약서", "contracts"], ["작업관리 (팀/현장)", "☰ 작업관리", "work"], ["회원 (근로자/현장별/가입대기)", "☰ 회원", "members"], ["알림관리 (기기/푸시/알림톡)", "☰ 알림 관리", "notiflog"]];
 const REQ123 = [["메뉴 재정렬", "☰ 전체 메뉴를 큰 타일·검색으로 재정렬", "menu"], ["팀 관리", "작업관리에서 팀 추가·수정·근로자 배정", "work"], ["알림 3종", "회원별 기기 · 앱 푸시 · 알림톡 내역", "notiflog"], ["중처법 10개 항목", "시행령 제4·5조 10개 의무 점검·증빙", "duty"], ["위험성평가 사진", "평가표에 실시·TBM 전파 사진 첨부", "ra"], ["칭찬 화면", "완료 시 축하 카드·포인트·등급 표시", "home"], ["전자근로계약(필수 9항목·교부·본인 확인·판 관리·3년 보관)", "서명 기록·문서번호·교부·판(v2…)·종료 후 3년 보관·파기 검토·열람 기록", "contracts"], ["작업중지 오남용 방지·실명 신고(익명 삭제·상황 선택·관리자 판정·점수 조정)", "익명 삭제, 홈 1.5초 꾹 → 상황 칩 즉시 요청, 관리자 급박 판정, 요청 0점·판정 시 점수", "home"], ["건강검진 수검 관리", "수검 요청·확인서(결과 제외)·현황 타일·근로자 알림", "health"], ["중간관리자 동기부여(업무 부담 완화·성취감·인정)", "근로자 고마워요 · 대표 응원 · 성장 현장 배지 · 관리자 칭찬(누적 건수)", "home"], ["최고관리자 구성(대표이사=CSO, 안전보건실장)·결재 라인 설정", "최고관리자 2명·역할별 탭·결재 라인 끝 통일·☰ 설정에서 단계·직책 편집", "settings"]];
 const CHEER_PRESETS = ["수고 많으십니다", "빠른 조치 감사합니다", "현장 안전 최고입니다"];
-const APP_VERSION = "v12.16.8";
+const APP_VERSION = "v12.16.9";
 (() => {
   const el = document.getElementById("appVer");
   if (el) el.textContent = "시연판 " + APP_VERSION;
@@ -5324,12 +5324,22 @@ function dvOpen() {
   w.id = "dvWrap";
   w.setAttribute("role", "dialog");
   w.setAttribute("aria-label", "WINSAFE 데모 영상");
-  w.innerHTML = '<video controls playsinline preload="auto" src="video/demo_' + (pc ? "pc" : "phone") + '.mp4"></video><div class="dvbar"><button class="pri" data-dv="close">✕ 닫기</button><button data-dv="live">앱 화면에서 직접 실행</button></div>';
+  w.innerHTML = '<video controls playsinline preload="auto"></video><div class="dvbar"><button class="pri" data-dv="close">✕ 닫기</button><button data-dv="live">앱 화면에서 직접 실행</button></div>';
   document.body.appendChild(w);
   const v = w.querySelector("video");
-  let failed = false;
+  const fn = "demo_" + (pc ? "pc" : "phone") + ".mp4";
+  const srcs = [fn, "video/" + fn];
+  let si = 0, failed = false;
+  v.src = srcs[0];
   const fail = () => {
     if (failed || !document.getElementById("dvWrap")) return;
+    if (++si < srcs.length) {
+      v.src = srcs[si];
+      const p2 = v.play();
+      if (p2 && p2.catch) p2.catch(() => {
+      });
+      return;
+    }
     failed = true;
     dvClose();
     toast("데모 영상을 불러오지 못해 앱 화면으로 시연합니다");
