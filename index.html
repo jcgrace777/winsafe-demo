@@ -106,7 +106,7 @@ header .brand.bl{background:none;border:0;padding:0;min-height:0;cursor:pointer;
  .bpcrow{display:grid;grid-template-columns:150px 150px 1fr 200px;gap:10px;align-items:end;margin-top:10px;grid-gap:10px}
  .bpcrow .bact{display:contents}.bpcrow .lgform{display:contents}.bpcrow .lgform .f{margin:0}.bpcrow .lgform>button{margin:0;height:48px}
  .bpcrow .bact .role{margin:0;height:48px;min-height:48px}
- .card.bfoot{grid-template-columns:auto 1fr;align-items:center;padding:18px 24px}.bvlab{text-align:left}.bcult{text-align:left;border-right:1px solid rgba(65,70,77,.16);padding-right:16px}
+ .card.bfoot{grid-template-columns:auto 1fr;align-items:center;padding:18px 24px}.bfoot .bvlab{text-align:left}.bfoot .bcult{text-align:left;border-right:1px solid rgba(65,70,77,.16);padding-right:16px}
 }
 
 .bcover.bimg{background:#E4E6E8 var(--b-cover-m) center bottom/cover no-repeat;aspect-ratio:1096/900;min-height:280px;display:block}.bcover.bimg .bsky{display:none!important}
@@ -1877,7 +1877,7 @@ const REQ10 = [["위험성평가 (근로자 참여 레벨업)", "회사 평가�
 const LEGACY = [["게시판", "☰ 게시판 → 안전보건 공지사항", "lib"], ["TBM (작성/진행중/종료)", "☰ TBM → TBM 탭 안 3칸", "tbm"], ["안전보건교육일지 (점검일지/정기교육/종료)", "☰ 안전보건교육일지", "edu"], ["근로계약서 (관리/일괄등록/노임기준 비교)", "☰ 근로계약서", "contracts"], ["작업관리 (팀/현장)", "☰ 작업관리", "work"], ["회원 (근로자/현장별/가입대기)", "☰ 회원", "members"], ["알림관리 (기기/푸시/알림톡)", "☰ 알림 관리", "notiflog"]];
 const REQ123 = [["메뉴 재정렬", "☰ 전체 메뉴를 큰 타일·검색으로 재정렬", "menu"], ["팀 관리", "작업관리에서 팀 추가·수정·근로자 배정", "work"], ["알림 3종", "회원별 기기 · 앱 푸시 · 알림톡 내역", "notiflog"], ["중처법 10개 항목", "시행령 제4·5조 10개 의무 점검·증빙", "duty"], ["위험성평가 사진", "평가표에 실시·TBM 전파 사진 첨부", "ra"], ["칭찬 화면", "완료 시 축하 카드·포인트·등급 표시", "home"], ["전자근로계약(필수 9항목·교부·본인 확인·판 관리·3년 보관)", "서명 기록·문서번호·교부·판(v2…)·종료 후 3년 보관·파기 검토·열람 기록", "contracts"], ["작업중지 오남용 방지·실명 신고(익명 삭제·상황 선택·관리자 판정·점수 조정)", "익명 삭제, 홈 1.5초 꾹 → 상황 칩 즉시 요청, 관리자 급박 판정, 요청 0점·판정 시 점수", "home"], ["건강검진 수검 관리", "수검 요청·확인서(결과 제외)·현황 타일·근로자 알림", "health"], ["중간관리자 동기부여(업무 부담 완화·성취감·인정)", "근로자 고마워요 · 대표 응원 · 성장 현장 배지 · 관리자 칭찬(누적 건수)", "home"], ["최고관리자 구성(대표이사=CSO, 안전보건실장)·결재 라인 설정", "최고관리자 2명·역할별 탭·결재 라인 끝 통일·☰ 설정에서 단계·직책 편집", "settings"]];
 const CHEER_PRESETS = ["수고 많으십니다", "빠른 조치 감사합니다", "현장 안전 최고입니다"];
-const APP_VERSION = "v12.16.5";
+const APP_VERSION = "v12.16.6";
 (() => {
   const el = document.getElementById("appVer");
   if (el) el.textContent = "시연판 " + APP_VERSION;
@@ -4858,12 +4858,12 @@ const DP_SC = [
       await at(3.45);
       await dpTap('[data-act="endTbm"]', false, 250);
     }
-    await at(6.2);
+    await at(4.3);
     const rid0 = dpRid();
     if (rid0) {
       sheet = { type: "ra", id: rid0 };
       render();
-      await at(7.5);
+      await at(5.7);
       await dpTap('[data-act="raNext"]');
     }
     await dpSleep(400);
@@ -4939,6 +4939,46 @@ const DP_SC = [
       window.scrollTo(0, 0);
     }
   } },
+  { k: "17:02 · 현장별 안전 점수", d: 4.3, c: ["현장별 안전 점수를 한눈에", "점수가 낮은 현장부터 살펴요"], run: async (at) => {
+    sheet = null;
+    page = null;
+    tab = "dash";
+    render();
+    await at(0.2);
+    const c = [...document.querySelectorAll("#app .card")].find((e) => /현장별 안전 점수/.test((e.querySelector("h2,h3,b") || e).textContent || ""));
+    if (c) {
+      await dpShow(c);
+      dpMark(c, 2800);
+    }
+  } },
+  { k: "17:03 · 현장 응원", d: 4.5, c: ["경영진이 현장소장에게 바로 응원", "버튼 한 번 · 소장에게 알림으로 전달"], run: async (at) => {
+    await at(0.2);
+    if (dpQ('[data-act="cheerOpen"]:not([data-id="exec"])')) {
+      await dpTap('[data-act="cheerOpen"]:not([data-id="exec"])', false, 600);
+      await at(2.2);
+      if (dpQ('[data-act="cheerSend"]')) await dpTap('[data-act="cheerSend"]', false, 700);
+    }
+  } },
+  { k: "17:04 · 우수 근로자 포상", d: 4.5, c: ["근로자별 안전 점수 · 포상 후보", "교육 · TBM 참석으로 매달 자동 산정"], run: async (at) => {
+    sheet = null;
+    page = "reward";
+    render();
+    window.scrollTo(0, 0);
+    await at(0.5);
+    const c = [...document.querySelectorAll("#app .card")].find((e) => /포상 후보/.test((e.querySelector("h3") || {}).textContent || ""));
+    if (c) {
+      await dpShow(c);
+      dpMark(c, 2600);
+    }
+  } },
+  { k: "17:05 · 점수 가중치", d: 4.3, c: ["항목별 가중치 · 보기 전용", "변경은 안전보건관리실만 할 수 있어요"], run: async (at) => {
+    await at(0.3);
+    const c = [...document.querySelectorAll("#app .card")].filter((e) => /가중치/.test(e.textContent || "") && e.querySelector("input")).pop();
+    if (c) {
+      await dpShow(c);
+      dpMark(c, 2600);
+    }
+  } },
   { k: "OUTRO", cap: false, run: async (at) => {
     dpCapHide();
     dpCardSet(dpOutroCard());
@@ -4964,7 +5004,7 @@ function dpRid() {
 }
 function dpDur(i) {
   const m = dpAudioData().nar[DP_SC[i].k];
-  return (m ? m.d : 3) + 0.7;
+  return (m ? m.d : DP_SC[i].d || 3) + 0.7;
 }
 function dpTotal() {
   let t = 0;
@@ -5031,6 +5071,11 @@ async function dpScene(i) {
   const g = DP.gen;
   if (sc.skip && sc.skip()) {
     return;
+  }
+  try {
+    if (RD.key) rdStop();
+    if (window.speechSynthesis) speechSynthesis.cancel();
+  } catch (e) {
   }
   if (sc.pre) sc.pre();
   if (!DP.snaps[i]) DP.snaps[i] = dpSnap();
@@ -15322,6 +15367,11 @@ function sayVoice() {
 function say(t, onend) {
   t = String(t || "").replace(/★/g, "").replace(/[·•]/g, ", ").replace(/\(예시\)/g, "");
   window.__lastSay = t;
+  if (typeof DP !== "undefined" && DP.on) {
+    window.__dpSaySkip = (window.__dpSaySkip || 0) + 1;
+    if (onend) setTimeout(onend, 1200);
+    return true;
+  }
   try {
     if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") return false;
     speechSynthesis.cancel();
@@ -15440,6 +15490,13 @@ function rdPlay(plan, o) {
       rcSt(RD.rk).h0 = Date.now();
     } catch (e) {
     }
+  }
+  if (typeof DP !== "undefined" && DP.on) {
+    RD.minMs = 0;
+    setTimeout(() => {
+      if (g === RD.gen) rdDone(g);
+    }, 2400);
+    return;
   }
   const text = o.text || plan.map((x) => typeof x === "string" ? "" : x.t).join(" ");
   const dev = () => {
