@@ -1,5 +1,5 @@
-// WIN SAFE v12.16.7 서비스 워커 (기능을 바꾸면 APP_VERSION과 이 캐시 이름을 함께 올립니다)
-const CACHE = 'winsafe-v113';
+// WIN SAFE v12.16.8 서비스 워커 (기능을 바꾸면 APP_VERSION과 이 캐시 이름을 함께 올립니다)
+const CACHE = 'winsafe-v114';
 const ASSETS = [
   './',
   './index.html',
@@ -39,6 +39,7 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
   if (new URL(req.url).origin !== self.location.origin) return;
+  if (/\/video\//.test(new URL(req.url).pathname)) return; // 데모 영상은 캐시하지 않고 바로 스트리밍
 
   if (isIndex(req)) {
     event.respondWith(
